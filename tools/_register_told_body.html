@@ -1,0 +1,64 @@
+
+        <div class="rt-head">
+          <div class="rt-head-a">
+            <a class="btn btn-ghost" href="../register/">Register</a>
+            <a class="btn btn-ghost" href="../../madrasah-privacy/" target="_blank" rel="noopener">Read the notice</a>
+          </div>
+        </div>
+
+        <div class="err" id="rt-error" hidden></div>
+        <div class="rt-ok" id="rt-ok" hidden></div>
+
+        <!-- THE JOB, WITH A NUMBER ON IT. This screen is finished when the
+             second number is nought, and it says what is blocked until then. -->
+        <section class="rt-job" id="rt-job"></section>
+
+        <div class="rt-figs" id="rt-figs"></div>
+
+        <section class="rt-bk" id="rt-list-bk">
+          <h3 id="rt-roll">Families</h3>
+          <p class="rt-sub">Choose the families you have told, or are about to
+             tell, then print their letters or record them.</p>
+
+          <div class="rt-search">
+            <label class="sr-only" for="rt-q">Search the families</label>
+            <input type="search" id="rt-q"
+                   placeholder="Search by family name or reference">
+          </div>
+
+          <div class="rt-summary">
+            <span class="rt-count" id="rt-count"></span>
+            <button type="button" class="rt-linkish" id="rt-everyone">Choose every family shown</button>
+          </div>
+
+          <div class="rt-pager" id="rt-pager-top"></div>
+
+          <div class="rt-scroll">
+            <table class="rt-table" id="rt-table">
+              <thead>
+                <tr>
+                  <th class="rt-pick">
+                    <input type="checkbox" id="rt-all" aria-label="Choose every family on this page">
+                  </th>
+                  <th>Reference</th>
+                  <th>Family</th>
+                  <th>Children</th>
+                  <th>How we can reach them</th>
+                  <th>Told</th>
+                </tr>
+              </thead>
+              <tbody id="rt-rows"></tbody>
+            </table>
+          </div>
+          <div class="rt-empty" id="rt-empty" hidden></div>
+          <div class="rt-pager" id="rt-pager-bottom"></div>
+        </section>
+
+        <!-- Only on screen when something is chosen, and it says the number
+             every time. -->
+        <div class="rt-chosen" id="rt-chosen" hidden></div>
+        <div class="rt-confirm" id="rt-confirm" hidden></div>
+
+        <!-- The letters. Nothing on screen; only the print stylesheet shows
+             them, and only after the button has filled them. -->
+        <div class="rt-print" id="rt-print" aria-hidden="true"></div>
