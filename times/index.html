@@ -309,6 +309,8 @@
   .tt-report ul{margin:8px 0 0 18px;}
   .tt-report li{margin:3px 0;}
   .tt-bad{border-color:var(--danger-ink);}
+  .ct-grid{display:grid;grid-template-columns:1fr;gap:4px 16px;margin:4px 0 10px;}
+  @media (min-width:600px){ .ct-grid{grid-template-columns:1fr 1fr;} }
   .ok{background:rgba(47,94,54,.12);border:1px solid rgba(47,94,54,.4);
     color:var(--success-ink);border-radius:11px;padding:11px 14px;margin:10px 0;
     font-size:.97rem;}
@@ -617,6 +619,53 @@
 
       <h3>Years the masjid has</h3>
       <div id="tt-years" class="tt-years">Looking&hellip;</div>
+
+      <h3>Change one time</h3>
+      <p class="lede">A one-off or an ongoing change to a single prayer time
+         &mdash; for example Isha jam&#0257;&#703;ah moving to 20:30. It does not
+         need the whole year re-uploaded, and it is on the website straight away
+         and on the app within about a week.</p>
+
+      <div class="err" id="ct-error" hidden></div>
+      <div class="ok"  id="ct-ok" hidden></div>
+
+      <div class="ct-grid">
+        <label class="fld">
+          <span>Which time</span>
+          <select id="ct-field">
+            <option value="fajr_jamaah">Fajr &mdash; jam&#0257;&#703;ah</option>
+            <option value="fajr_begins">Fajr &mdash; beginning</option>
+            <option value="zuhr_jamaah">Zuhr &mdash; jam&#0257;&#703;ah</option>
+            <option value="zuhr_begins">Zuhr &mdash; beginning</option>
+            <option value="asr_jamaah">Asr &mdash; jam&#0257;&#703;ah</option>
+            <option value="asr_begins">Asr &mdash; beginning</option>
+            <option value="maghrib">Maghrib</option>
+            <option value="isha_jamaah">Isha &mdash; jam&#0257;&#703;ah</option>
+            <option value="isha_begins">Isha &mdash; beginning</option>
+            <option value="jummah_first">Jumu&#703;ah &mdash; 1st</option>
+            <option value="jummah_second">Jumu&#703;ah &mdash; 2nd</option>
+          </select>
+        </label>
+        <label class="fld">
+          <span>New time (24-hour)</span>
+          <input type="time" id="ct-time" step="60">
+        </label>
+        <label class="fld">
+          <span>From this date</span>
+          <input type="date" id="ct-from">
+        </label>
+        <label class="fld">
+          <span>Until (blank = one day)</span>
+          <input type="date" id="ct-to">
+        </label>
+      </div>
+
+      <div class="row">
+        <button type="button" class="btn btn-ghost" id="ct-check">Check this change</button>
+        <button type="button" class="btn" id="ct-apply" disabled>Make the change</button>
+      </div>
+
+      <div id="ct-report" class="tt-report" hidden></div>
 
       <h3>Add or replace a year</h3>
       <p class="lede">Upload the masjid&rsquo;s spreadsheet and the times are
