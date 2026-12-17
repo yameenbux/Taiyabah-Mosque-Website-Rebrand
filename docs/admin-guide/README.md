@@ -7,8 +7,10 @@ committee, the imams and the madrasah. It is built from `guide.html` +
 `docs/` is excluded from GitHub Pages, so none of this is served as a page —
 but the repository is public, so the same rules apply as everywhere else:
 
-* **No real person's name, email or phone in `guide.html`.** Contacts are
-  blank lines (`<span class="fill">`) filled in by hand on the printed copy.
+* **No real person's name, email or phone in `guide.html`** — with one
+  exception: "Who to ring" names the developer and the administrators, at the
+  owner's instruction (see the root `CLAUDE.md`). Names only; every number is
+  a blank line (`<span class="fill">`) filled in by hand on the printed copy.
 * **No screenshot of the live site, ever.** The live screens show real
   families and children.
 
@@ -18,7 +20,22 @@ but the repository is public, so the same rules apply as everywhere else:
 python3 docs/admin-guide/build_guide.py
 ```
 
-It refuses to write the PDF if any image fails to load.
+Needs Playwright's Chromium and `pdftotext` (poppler-utils). It refuses to
+write the PDF if any image fails to load, or if the contents would be wrong.
+
+**Page numbers are measured, never typed.** The build marks every heading the
+contents points at, prints, reads back which page each landed on, writes the
+numbers in, and repeats until nothing moves; then it checks the finished file.
+So after any edit, just rebuild — the contents and the list on each Part's
+opening page follow on their own.
+
+**To add a chapter:** give its `<h3>` an `id`, and add a line for it to the
+contents in `guide.html` (`<a class="tc" href="#id">…<span class="pg"
+data-for="id">00</span></a>`). The Part's opening page copies it from there.
+
+**To change a Part's running header** ("Part 2 · What people have asked
+for" at the top of each page), edit its `@page pN` rule in `guide.css`:
+Chromium cannot read the heading itself, so the text is written there once.
 
 ## Retake the screenshots
 

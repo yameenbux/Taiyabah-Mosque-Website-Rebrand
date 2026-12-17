@@ -93,16 +93,16 @@
   <div class="howto">
   <h3 id="t-howto">How to use this booklet</h3>
   <p>You do not need to read it all. Find your role in the table <b>Who sees what</b> at the end of Part 1, and read Part 1 plus the chapters for the areas your account can open. Each chapter starts with who can open it and where it is.</p>
-  <p>Words in <span class="ui">bold quotes</span> are exactly what you will see on the screen — a button, a tab or a heading.</p>
-  <div class="box warn"><span class="t">Red boxes</span>Something that cannot be undone, or that reaches the public straight away. Read these twice.</div>
-  <div class="box tip"><span class="t">Gold boxes</span>A tip, or a mistake people commonly make.</div>
+  <p>Words in <span class="ui">plum bold</span> are exactly what you will see on the screen — a button, a tab or a heading.</p>
+  <div class="box warn"><span class="t">Red boxes — careful</span>Something that cannot be undone, or that reaches the public straight away. Read these twice.</div>
+  <div class="box tip"><span class="t">Gold boxes — tips</span>A tip, or a mistake people commonly make.</div>
   <div class="box gap"><span class="t">Grey boxes — known gaps</span>Places where the system does not yet do what you might expect, or where the screen says one thing and does another. They are written down honestly so that nobody relies on something that is not there. Each one is listed again in Part 7.</div>
   </div>
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 1</div><h2 id="p1">Before you start</h2><p>Read this part whatever your role.</p></div>
+<section class="part pt1">
+  <div class="part-head"><div class="num">Part 1</div><h2 id="p1">Before you start</h2><p>Read this part whatever your role.</p><div class="part-toc" data-part="p1"></div></div>
   <div class="page">
 
   <h3 id="t-rules">The golden rules</h3>
@@ -184,8 +184,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 2</div><h2 id="p2">What people have asked for</h2><p>Bookings, requests and offers that arrive from the website and the app. Most weeks this is all anybody opens.</p></div>
+<section class="part pt2">
+  <div class="part-head"><div class="num">Part 2</div><h2 id="p2">What people have asked for</h2><p>Bookings, requests and offers that arrive from the website and the app. Most weeks this is all anybody opens.</p><div class="part-toc" data-part="p2"></div></div>
   <div class="page">
   <div class="box tip"><span class="t">True of all six screens</span>
     <ul>
@@ -337,8 +337,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 3</div><h2 id="p3">Money</h2><p>All three areas are for administrators only.</p></div>
+<section class="part pt3">
+  <div class="part-head"><div class="num">Part 3</div><h2 id="p3">Money</h2><p>All three areas are for administrators only.</p><div class="part-toc" data-part="p3"></div></div>
   <div class="page">
 
   <div class="chapter flow">
@@ -406,8 +406,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 4</div><h2 id="p4">The app and the website</h2><p>Screens that change what the public sees. All are for administrators only.</p></div>
+<section class="part pt4">
+  <div class="part-head"><div class="num">Part 4</div><h2 id="p4">The app and the website</h2><p>Screens that change what the public sees. All are for administrators only.</p><div class="part-toc" data-part="p4"></div></div>
   <div class="page">
   <h3 id="t-drafts">Which screens have a draft?</h3>
   <table>
@@ -557,8 +557,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 5</div><h2 id="p5">Settings</h2><p>Who can get in, and whether the website is healthy. Administrators only.</p></div>
+<section class="part pt5">
+  <div class="part-head"><div class="num">Part 5</div><h2 id="p5">Settings</h2><p>Who can get in, and whether the website is healthy. Administrators only.</p><div class="part-toc" data-part="p5"></div></div>
   <div class="page">
 
   <div class="chapter flow">
@@ -621,8 +621,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 6</div><h2 id="p6">The madrasah</h2><p>The most tightly held part of the system: 500+ children's records, including medical notes, allergies and SEND.</p></div>
+<section class="part pt6">
+  <div class="part-head"><div class="num">Part 6</div><h2 id="p6">The madrasah</h2><p>The most tightly held part of the system: 500+ children's records, including medical notes, allergies and SEND.</p><div class="part-toc" data-part="p6"></div></div>
   <div class="page">
   <div class="where">Website address + <b>/portal/</b> — the same address shows the office, teachers and parents different pages.</div>
   <div class="box warn"><span class="t">Three rules that hold on every madrasah screen</span>
@@ -845,8 +845,8 @@
 </section>
 
 <!-- ================================================================ -->
-<section class="part">
-  <div class="part-head"><div class="num">Part 7</div><h2 id="p7">When something goes wrong</h2><p>What to do, what is known not to work yet, and who to ring.</p></div>
+<section class="part pt7">
+  <div class="part-head"><div class="num">Part 7</div><h2 id="p7">When something goes wrong</h2><p>What to do, what is known not to work yet, and who to ring.</p><div class="part-toc" data-part="p7"></div></div>
   <div class="page">
 
   <h3 id="t-whatif">What to do if…</h3>
@@ -913,5 +913,24 @@
   </div>
 </section>
 
+
+<script>
+/*  Each Part's opening page lists its chapters, copied from the contents so
+    there is one list to keep up to date, not eight. ES5, like every other
+    script in this repository. */
+(function () {
+  var rows = document.querySelectorAll(".toc2 > a"), part = null, i;
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.className === "tp") { part = document.querySelector('.part-toc[data-part="' + r.getAttribute("href").slice(1) + '"]'); continue; }
+    if (!part) continue;
+    var a = document.createElement("a"), t = document.createElement("span"), p = document.createElement("span");
+    a.href = r.getAttribute("href");
+    t.className = "tt"; t.innerHTML = r.querySelector(".tt").innerHTML;
+    p.className = "pg"; p.setAttribute("data-for", r.querySelector(".pg").getAttribute("data-for")); p.textContent = "00";
+    a.appendChild(t); a.appendChild(p); part.appendChild(a);
+  }
+})();
+</script>
 </body>
 </html>
