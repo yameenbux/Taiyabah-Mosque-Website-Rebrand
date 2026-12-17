@@ -12,6 +12,8 @@
        vacancy_applications
      - invite-user, when an administrator invites somebody to a staff account
        or sends them a password reset
+     - a trigger on INSERT into madrasah_concerns (179), telling whoever
+       holds the safeguarding_lead role a concern has been raised
 
    EVERY FORM ON THE WEBSITE IS IN THAT LIST, AND THAT IS THE POINT. Three of
    them were added on 15 September 2026 after somebody asked, of each form
@@ -76,8 +78,8 @@
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import {
-  type Event, healthAlertMessage, imamAlertMessage, officeMessage, publicMessage,
-  staffInviteMessage,
+  type Event, concernAlertMessage, healthAlertMessage, imamAlertMessage,
+  officeMessage, publicMessage, staffInviteMessage,
 } from "./messages.ts";
 
 const SECRET     = Deno.env.get("NOTIFY_SECRET") ?? "";
@@ -413,6 +415,54 @@ Deno.serve(async (req) => {
     if (!r.ok) await recordFailure("staff_invite", null, to, r.why);
     return new Response(JSON.stringify({ ok: true, sent: r.ok, note: r.why }),
       { status: 200, headers: { "content-type": "application/json" } });
+  }
+
+  /* --- a safeguarding concern (091/179) -----------------------------------
+     SAME FENCE AS THE IMAMS' ADVICE INBOX BELOW, ONE KIND NOT TWO, AND
+     STRICTER STILL. The database posts {kind, request_id, masjid_id} and
+     nothing else — not what_happened, not the child, not who raised it.
+     concern_for_notify() hands back only a reference; the recipients come
+     from concern_alert_addresses(), which asks who holds the
+     safeguarding_lead role — never from the request. There is no "answer"
+     branch the way advice has one: a concern's outcome is recorded in the
+     portal by update_concern_status(), not emailed anywhere. */
+  if (body.kind === "concern_raised") {
+    const id = String(body.request_id ?? "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      console.warn("notify: concern_raised event with no usable request id");
+      return ok("no request id");
+    }
+
+    const { data: concern, error: cErr } =
+      await db.rpc("concern_for_notify", { p_id: id });
+    if (cErr || !concern) {
+      console.warn(`notify: concern ${id} — ${cErr?.message ?? "no such concern"}`);
+      return ok("no such concern");
+    }
+
+    const { data: addrs, error: addrErr } =
+      await db.rpc("concern_alert_addresses", { p_masjid: concern.masjid_id });
+    const to: string[] = Array.isArray(addrs) ? addrs : [];
+    if (addrErr || !to.length) {
+      //  NOBODY HOLDS THE ROLE. Unlike request_imam_advice(), raise_concern()
+      //  has no reason to refuse outright — a teacher raising a concern must
+      //  never be blocked by a staffing gap elsewhere — so this state is
+      //  reachable, and it must be on the record rather than silent.
+      await recordFailure("concern_raised", concern.reference ?? null,
+        "safeguarding_lead", addrErr?.message ?? "nobody holds the safeguarding_lead role");
+      console.warn(`notify: concern ${concern.reference} — no safeguarding lead to tell`);
+      return ok("no safeguarding lead to tell");
+    }
+
+    const m = concernAlertMessage({
+      kind: "concern_raised",
+      reference: concern.reference,
+      portal: portalFrontDoor() || null,
+    });
+    const r = await send(to, m.subject, m.html, m.text);
+    if (!r.ok) await recordFailure("concern_raised", concern.reference ?? null, "safeguarding_lead", r.why);
+    console.log(`notify: concern_raised ${concern.reference} — ${r.ok ? "sent" : r.why}`);
+    return ok(r.ok ? "safeguarding lead told" : r.why);
   }
 
   /* --- the imams' advice inbox (db/132) ----------------------------------

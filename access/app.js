@@ -163,6 +163,8 @@
       madrasah:    "Madrasah",
       //  db/132.
       imam:        "Imam Role",
+      //  db/178/179.
+      safeguarding_lead: "Safeguarding Lead",
       //  KEPT, though nothing grants it any more. Until 18 September the
       //  "Madrasah" tick box wrote `teacher`, and if any account anywhere
       //  still holds it this list is what stops that row rendering the raw
@@ -271,7 +273,8 @@
     // apart from the rest, "Madrasah (old)" last because nothing grants it
     // any more (see SAYS above) and a filter for it should read as the
     // leftover category it is.
-    var ROLE_ORDER = ["admin", "hall_office", "madrasah", "imam", "teacher"];
+    var ROLE_ORDER = ["admin", "hall_office", "madrasah", "imam",
+                      "safeguarding_lead", "teacher"];
 
     /* The dropdown only ever offers a role somebody on THIS page actually
        holds — an empty "Imams' questions" filter is a dead end, not a useful
