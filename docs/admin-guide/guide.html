@@ -88,6 +88,7 @@
     <a class="tc" href="#t-gaps"><span class="tb"><span class="tt">Known gaps</span><span class="td">What does not work yet, and what to do instead.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-gaps">00</span></a>
     <a class="tc" href="#t-glossary"><span class="tb"><span class="tt">Glossary</span><span class="td">The words and reference codes you will see on the screens.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-glossary">00</span></a>
     <a class="tc" href="#t-ring"><span class="tb"><span class="tt">Who to ring</span><span class="td">The developer, the administrators and who else to contact.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-ring">00</span></a>
+    <a class="tc" href="#t-accounts"><span class="tb"><span class="tt">Accounts: where everything lives</span><span class="td">The outside services the website and app run on, what breaks if one lapses, and who holds each login.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-accounts">00</span></a>
   </div>
 
   <div class="howto">
@@ -846,7 +847,7 @@
 
 <!-- ================================================================ -->
 <section class="part pt7">
-  <div class="part-head"><div class="num">Part 7</div><h2 id="p7">When something goes wrong</h2><p>What to do, what is known not to work yet, and who to ring.</p><div class="part-toc" data-part="p7"></div></div>
+  <div class="part-head"><div class="num">Part 7</div><h2 id="p7">When something goes wrong</h2><p>What to do, what is known not to work yet, who to ring, and where everything lives.</p><div class="part-toc" data-part="p7"></div></div>
   <div class="page">
 
   <h3 id="t-whatif">What to do if…</h3>
@@ -908,6 +909,34 @@
     <tr><th>Madrasah office</th><td><span class="fill"></span></td></tr>
     <tr><th>Safeguarding lead</th><td><span class="fill"></span></td></tr>
     <tr><th>Data protection lead</th><td><span class="fill"></span></td></tr>
+  </table>
+  </div>
+
+  <div class="keep">
+  <h3 id="t-accounts">Accounts: where everything lives</h3>
+  <p>The website, the app and the masjid's email run on outside services. This page says which, what each one does, and what stops working if it lapses. Write in who holds each login and where its password is kept.</p>
+  </div>
+  <div class="box warn"><span class="t">Never write a password in this booklet</span>Not on the printed copy either. A booklet is left on desks, photocopied and handed to new volunteers, and the email account below can reset every other account on this page. Keep passwords in a password manager the trustees control, or sealed in the safe, and write here only <em>where</em> they are. Every account should have two people who can get in, for the same reason the portal keeps two administrators, and two-step turned on.</div>
+  <table class="accounts">
+    <tr><th style="width:21%">Service</th><th style="width:33%">What it does for the masjid</th><th>If it lapses, or its password changes</th></tr>
+    <tr><th>one.com</th><td>The domain name <b>taiyabahmosque.co.uk</b> and the masjid's email: the bookings mailbox, and the <b>noreply</b> mailbox the website sends its emails from.</td><td>If the domain is not renewed, the email stops. If the <b>noreply</b> password is changed, every email the website sends stops — sign-in links, invitations, booking confirmations — until the developer puts the new one into Supabase. Tell the developer before changing it.</td></tr>
+    <tr><th>GitHub</th><td>Hosts the website itself, and keeps its code.</td><td>The website goes offline.</td></tr>
+    <tr><th>Supabase</th><td>The database behind every staff screen — bookings, members, donations, the madrasah's records — and every staff sign-in.</td><td>Nobody can sign in, and nothing sent from the website is saved.</td></tr>
+    <tr><th>Stripe</th><td>Card payments: hall deposits, nikāḥ fees, donations, madrasah fees. Refunds are made here.</td><td>The website stops taking card payments.</td></tr>
+    <tr><th>UptimeRobot</th><td>Checks the website every few minutes and emails the office if it goes down.</td><td>Nobody is told when the site is down.</td></tr>
+    <tr><th>OneSignal and Cloudflare</th><td>Send the app's push notifications.</td><td>Pushes from the Admin Centre stop reaching phones.</td></tr>
+    <tr><th>Apple App Store and Google Play</th><td>The app's listings. Both developer accounts renew every year.</td><td>The app is removed from the store and cannot be updated.</td></tr>
+  </table>
+<div class="keep">
+  <table class="accounts-hand">
+    <tr><th style="width:21%">Service</th><th style="width:33%">Login held by</th><th>Password kept in</th></tr>
+    <tr><th>one.com</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>GitHub</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>Supabase</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>Stripe</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>UptimeRobot</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>OneSignal / Cloudflare</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
+    <tr><th>App Store / Google Play</th><td><span class="fill"></span></td><td><span class="fill"></span></td></tr>
   </table>
   </div>
   </div>

@@ -70,5 +70,19 @@ if OUT:
                 for p in list(c.pages): snap(p)
             return _bc(self, *a, **k)
         Browser.close = _bclose
+
+        #  SHOT_SCALE=2 takes every picture at twice the pixel density, so it
+        #  prints sharp. Layout is unchanged: a CSS pixel is still a CSS pixel,
+        #  only the screenshot has more dots in it.
+        scale = os.environ.get("SHOT_SCALE")
+        if scale:
+            _np = Browser.new_page
+            def _new_page(self, *a, **k):
+                k.setdefault("device_scale_factor", float(scale)); return _np(self, *a, **k)
+            Browser.new_page = _new_page
+            _nc = Browser.new_context
+            def _new_context(self, *a, **k):
+                k.setdefault("device_scale_factor", float(scale)); return _nc(self, *a, **k)
+            Browser.new_context = _new_context
     except Exception:
         pass
