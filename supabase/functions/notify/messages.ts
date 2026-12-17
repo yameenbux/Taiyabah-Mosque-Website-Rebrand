@@ -31,6 +31,7 @@ export type Kind =
   | "volunteer_registered"
   | "vacancy_applied"
   | "madrasah_fee_reminder"
+  | "madrasah_fee_receipt"
   //  THE IMAMS' ADVICE INBOX (db/132). Three kinds, and NONE of them carries
   //  a word of the question somebody asked:
   //    advice_requested  to the imam: a question is waiting, sign in.
@@ -107,6 +108,12 @@ export interface Event {
   bank_sort?: string | null;
   bank_number?: string | null;
   bank_account_name?: string | null;
+
+  // A MADRASAH FEE RECEIPT (db/181). Same no-child rule as the reminder
+  // above — family and reference only. received_on is the date the office
+  // recorded the money as received, which record_madrasah_payment() already
+  // takes as an input and is not always "today".
+  received_on?: string | null;   // ISO yyyy-mm-dd
 
   // A madrasah admission application.
   //
@@ -550,6 +557,12 @@ export function officeMessage(e: Event): Message | null {
   //  the week a refund is genuinely owed it would be skimmed past with the
   //  rest. Returning null here is what stops that.
   if (e.kind === "madrasah_fee_reminder") return null;
+
+  //  NOR ON A RECEIPT. record_madrasah_payment() posts this itself, the
+  //  moment the office enters the money — the office already knows, because
+  //  the office is the one who just typed it in. Copying them would be an
+  //  email telling somebody what they did thirty seconds ago.
+  if (e.kind === "madrasah_fee_receipt") return null;
 
   /*  QUESTIONS FOR THE IMAMS THAT NOBODY HAS ANSWERED (db/132).
 
@@ -1210,6 +1223,56 @@ export function publicMessage(e: Event): Message | null {
         "ignore it. If money is difficult at the moment, ring 01204 535 997 " +
         "and ask - the madrasah would rather talk to you than have a child " +
         "stop coming."),
+    };
+  }
+
+  /* A FEE RECEIPT (db/181).
+
+     Sent the moment the office enters a payment against a family's balance
+     — cash, bank transfer or card, whichever way it came in.
+     record_madrasah_payment() is the one place money is ever entered (see
+     070's header — there is deliberately no second path, so a typed
+     reference cannot auto-post to the wrong family), so this is the one
+     place a receipt can be triggered from, and it is sent inline by that
+     same function rather than by a trigger: the caller is already a
+     verified administrator, so there is nobody else's authority to defer
+     to the way concern_raised or the hall refund alerts do.
+
+     THE SAME NO-CHILD RULE AS THE REMINDER ABOVE. The family and the
+     reference are what a receipt needs to be recognised by; which child,
+     which term, is not — a line like "Yusuf — Autumn term" in a receipt
+     forwarded round a family's own group chat discloses a child's
+     religion, which is Article 9 data, for nothing a receipt needs.
+
+     NO SIGN-IN LINK. A receipt is reassurance that money arrived, not a
+     document that needs defending behind a login — unlike the safeguarding
+     alert and the imam's advice, an amount and a reference are not
+     sensitive enough to be worth making somebody sign in to read them.
+
+     Refunds do NOT get this message. record_madrasah_payment() only sends
+     it for kind = 'payment' — a refund is a conversation the office is
+     already having with the family by the time it is recorded, not news. */
+  if (e.kind === "madrasah_fee_receipt") {
+    const rows: [string, string][] = [
+      ["Amount received", `<strong>${esc(money(e.amount_p) || "")}</strong>`],
+      ["Date", esc(longDate(e.received_on))],
+      ["Your reference", `<strong>${esc(ref)}</strong>`],
+    ];
+    return {
+      subject: ascii(`Payment received - ${ref}`),
+      html: shell(
+        "Payment received",
+        "Assalamu alaikum. This confirms the madrasah has received a payment " +
+        `for <strong>${esc(e.family ?? "your family")}</strong>.`,
+        rows,
+        "This is a receipt only, nothing more is needed from you. If anything " +
+        "here looks wrong, ring the office on 01204&nbsp;535&nbsp;997."),
+      text: plain(
+        "Payment received",
+        "This confirms the madrasah has received a payment for " +
+        `${e.family ?? "your family"}.`,
+        rows,
+        "This is a receipt only. If anything here looks wrong, ring 01204 535 997."),
     };
   }
 

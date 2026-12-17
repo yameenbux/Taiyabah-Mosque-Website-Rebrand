@@ -1190,6 +1190,68 @@ Deno.test("a reminder with no email address produces nothing", () => {
   assertEquals(publicMessage({ ...REMINDER, email: null }), null);
 });
 
+/* ===========================================================================
+   THE MADRASAH FEE RECEIPT (db/181)
+
+   Sent the moment the office records a payment, by record_madrasah_payment()
+   itself rather than by a trigger — the caller is already a verified
+   administrator, so there is nobody else's authority to check first. Same
+   no-child rule as the reminder above: family, amount, reference, and
+   nothing about which child or which term.
+   =========================================================================== */
+
+const RECEIPT: Event = {
+  kind: "madrasah_fee_receipt",
+  reference: "MF-0148",
+  email: "parent@example.test",
+  family: "Khan — 14 Blackburn Road",
+  amount_p: 4000,
+  received_on: "2026-10-12",
+};
+
+Deno.test("a receipt says what was received, when, and the reference", () => {
+  const m = publicMessage(RECEIPT)!;
+  assert(m !== null, "no receipt was produced at all");
+  assertStringIncludes(m.html, "£40.00");
+  assertStringIncludes(m.html, "MF-0148");
+  assertStringIncludes(m.text, "MF-0148");
+});
+
+Deno.test("NO CHILD REACHES A FEE RECEIPT, even if one is passed in", () => {
+  const leaky = {
+    ...RECEIPT,
+    name: "Yusuf Khan",
+    // deno-lint-ignore no-explicit-any
+  } as any;
+  const m = publicMessage(leaky)!;
+  for (const forbidden of ["Yusuf", "Hifz", "Autumn term"]) {
+    assert(!m.html.includes(forbidden),
+      `a fee receipt printed "${forbidden}" — that is a child's details in an ` +
+      `email about money`);
+    assert(!m.text.includes(forbidden), `the plain-text receipt printed "${forbidden}"`);
+  }
+});
+
+Deno.test("CONTROL — that last test can fail", () => {
+  const m = publicMessage(RECEIPT)!;
+  assertStringIncludes(m.html, "Khan — 14 Blackburn Road");
+  assert(m.html.length > 200, "the receipt is suspiciously short");
+});
+
+Deno.test("the office is NOT copied on a fee receipt", () => {
+  // The office just typed this payment in. Copying them is an email telling
+  // somebody what they did thirty seconds ago.
+  assertEquals(officeMessage(RECEIPT), null);
+});
+
+Deno.test("a receipt with no email address produces nothing", () => {
+  assertEquals(publicMessage({ ...RECEIPT, email: null }), null);
+});
+
+Deno.test("a receipt with no reference produces nothing", () => {
+  assertEquals(publicMessage({ ...RECEIPT, reference: null }), null);
+});
+
 /* -------------------------------------------------- db/117: the floor ---- */
 /* The register cannot be marked before it opens, so the week before it
    opened has no missed registers to report. The database says so in words
