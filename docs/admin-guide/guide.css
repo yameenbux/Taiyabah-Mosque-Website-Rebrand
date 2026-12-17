@@ -184,6 +184,4 @@ tr { break-inside: avoid; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
 .keep { break-inside: avoid; }
 #t-accounts { break-before: page; }
-.accounts-hand { margin-top: 6mm; }
-.accounts-hand td { padding-top: 3.2mm; }
-.accounts-hand .fill { min-width: 50mm; }
+
