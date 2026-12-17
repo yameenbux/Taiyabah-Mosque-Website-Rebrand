@@ -493,7 +493,7 @@
         + '<div class="rg-bar"><span style="width:'
         + (all ? Math.round(((all - out) / all) * 100) : 0) + '%"></span></div>'
         + "<p><strong>" + esc(out) + "</strong> still to tell.</p>"
-        + '<a class="btn btn-gold" href="../notices/">Go and tell them</a>';
+        + '<a class="btn btn-gold" href="../register-told/">Go and tell them</a>';
     }
 
     /* -----------------------------------------------------------------------

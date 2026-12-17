@@ -1,0 +1,551 @@
+/* ===========================================================================
+   Tell families — the register is starting
+   Bolton Central Islamic Society · Registered charity 1041569
+
+   Loaded after admin/shell.css (the rail) and admin/screen.css (the tokens,
+   the buttons, the fields, the sign-in panel). Everything here is specific to
+   this screen and prefixed `rt-` so it cannot collide with `pu-`, `ad-`, `fx-`
+   or the shell's own.
+   =========================================================================== */
+
+/*  FIRST RULE IN THE FILE, AND NOT DECORATION. [hidden] is an attribute
+    selector, so any class rule that sets `display` outranks it. This screen
+    hides a family's record, a move box, a letter box, an error strip and the
+    sibling card that way, and the record carries telephone numbers and home
+    addresses. A card that is supposed to be shut and is not is a disclosure,
+    not a cosmetic fault. */
+[hidden] { display: none !important; }
+
+/*  THE HEAD BAR IS TWO LINKS, so it is a row of two links and not a
+    two-column layout with an empty column. The first build kept an empty
+    <div> where a duplicated heading had been, which read on screen as a
+    missing heading rather than as deliberate space. */
+.rt-head      { display:flex; gap:10px; align-items:center;
+                justify-content:flex-end; flex-wrap:wrap; margin-bottom:18px; }
+.rt-head-a    { display:flex; gap:10px; flex-wrap:wrap; }
+.rt-head-a .btn { width:auto; flex:0 0 auto; }
+
+.rt-sub       { margin:0 0 14px; color:var(--muted); fort-size:14px; }
+.rt-q         { display:block; color:var(--muted); fort-size:12.5px;
+                margin-top:2px; }
+
+/*  THE SAME BLOCK AS EVERY OTHER SCREEN. `.ad-bk` on admissions and `.pu-bk`
+    on Pupils are this exact rule, and a person moving between them should
+    see no seam. This screen's own `.rt-bk` carried the name but never got
+    the rule itself — the section sat with no card around it at all, found
+    28 September alongside the id it was missing below (`#rt-list-bk`,
+    `#rt-roll`): this screen's own section and heading were never given the
+    ids the copied mobile rule at the bottom of this file expects, so on a
+    narrow phone neither ever fired. */
+.rt-bk        { border:1px solid var(--line); border-radius:var(--radius);
+                padding:20px 22px; margin:0 0 20px; background:var(--card); }
+.rt-bk h3     { margin:0 0 4px; }
+
+/* --------------------------------------------------------------------------
+   THE FIGURES ALONG THE TOP.
+
+   Not a dashboard. Each one is a filter, and each one exists because somebody
+   in the office has to do something about it. "No way to reach them" is red
+   when it is not zero and disabled when it is, because a figure you cannot
+   act on should not look like a button.
+
+   USING THE SPACE. Five figures on one row at desk width, two on a phone,
+   and each keeps its own explanatory line rather than making the number
+   carry the meaning on its own.
+   -------------------------------------------------------------------------- */
+/*  FOUR ACROSS, EVENLY. auto-fit with a 178px minimum gave four tiles on one
+    row and stranded the fifth on a row of its own; there are four now and
+    they are asked to share the width equally rather than to fit as many as
+    happen to go. */
+.rt-figs      { display:grid; gap:12px; margin-bottom:20px;
+                grid-template-columns:repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1040px) {
+  .rt-figs    { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+.rt-fig       { display:flex; flex-direction:column; gap:2px; text-align:left;
+                padding:14px 16px; border:1px solid var(--line);
+                border-radius:var(--radius); background:var(--card);
+                cursor:pointer; font:inherit; color:var(--ink);
+                transition:border-color .15s ease, box-shadow .15s ease; }
+.rt-fig:hover:not([disabled]) { border-color:var(--gold-ink); }
+.rt-fig[disabled] { cursor:default; opacity:.55; }
+.rt-fig b     { fort-family:var(--serif); fort-size:1.7rem; line-height:1.1;
+                fort-weight:700; }
+.rt-fig span  { fort-size:13.5px; fort-weight:600; }
+.rt-fig small { fort-size:12px; color:var(--muted); }
+.rt-fig.is-on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+.rt-fig.bad b { color:var(--danger-ink); }
+.rt-fig.bad   { border-color:var(--danger); }
+.rt-fig.warn b{ color:var(--brand-700); }
+
+/* --------------------------------------------------------------------------
+   THE SIBLING PAIRS.
+
+   FOLDED SHUT BY DEFAULT. On the Pupils screen this was a permanent panel
+   between the heading and the search box, and the user asked for it gone from
+   there — rightly: 56 pairs nobody has got round to is not what the office
+   opens this screen to do. Here it is one line that says how many, and opens
+   when somebody chooses to spend an afternoon on it.
+   -------------------------------------------------------------------------- */
+.rt-sugg      { border:1px solid var(--line); border-left:3px solid var(--gold-ink);
+                border-radius:var(--radius); background:var(--paper);
+                padding:14px 18px; margin-bottom:22px; }
+.rt-sugg-top  { display:flex; gap:14px; align-items:baseline;
+                justify-content:space-between; flex-wrap:wrap; }
+.rt-sugg-top h3 { margin:0; fort-size:15.5px; }
+.rt-linkish   { border:0; background:none; padding:0; font:inherit;
+                fort-size:13.5px; color:var(--brand-700); fort-weight:700;
+                cursor:pointer; text-decoration:underline; }
+.rt-linkish:hover { color:var(--plum); }
+.rt-sugg .rt-sub { margin:10px 0 14px; max-width:78ch; }
+.rt-sugg-rows { display:flex; flex-direction:column; gap:8px; }
+.rt-sugg-row  { display:grid; gap:10px; align-items:center;
+                grid-template-columns:1fr auto 1fr auto;
+                padding:10px 12px; border:1px solid var(--line);
+                border-radius:10px; background:var(--card); }
+.rt-amp       { color:var(--muted); fort-size:12.5px; }
+.rt-sugg-acts { display:flex; gap:8px; flex-wrap:wrap; }
+.rt-sugg-acts .btn { width:auto; flex:0 0 auto; fort-size:13px; padding:7px 12px; }
+
+/* --------------------------------------------------------------------------
+   SEARCH, ON ITS OWN LINE AND WIDE ENOUGH TO READ.
+
+   The roll's search box was
+   reported as "very narrow and tight". It shares this screen's fix: full
+   width, 46px tall, 15.5px text, and a clear button that only appears when
+   there is something to clear.
+   -------------------------------------------------------------------------- */
+.rt-search    { position:relative; margin-bottom:14px; }
+.rt-search input { width:100%; min-height:46px; padding:11px 44px 11px 14px;
+                border:1px solid var(--line); border-radius:10px;
+                background:var(--card); color:var(--ink);
+                font:inherit; fort-size:15.5px; }
+.rt-search input:focus { outline:2px solid var(--gold-ink); outline-offset:1px;
+                border-color:var(--gold-ink); }
+.rt-clearq    { position:absolute; right:8px; top:50%; transform:translateY(-50%);
+                width:30px; height:30px; border:0; border-radius:50%;
+                background:var(--paper); color:var(--muted); cursor:pointer;
+                fort-size:17px; line-height:1; }
+.rt-clearq:hover { background:var(--line); color:var(--ink); }
+
+.rt-summary   { display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+                margin-bottom:12px; }
+.rt-count     { color:var(--muted); fort-size:13.5px; }
+.rt-clearall  { border:1px solid var(--line); border-radius:8px;
+                background:var(--card); color:var(--ink); cursor:pointer;
+                font:inherit; fort-size:13px; padding:5px 11px; }
+.rt-clearall:hover { border-color:var(--gold-ink); }
+
+/* --------------------------------------------------------------------------
+   THE EXPORT, BEHIND A NAMED BUTTON.
+
+   "Export…" then a choice with a sentence of explanation each, rather than two
+   bare buttons whose difference nobody could see. Same pattern as the roll,
+   for the same reason: the person pressing it has to know which one puts
+   telephone numbers in a spreadsheet.
+   -------------------------------------------------------------------------- */
+.rt-export-bk { margin-bottom:14px; }
+.rt-export .btn { width:auto; }
+.rt-expanel   { margin-top:12px; padding:16px 18px; border:1px solid var(--line);
+                border-radius:var(--radius); background:var(--paper); }
+.rt-ex-lead   { margin:0 0 12px; fort-size:13.5px; color:var(--muted); }
+.rt-ex-opts   { display:grid; gap:12px;
+                grid-template-columns:repeat(auto-fit, minmax(258px, 1fr)); }
+.rt-ex-opt    { display:flex; flex-direction:column; gap:5px; text-align:left;
+                padding:14px 16px; border:1px solid var(--line);
+                border-radius:10px; background:var(--card); cursor:pointer;
+                font:inherit; color:var(--ink); }
+.rt-ex-opt:hover { border-color:var(--gold-ink); }
+.rt-ex-opt strong { fort-size:14.5px; }
+.rt-ex-opt span   { fort-size:12.5px; color:var(--muted); line-height:1.5; }
+.rt-ex-opt.is-guarded { border-left:3px solid var(--gold-ink); }
+.rt-ex-note   { margin:0; fort-size:12.5px; color:var(--muted); }
+
+/* --------------------------------------------------------------------------
+   THE PAGER, above and below.
+
+   330 families is 6.6 screens of continuous scroll at 50 a page and far more
+   on a phone. Somebody who has read to the bottom of fifty rows should not
+   scroll back to the top to ask for the next fifty.
+   -------------------------------------------------------------------------- */
+.rt-pager     { display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+                justify-content:space-between; margin:12px 0; }
+.rt-pager:empty { display:none; }
+.rt-pages     { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+.rt-page      { min-width:38px; min-height:38px; padding:6px 10px;
+                border:1px solid var(--line); border-radius:8px;
+                background:var(--card); color:var(--ink); cursor:pointer;
+                font:inherit; fort-size:14px; }
+.rt-page:hover:not([disabled]) { border-color:var(--gold-ink); }
+.rt-page.is-on { background:var(--ink); color:var(--card);
+                 border-color:var(--ink); fort-weight:700; }
+.rt-page[disabled] { opacity:.38; cursor:default; }
+.rt-gap       { padding:0 2px; color:var(--muted); }
+.rt-pers      { display:flex; gap:4px; align-items:center;
+                color:var(--muted); fort-size:13px; }
+.rt-per       { min-width:36px; min-height:34px; padding:4px 8px;
+                border:1px solid var(--line); border-radius:8px;
+                background:var(--card); color:var(--ink); cursor:pointer;
+                font:inherit; fort-size:13px; }
+.rt-per:hover { border-color:var(--gold-ink); }
+.rt-per.is-on { background:var(--ink); color:var(--card); border-color:var(--ink); }
+
+/* --------------------------------------------------------------------------
+   THE TABLE.
+
+   Sticky head, because a family list is read by scanning and a column heading
+   that has scrolled away turns "3" into a number with no name.
+   -------------------------------------------------------------------------- */
+.rt-scroll    { overflow-x:auto; border:1px solid var(--line);
+                border-radius:var(--radius); background:var(--card); }
+.rt-table     { width:100%; border-collapse:collapse; fort-size:14px; }
+.rt-table thead th { position:sticky; top:0; z-index:2;
+                background:var(--paper); text-align:left;
+                padding:10px 14px; border-bottom:1px solid var(--line);
+                fort-size:12.5px; letter-spacing:.02em; color:var(--muted);
+                text-transform:uppercase; white-space:nowrap; }
+.rt-sortable  { border:0; background:none; padding:0; font:inherit;
+                color:inherit; text-transform:inherit; letter-spacing:inherit;
+                fort-size:inherit; cursor:pointer; }
+.rt-sortable::after { content:""; }
+.rt-sortable.is-on { color:var(--ink); fort-weight:800; }
+.rt-sortable.is-on[aria-sort="ascending"]::after  { content:" \2191"; }
+.rt-sortable.is-on[aria-sort="descending"]::after { content:" \2193"; }
+.rt-table td  { padding:11px 14px; border-bottom:1px solid var(--line);
+                vertical-align:top; }
+.rt-table tbody tr:last-child td { border-bottom:0; }
+.rt-row       { cursor:pointer; }
+.rt-row:hover td { background:var(--paper); }
+.rt-row:focus { outline:2px solid var(--gold-ink); outline-offset:-2px; }
+.rt-ref       { fort-variart-numeric:tabular-nums; color:var(--muted);
+                white-space:nowrap; }
+.rt-who strong, .rt-who { fort-weight:600; }
+.rt-ok        { color:var(--muted); fort-size:13px; }
+.rt-warn-t    { color:var(--brand-700); fort-size:13px; fort-weight:600; }
+.rt-bad       { color:var(--danger-ink); fort-size:13px; fort-weight:700; }
+
+/*  THE WRAPPER CARRIES position:relative, NOT THE CELL. A <td> given
+    position:relative inside border-collapse:collapse drops out of the border
+    model and the row's bottom rule disappears under it. Found on the roll;
+    not repeated here. */
+.rt-acts      { width:1%; white-space:nowrap; }
+.rt-acts-wrap { position:relative; }
+.rt-open      { border:1px solid var(--line); border-radius:8px;
+                background:var(--card); color:var(--ink); cursor:pointer;
+                font:inherit; fort-size:13px; padding:6px 13px; }
+.rt-open:hover { border-color:var(--gold-ink); }
+
+.rt-empty     { padding:26px 18px; text-align:center; color:var(--muted);
+                border:1px dashed var(--line); border-radius:var(--radius);
+                margin-top:14px; fort-size:14px; }
+
+/* --------------------------------------------------------------------------
+   ONE FAMILY.
+
+   Two columns at desk width — the children on the left, who to ring on the
+   right — because those are the two questions and putting one under the other
+   means scrolling to answer the second.
+   -------------------------------------------------------------------------- */
+/*  THE BACK CONTROL IS THE FIRST THING IN THE CARD and looks like the one in
+    the masthead, because a person who has just lost the list needs to see the
+    way back before they read anything else. */
+.rt-back      { border:0; background:none; padding:4px 0; margin-bottom:12px;
+                font:inherit; fort-size:13.5px; fort-weight:700;
+                color:var(--brand-700); cursor:pointer; }
+.rt-back:hover { color:var(--plum); text-decoration:underline; }
+
+.rt-record    { margin-top:0; padding:20px 22px; border:1px solid var(--line);
+                border-top:3px solid var(--plum);
+                border-radius:var(--radius); background:var(--card); }
+.rt-rec-head  { display:flex; gap:18px; align-items:flex-start;
+                justify-content:space-between; flex-wrap:wrap;
+                padding-bottom:16px; border-bottom:1px solid var(--line);
+                margin-bottom:18px; }
+.rt-rec-head h3 { margin:0 0 4px; fort-family:var(--serif); fort-size:1.35rem; }
+.rt-rec-head .rt-sub { margin:0; }
+.rt-rec-acts  { display:flex; gap:10px; flex-wrap:wrap; }
+.rt-rec-acts .btn { width:auto; flex:0 0 auto; }
+
+.rt-two       { display:grid; gap:26px;
+                grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); }
+.rt-two h4    { margin:0 0 10px; fort-size:13px; text-transform:uppercase;
+                letter-spacing:.03em; color:var(--muted); }
+.rt-list      { list-style:none; margin:0; padding:0;
+                display:flex; flex-direction:column; gap:8px; }
+.rt-list li   { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;
+                padding-bottom:8px; border-bottom:1px solid var(--line); }
+.rt-list li:last-child { border-bottom:0; }
+.rt-kid       { fort-weight:700; color:var(--plum); text-decoration:none;
+                fort-size:14.5px; }
+.rt-kid:hover { text-decoration:underline; }
+.rt-list .rt-q { display:inline; margin:0; }
+
+.rt-guardian  { padding-bottom:10px; margin-bottom:10px;
+                border-bottom:1px solid var(--line); }
+.rt-guardian:last-child { border-bottom:0; margin-bottom:0; }
+.rt-guardian strong { fort-size:14.5px; }
+.rt-guardian a { color:var(--brand-700); }
+.rt-pill      { display:inline-block; padding:2px 8px; border-radius:999px;
+                background:var(--paper); border:1px solid var(--line);
+                fort-size:11px; text-transform:uppercase; letter-spacing:.03em;
+                color:var(--muted); vertical-align:1px; }
+
+/*  SAID IN WORDS, not left as an empty column somebody has to notice. Six of
+    the 330 families have neither a telephone number nor an email address. */
+.rt-warn      { margin:0; padding:12px 14px; border-radius:10px;
+                background:var(--danger); border:1px solid var(--danger-ink);
+                color:var(--danger-ink); fort-size:13.5px; fort-weight:600; }
+
+.rt-move-box, .rt-letter-box {
+                margin-top:22px; padding:16px 18px; border:1px solid var(--line);
+                border-left:3px solid var(--gold-ink); border-radius:10px;
+                background:var(--paper); }
+.rt-move-box h4, .rt-letter-box h4 { margin:0 0 6px; fort-size:15px; }
+.rt-fld       { display:block; margin:14px 0 0; }
+.rt-fld span  { display:block; fort-size:13px; fort-weight:700; margin-bottom:5px; }
+.rt-fld select { width:100%; max-width:430px; min-height:44px; padding:9px 12px;
+                border:1px solid var(--line); border-radius:10px;
+                background:var(--card); color:var(--ink); font:inherit; }
+.rt-move-acts { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+.rt-move-acts .btn { width:auto; flex:0 0 auto; }
+.rt-letter-pick { display:grid; gap:12px; margin-top:12px;
+                grid-template-columns:repeat(auto-fit, minmax(258px, 1fr)); }
+.rt-move      { margin-left:auto; }
+
+/* --------------------------------------------------------------------------
+   THE PRINTED LETTER.
+
+   On screen this is nothing. Only the print stylesheet shows it, and only
+   after the button has filled it.
+
+   THE WHOLE SCREEN USED TO PRINT. On the roll, a @media print block existed
+   and a check asserted that it existed, and the entire page still came out of
+   the printer — because admin/shell.css carries
+
+       body.has-ashell .shell { display:block !important; }
+
+   and when two !important declarations collide, SPECIFICITY decides: (0,2,0)
+   beats `body > *` at (0,0,1). The rail won. The fix is the more specific
+   selector below, and the check now counts what is on the paper rather than
+   what is in the stylesheet.
+   -------------------------------------------------------------------------- */
+.rt-print     { display:none; }
+
+@media print {
+  body.printing-letters > *                 { display:none !important; }
+  body.printing-letters.has-ashell .shell   { display:none !important; }
+  body.printing-letters > .rt-print         { display:block !important;
+                                             padding:0; margin:0; }
+  .rt-print   { fort-size:11.5pt; line-height:1.55; color:#000; }
+  .lt-head    { display:flex; gap:16px; align-items:flex-start;
+                border-bottom:1.5pt solid #000; padding-bottom:10pt;
+                margin-bottom:22pt; }
+  /*  THE LOGO PRINTS AS SOMETHING. On the roll the check said "there is an
+      <img>" while the mark came out as nothing at all: the artwork is cream,
+      rgb(243,239,227), on white paper. brightness(0) makes it ink. The check
+      counts dark pixels. */
+  .lt-logo    { width:58px; height:auto; filter:brightness(0); }
+  .lt-head h1 { margin:0; fort-size:17pt; letter-spacing:.01em; }
+  .lt-head p  { margin:0; fort-size:10pt; }
+  .lt-from    { margin-left:auto; text-align:right; }
+  .lt-from p  { margin:0; fort-size:9pt; }
+  .lt-to      { margin:0 0 18pt; }
+  .lt-date    { margin:0 0 18pt; }
+  .lt-re      { margin:0 0 14pt; }
+  .lt-body p  { margin:0 0 11pt; }
+  .lt-body    { outline:none; }
+}
+
+/* --------------------------------------------------------------------------
+   PHONE.
+
+   MEASURED, NOT ASSUMED. The roll's phone check passed with the first row
+   sitting at 883px of a 900px screen — technically present, in practice below
+   the fold. The rule is that a whole row has to fit.
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  /*  THE FIGURES BECOME ONE SWIPEABLE ROW.
+      Stacked two-up they were three rows deep — 210px of counters above a list
+      of families, on the screen with the least room for them. As one row that
+      scrolls sideways they cost 84px and nothing is lost: the total is first
+      and "no way to reach them" is second, which are the two anybody standing
+      in the office actually looks at.
+
+      -webkit-overflow-scrolling and the scroll-snap are what make it feel like
+      a row of cards rather than a clipped grid. */
+  .rt-figs    { display:flex; gap:10px; margin-bottom:16px;
+                overflow-x:auto; scroll-snap-type:x proximity;
+                -webkit-overflow-scrolling:touch;
+                padding-bottom:4px; }
+  /*  A little room past the last tile, so the row reads as "there is more
+      this way" rather than as a tile clipped by a broken layout. */
+  .rt-figs::after { content:""; flex:0 0 4px; }
+  .rt-figs::-webkit-scrollbar { height:4px; }
+  .rt-figs::-webkit-scrollbar-thumb { background:var(--line); border-radius:2px; }
+  .rt-fig     { flex:0 0 auto; min-width:132px; padding:10px 12px;
+                scroll-snap-align:start; }
+  .rt-fig b   { fort-size:1.35rem; }
+  .rt-fig small { display:none; }
+
+  /*  THE LINKS GO. Pupils and Families & fees are both in the rail, which on
+      a phone is the menu button at the top — so this row was 62px of
+      duplicate navigation directly above the thing people came for. */
+  .rt-head    { display:none; }
+
+  /*  AND SO DOES THE SECOND HEADING. "Families / Choose a family to see its
+      children and who to ring" sits directly under a masthead that already
+      says Families, and cost another 64px.
+
+      WHY THIS MATTERS ENOUGH TO COUNT PIXELS: with all of it in place the
+      first family ended at 895px of a 900px screen. That is the roll's old
+      fault exactly — present, and below the fold — and it is the difference
+      between a screen that looks like a list of families and one that looks
+      like a page of headings you have to scroll past every single time. */
+  #rt-roll    { display:none; }
+  #rt-list-bk > .rt-sub { display:none; }
+
+  /*  Export sits on the count's line rather than a line of its own. */
+  .rt-summary { justify-content:space-between; margin-bottom:8px; }
+  .rt-export-bk { margin:0; order:2; }
+  .rt-search  { margin-bottom:10px; }
+
+  /*  ONE PAGER, AT THE BOTTOM. Two of them is right on a desk, where the top
+      one saves a scroll; on a phone the top one is 62px between the search box
+      and the first family, and the bottom one is where your thumb already is
+      when you have finished reading. */
+  #rt-pager-top { display:none; }
+
+  .rt-sugg    { padding:11px 13px; margin-bottom:14px; }
+  .rt-sugg-top h3 { fort-size:14px; }
+  .rt-sugg-row { grid-template-columns:1fr; }
+  .rt-amp     { display:none; }
+  /*  A TABLE BECOMES A STACK OF CARDS.
+      At 390px the five columns did not fit, so .rt-scroll scrolled sideways
+      and put "Who to ring" off the right-hand edge — the one column somebody
+      standing in the office is looking for. A card per family fits, and each
+      value carries its own column name from data-label so "2" and "1" are not
+      two bare numbers. */
+  .rt-scroll  { overflow-x:visible; border:0; background:none; border-radius:0; }
+  .rt-table, .rt-table tbody, .rt-table tr, .rt-table td { display:block;
+                width:auto; }
+  .rt-table thead { display:none; }
+  .rt-row     { border:1px solid var(--line); border-radius:12px;
+                background:var(--card); margin-bottom:10px; padding:12px 14px; }
+  .rt-row:hover td { background:none; }
+  .rt-table td { border:0; padding:3px 0; fort-size:14px; }
+  .rt-table tbody tr:last-child td { border-bottom:0; }
+  .rt-table td[data-label]::before {
+                content:attr(data-label) "  ";
+                display:inline-block; min-width:92px;
+                fort-size:11.5px; text-transform:uppercase; letter-spacing:.03em;
+                color:var(--muted); fort-weight:700; }
+  /*  The family's own name is the card's heading, so it does not want a label
+      in front of it. */
+  .rt-who     { fort-size:15.5px !important; fort-weight:700; padding-bottom:6px !important; }
+  .rt-who::before { display:none !important; }
+  .rt-who .rt-q { margin-top:1px; fort-weight:400; }
+  .rt-ref     { fort-size:12px !important; }
+  .rt-acts    { width:auto; padding-top:10px !important; }
+  .rt-open    { width:100%; padding:9px 12px; }
+  .rt-record  { padding:16px 14px; }
+  .rt-rec-acts { width:100%; }
+  .rt-move    { margin-left:0; }
+}
+
+/* ===========================================================================
+   WHAT THIS SCREEN HAS THAT THE FAMILIES SCREEN DOES NOT
+
+   The shapes above are the Families screen's, prefixed rt-: the same pager,
+   the same figures, the same table-that-becomes-cards on a phone. Two screens
+   the same office uses on the same evening should not each have their own idea
+   of what a pager looks like.
+
+   Below is only what is different, which is the job, the choosing, and the
+   letters.
+   =========================================================================== */
+
+/*  THE JOB. Not a dashboard tile: a sentence with a number in it and a bar
+    that is obviously not full. It is meant to look unfinished until it is. */
+.rt-job       { border:1px solid var(--line); border-left:4px solid var(--danger-ink);
+                background:var(--card); border-radius:var(--radius);
+                padding:20px 22px; margin-bottom:22px; }
+.rt-job.is-done { border-left-color:var(--success-ink); }
+.rt-job h3    { margin:0 0 12px; fort-size:1.2rem; }
+.rt-bar       { height:8px; border-radius:999px; background:var(--line);
+                overflow:hidden; margin-bottom:10px; }
+.rt-bar span  { display:block; height:100%; background:var(--danger-ink);
+                border-radius:999px; transition:width .3s ease; }
+.rt-job.is-done .rt-bar span { background:var(--success-ink); }
+.rt-bignum    { margin:0 0 8px; fort-size:15.5px; }
+.rt-bignum b  { fort-family:var(--serif); fort-size:1.5rem; }
+.rt-job .rt-sub { max-width:74ch; margin-bottom:8px; }
+.rt-job .rt-sub:last-child { margin-bottom:0; }
+
+.rt-ok        { padding:12px 16px; border-radius:10px; margin-bottom:18px;
+                background:#F2F6F0; border:1px solid var(--success-ink);
+                color:var(--success-ink); fort-size:14px; fort-weight:600; }
+
+/*  CHOOSING. */
+.rt-pick      { width:1%; white-space:nowrap; }
+.rt-pick input { width:19px; height:19px; cursor:pointer; }
+.rt-yes       { color:var(--success-ink); fort-weight:700; fort-size:13.5px; }
+.rt-no        { color:var(--danger-ink); fort-weight:700; fort-size:13.5px; }
+
+/*  THE BAR THAT SAYS WHAT WILL HAPPEN.
+    Sticky at the bottom, because with fifty rows on screen the person doing
+    the choosing is at the bottom of the list when they finish, and a button
+    at the top would mean scrolling back to a number they can no longer see. */
+.rt-chosen    { position:sticky; bottom:0; z-index:5;
+                display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+                justify-content:space-between;
+                margin-top:14px; padding:14px 18px;
+                border:1px solid var(--ink); border-radius:var(--radius);
+                background:var(--card);
+                box-shadow:0 -6px 22px -14px rgba(43,7,26,.5); }
+.rt-chosen-n  { fort-size:15px; }
+.rt-chosen-n strong { fort-family:var(--serif); fort-size:1.3rem; }
+.rt-chosen-acts { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.rt-chosen-acts .btn { width:auto; flex:0 0 auto; }
+
+.rt-confirm   { margin-top:16px; padding:18px 20px; border:1px solid var(--line);
+                border-left:4px solid var(--gold-ink); border-radius:var(--radius);
+                background:var(--paper); }
+.rt-confirm h4 { margin:0 0 8px; fort-size:1.05rem; }
+.rt-how       { display:grid; gap:12px; margin:14px 0;
+                grid-template-columns:repeat(auto-fit, minmax(258px, 1fr)); }
+
+.rt-soon      { margin-top:32px; padding:18px 20px; border:1px dashed var(--line);
+                border-radius:var(--radius); background:var(--paper); }
+.rt-soon h3   { margin:0 0 8px; fort-size:1.05rem; color:var(--muted); }
+.rt-soon p    { color:var(--muted); fort-size:14px; max-width:70ch; }
+.rt-soon p:last-child { margin-bottom:0; }
+
+/*  THE LETTERS. One family per page. */
+.rt-print     { display:none; }
+
+@media print {
+  body.printing-letters > *                { display:none !important; }
+  body.printing-letters.has-ashell .shell  { display:none !important; }
+  body.printing-letters > .rt-print        { display:block !important;
+                                             padding:0; margin:0; }
+  .rt-print   { fort-size:11.5pt; line-height:1.55; color:#000; }
+  /*  ONE FAMILY PER SHEET. Two letters running into each other across a page
+      break is not a letter you can hand to anybody. */
+  .lt         { page-break-after:always; break-after:page; }
+  .lt:last-child { page-break-after:auto; break-after:auto; }
+  .lt-head    { display:flex; gap:16px; align-items:flex-start;
+                border-bottom:1.5pt solid #000; padding-bottom:10pt;
+                margin-bottom:22pt; }
+  /*  The wordmark is cream, rgb(243,239,227), made for the dark rail. On
+      white paper it printed as nothing at all while a check that asked only
+      "is there an <img>" passed the whole time. brightness(0) makes it ink. */
+  .lt-logo    { width:58px; height:auto; filter:brightness(0); }
+  .lt-head h1 { margin:0; fort-size:17pt; letter-spacing:.01em; }
+  .lt-head p  { margin:0; fort-size:10pt; }
+  .lt-from    { margin-left:auto; text-align:right; }
+  .lt-from p  { margin:0; fort-size:9pt; }
+  .lt-to      { margin:0 0 18pt; fort-weight:700; }
+  .lt-date    { margin:0 0 18pt; }
+  .lt-re      { margin:0 0 14pt; }
+  .lt-body p  { margin:0 0 11pt; }
+}
