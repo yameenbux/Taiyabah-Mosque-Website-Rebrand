@@ -163,6 +163,8 @@
         var d = res.data || {};
         mayAmend = !!d.may_amend;
         ROWS = list(d.classes);
+        var nw = el("cl-new");
+        if (nw) nw.hidden = !mayAmend;
         drawList();
         /*  The staff names, for the main-teacher picker, and only for an
             administrator — it is the only account that can amend a class.
@@ -453,15 +455,50 @@
       el("cl-active").checked = open.is_active !== false;
       fillTeacherPicker(open.main_teacher_id);
 
-      el("cl-add-find").value = "";
-      el("cl-add-hits").innerHTML = "";
-      drawEditRoll();
+      el("cl-form-head").textContent = open.id ? "Amend this class" : "Add a new class";
+
+      //  A CLASS THAT DOES NOT EXIST YET HAS NO ROLL TO MOVE CHILDREN IN OR
+      //  OUT OF — save_madrasah_class() has not run, so there is no id for
+      //  madrasah_pupils_in_class()/madrasah_pupil_search() to be asked about.
+      //  Hidden here rather than left to error: a blank roll under a class
+      //  that was never saved would read as "this class has no children",
+      //  which is a different and false thing to say.
+      var roster = el("cl-roster");
+      if (roster) roster.hidden = !open.id;
+      if (open.id) {
+        el("cl-add-find").value = "";
+        el("cl-add-hits").innerHTML = "";
+        drawEditRoll();
+      }
 
       note("cl-complaints", "");
       hideConfirm();
       el("cl-editor").hidden = false;
       el("cl-name").focus();
       el("cl-editor").scrollIntoView({ block: "nearest" });
+    }
+
+    //  "+ NEW CLASS". save_madrasah_class() has always tolerated an absent
+    //  id — it generates one and inserts — so the only thing actually
+    //  missing was a way to reach the editor with nothing open. Deliberately
+    //  not a separate form: one editor that both amends and creates is one
+    //  place to keep the fields in step with what save_madrasah_class()
+    //  accepts, not two.
+    function newClass() {
+      if (!mayAmend) return;
+      open = { id: null, name: "", section: "girls", year_label: "",
+               is_active: true, main_teacher_id: null, main_teacher: null,
+               teachers: [], pupils: 0 };
+      roll = null;
+      note("cl-error", ""); note("cl-ok", "");
+      el("cl-d-name").textContent = "New class";
+      el("cl-d-facts").innerHTML = "";
+      el("cl-d-acts").hidden = true;
+      el("cl-d-acts-read").hidden = true;
+      el("cl-roll").hidden = true;
+      show("one");
+      window.scrollTo({ top: 0 });
+      openEditor();
     }
 
     // ---- who is in the class, while the editor is open ----------------------
@@ -680,6 +717,8 @@
       if (off) off.addEventListener("change", function () {
         showOff = this.checked; drawList();
       });
+      var nw = el("cl-new");
+      if (nw) nw.addEventListener("click", newClass);
 
       var back = el("cl-back");
       if (back) back.addEventListener("click", function () {

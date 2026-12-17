@@ -373,6 +373,7 @@
     var SORT  = "";
     var SORTDIR = 1;
     var MOVING = null;        // the pupil being moved to another family
+    var LOGIN_FOR = null;     // the guardian a login is being created for
     var OPENEX = false;       // is the export panel open
     var ROLES = [];
     var busy = false;
@@ -793,7 +794,7 @@
     }
 
     function closeRecord(keepUrl) {
-      OPEN = null; MOVING = null;
+      OPEN = null; MOVING = null; LOGIN_FOR = null;
       var n = el("fa-record");
       if (n) { n.hidden = true; n.innerHTML = ""; }
       listOnScreen(true);
@@ -860,7 +861,17 @@
               + (g.phone && g.email ? " · " : "")
               + (g.email ? '<a href="mailto:' + esc(g.email) + '">' + esc(g.email) + "</a>" : "")
               + (!g.phone && !g.email ? "no telephone and no email address" : "")
-              + "</div></div>";
+              + "</div>"
+              //  create_parent_login() (119) has worked for a long time and
+              //  nothing in the portal has ever called it — db/184's header.
+              //  It needs an email of its own, which does not have to be
+              //  g.email: a guardian with no address on file still gets the
+              //  box, so the office can give them one there and then.
+              + (g.has_login
+                  ? '<span class="fa-q">has a login</span>'
+                  : '<button type="button" class="fa-linkish fa-login" data-login="'
+                    + esc(g.id) + '">Create a login</button>')
+              + "</div>";
           }).join("")
         //  SAID IN WORDS, not left as an empty space somebody has to notice.
         : '<p class="fa-warn">Nobody is recorded for this family. If something '
@@ -880,6 +891,7 @@
         +   "<div><h4>Who to ring</h4>" + guardians + "</div>"
         + "</div>"
         + '<div class="fa-move-box" id="fa-move-box" hidden></div>'
+        + '<div class="fa-login-box" id="fa-login-box" hidden></div>'
         + '<div class="fa-letter-box" id="fa-letter-box" hidden></div>';
       //  STRAIGHT TO THE TOP. scrollIntoView on the card left the masthead
       //  above it off screen, so the page looked like it had jumped rather
@@ -919,6 +931,65 @@
         + '<button type="button" class="btn btn-ghost" id="fa-move-no">Cancel</button>'
         + "</div>";
       box.innerHTML = h;
+    }
+
+    // --- creating a login for a guardian -------------------------------------
+    function drawLoginBox() {
+      var box = el("fa-login-box");
+      if (!box) return;
+      if (!LOGIN_FOR) { box.hidden = true; box.innerHTML = ""; return; }
+      box.hidden = false;
+      var name = "", knownEmail = "";
+      for (var i = 0; i < (OPEN.guardians || []).length; i++) {
+        if (OPEN.guardians[i].id === LOGIN_FOR) {
+          name = OPEN.guardians[i].full_name;
+          knownEmail = OPEN.guardians[i].email || "";
+        }
+      }
+      box.innerHTML =
+        "<h4>Create a login for " + esc(name) + "</h4>"
+        + '<p class="fa-sub">This is the address they will sign in with — it '
+        + "does not have to be the one already on file, if they would rather "
+        + "use another.</p>"
+        + '<label class="fa-fld"><span>Email address</span>'
+        + '<input type="email" id="fa-login-email" value="' + esc(knownEmail) + '"></label>'
+        + '<label class="fa-fld"><span>Initial password &mdash; at least 12 '
+        + "characters, printed on a slip for them</span>"
+        + '<input type="text" id="fa-login-pw" autocomplete="off"></label>'
+        + '<div class="err" id="fa-login-error" hidden></div>'
+        + '<div class="fa-move-acts">'
+        + '<button type="button" class="btn btn-gold" id="fa-login-go">Create</button>'
+        + '<button type="button" class="btn btn-ghost" id="fa-login-no">Cancel</button>'
+        + "</div>";
+    }
+
+    function doLogin() {
+      if (busy || !LOGIN_FOR) return;
+      var email = el("fa-login-email").value.trim();
+      var pw    = el("fa-login-pw").value;
+      var errEl = el("fa-login-error");
+      if (errEl) { errEl.hidden = true; errEl.textContent = ""; }
+      if (pw.length < 12) {
+        if (errEl) { errEl.hidden = false;
+          errEl.textContent = "An initial password must be at least 12 characters."; }
+        return;
+      }
+      var back = OPEN ? OPEN.id : null;
+      busy = true;
+      sb.rpc("create_parent_login",
+             { p_guardian: LOGIN_FOR, p_email: email, p_password: pw })
+        .then(function (res) {
+          if (res.error) throw new Error(res.error.message);
+          LOGIN_FOR = null;
+          return load();
+        })["catch"](function (e) {
+          if (errEl) { errEl.hidden = false;
+            errEl.textContent = "That did not work \u2014 "
+              + ((e && e.message) || String(e)); }
+        })["finally"](function () {
+          busy = false;
+          if (back && !LOGIN_FOR) openFamily(back);
+        });
     }
 
     function doMove() {
@@ -1128,6 +1199,10 @@
         if (t.id === "fa-move-no") { MOVING = null; drawMove(); return; }
         var mv = t.closest ? t.closest(".fa-move") : null;
         if (mv) { MOVING = mv.getAttribute("data-move"); drawMove(); return; }
+        if (t.id === "fa-login-go") { doLogin(); return; }
+        if (t.id === "fa-login-no") { LOGIN_FOR = null; drawLoginBox(); return; }
+        var lg = t.closest ? t.closest(".fa-login") : null;
+        if (lg) { LOGIN_FOR = lg.getAttribute("data-login"); drawLoginBox(); return; }
         var lt = t.closest ? t.closest("[data-letter]") : null;
         if (lt) {
           if (lt.getAttribute("data-letter") === "general") { printLetter(); }
