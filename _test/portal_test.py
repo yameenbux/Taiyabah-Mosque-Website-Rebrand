@@ -233,11 +233,12 @@ JOBS_QUIET = ["no_class", "side", "admissions", "purge"]
 
 
 def stub(roles, today=True, must_change=False, myclasses=None, outstanding=None,
-         is_parent=False, no_factor=False):
+         is_parent=False, no_factor=False, claim=None):
     return """
 (function(){
   var ROLES = %s, OV = %s, TODAY = %s, MUSTCHANGE = %s, MYCLASSES = %s,
-      MY_OUTSTANDING = %s, IS_PARENT = %s, NO_FACTOR = %s;
+      MY_OUTSTANDING = %s, IS_PARENT = %s, NO_FACTOR = %s, CLAIM = %s;
+  window.__CLAIMS = 0;
   var client = {
     auth: {
       getSession: function(){ return Promise.resolve({data:{session:{
@@ -288,6 +289,18 @@ def stub(roles, today=True, must_change=False, myclasses=None, outstanding=None,
         if (IS_PARENT === 'error') return Promise.resolve({data:null, error:{message:'is_parent unavailable'}});
         return Promise.resolve({data: IS_PARENT === true, error:null});
       }
+      //  AN INVITATION WAITING. CLAIM is the roles it carries: the first
+      //  claim hands them over (as the real function inserts user_roles rows)
+      //  and every later one finds nothing, as the real one would.
+      if (n === 'claim_pending_access') {
+        window.__CLAIMS++;
+        if (CLAIM && CLAIM.length) {
+          CLAIM.forEach(function(r){ if (ROLES.indexOf(r) === -1) ROLES.push(r); });
+          CLAIM = null;
+          return Promise.resolve({data:{claimed:true}, error:null});
+        }
+        return Promise.resolve({data:{claimed:false, why:'nothing waiting'}, error:null});
+      }
       if (n === 'madrasah_my_classes') return Promise.resolve({data: MYCLASSES, error:null});
       if (n === 'clear_must_change_password') return new Promise(function(){});
       if (n === 'madrasah_overview') return Promise.resolve({data: OV, error:null});
@@ -310,18 +323,19 @@ def stub(roles, today=True, must_change=False, myclasses=None, outstanding=None,
 """ % (json.dumps(roles), json.dumps(OVERVIEW),
        json.dumps(TODAY) if today else "null", json.dumps(bool(must_change)),
        json.dumps(myclasses if myclasses is not None else MYCLASSES),
-       json.dumps(outstanding), json.dumps(is_parent), json.dumps(bool(no_factor)))
+       json.dumps(outstanding), json.dumps(is_parent), json.dumps(bool(no_factor)),
+       json.dumps(claim))
 
 
 def open_as(b, roles, w=1400, h=1200, today=True, must_change=False,
             myclasses=None, outstanding=None, is_parent=False, no_factor=False,
-            settle=1200):
+            settle=1200, claim=None):
     pg = b.new_page(viewport={"width": w, "height": h})
     pg.set_default_timeout(4000)
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.add_init_script(stub(roles, today, must_change, myclasses, outstanding,
-                            is_parent, no_factor))
+                            is_parent, no_factor, claim))
     pg.goto(PAGE, wait_until="load")
     pg.wait_for_timeout(settle)
     return pg, errs
@@ -1506,6 +1520,28 @@ with sync_playwright() as p:
     check(not pg.evaluate("document.querySelector('.shell').classList.contains('wide-mode')"),
           "the page went full width for an account with nothing to show")
     check(errs == [], "uncaught exceptions for an account with no role: %s" % errs)
+    pg.close()
+
+    # =====================================================================
+    #  6b. A BRAND-NEW INVITEE WHO COMES HERE FIRST
+    #  An invitation is only roles once claim_pending_access() runs. Until
+    #  this page ran it too, only the admin centre did - so a teacher who
+    #  signed in here first held nothing and met the no-access panel.
+    # =====================================================================
+    for role, panel in (("teacher", "#tc-panel"), ("madrasah", "#md-panel")):
+        pg, errs = open_as(b, [], claim=[role])
+        check(pg.evaluate("window.__CLAIMS") >= 1,
+              "A NEW %s INVITEE NEVER CLAIMED THEIR INVITATION HERE" % role.upper())
+        check(pg.is_visible(panel),
+              "a new %s invitee was not shown %s" % (role, panel))
+        check(not pg.is_visible("#app-noaccess"),
+              "a new %s invitee was told they have no access" % role)
+        check(errs == [], "uncaught exceptions for a new %s invitee: %s" % (role, errs))
+        pg.close()
+    #  Control: nothing waiting still means no access.
+    pg, errs = open_as(b, [])
+    check(pg.is_visible("#app-noaccess"),
+          "with no invitation waiting, an account with no role was not told so")
     pg.close()
 
     # =====================================================================

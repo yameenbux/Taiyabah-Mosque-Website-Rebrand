@@ -112,7 +112,7 @@ BUSY = {
     },
     "log": [
         {"at": _today(13, 20), "kind": "staff",
-         "what": "Deposit taken in cash", "ref": "HH-26-0008", "who": "Yameen Bux"},
+         "what": "Deposit taken in cash", "ref": "HH-26-0008", "who": "Hamza Rahim"},
         {"at": _today(8, 38), "kind": "public",
          "what": "Hall booking came in", "ref": "HH-26-0009", "who": "from the website"},
     ],
@@ -136,23 +136,23 @@ OFFICE["housekeeping"] = None
 OFFICE["needs"] = [n for n in OFFICE["needs"] if n["kind"] != "giftaid"]
 
 
-def stub(payload, roles, fail=False):
+def stub(payload, roles, fail=False, claim=None):
     return """
 (function(){
-  var DASH = %s, ROLES = %s, FAIL = %s;
+  var DASH = %s, ROLES = %s, FAIL = %s, CLAIM = %s;
   var client = {
     auth: {
       getSession: function(){ return Promise.resolve({data:{session:{user:{
-        id:'u1', email:'yameen@example.test'}}}}); },
+        id:'u1', email:'hamza@example.test'}}}}); },
       getUser: function(){ return Promise.resolve({data:{user:{
-        id:'u1', email:'yameen@example.test'}}}); },
+        id:'u1', email:'hamza@example.test'}}}); },
       signOut: function(){ return Promise.resolve({}); },
       mfa: { getAuthenticatorAssuranceLevel: function(){
                return Promise.resolve({data:{currentLevel:'aal2', nextLevel:'aal2'}}); },
              listFactors: function(){ return Promise.resolve({data:{totp:[{id:'f1'}]}}); } }
     },
     from: function(t){
-      var rows = t === 'profiles' ? {full_name:'Yameen Bux', email:'yameen@example.test'}
+      var rows = t === 'profiles' ? {full_name:'Hamza Rahim', email:'hamza@example.test'}
                : ROLES.map(function(r){ return {role:r}; });
       var q = {
         select:function(){ return q; }, eq:function(){ return q; },
@@ -164,6 +164,16 @@ def stub(payload, roles, fail=False):
     rpc: function(name){
       window.__RPCS = window.__RPCS || [];
       window.__RPCS.push(name);
+      //  The invitation, as db/026's live successor does it: roles land in
+      //  user_roles only when this is called, and only once.
+      if (name === 'claim_pending_access') {
+        if (CLAIM && CLAIM.length) {
+          CLAIM.forEach(function(r){ if (ROLES.indexOf(r) === -1) ROLES.push(r); });
+          CLAIM = null;
+          return Promise.resolve({data:{claimed:true}, error:null});
+        }
+        return Promise.resolve({data:{claimed:false, why:'nothing waiting'}, error:null});
+      }
       if (FAIL) return Promise.resolve({data:null, error:{message:'the database said no'}});
       return Promise.resolve({data:DASH, error:null});
     }
@@ -172,14 +182,15 @@ def stub(payload, roles, fail=False):
   Object.defineProperty(window, 'supabase',
     { value:s, writable:false, configurable:false });
 })();
-""" % (json.dumps(payload), json.dumps(roles), "true" if fail else "false")
+""" % (json.dumps(payload), json.dumps(roles), "true" if fail else "false",
+       json.dumps(claim))
 
 
-def open_page(b, payload, roles, fail=False):
+def open_page(b, payload, roles, fail=False, claim=None):
     pg = b.new_page(viewport={"width": 1280, "height": 1200})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    pg.add_init_script(stub(payload, roles, fail))
+    pg.add_init_script(stub(payload, roles, fail, claim))
     pg.goto(PAGE, wait_until="load")
     pg.wait_for_timeout(1200)
     return pg, errs
@@ -408,7 +419,7 @@ with sync_playwright() as p:
     # =====================================================================
     log = text(pg, "#dash-log")
     check("Deposit taken in cash" in log, "the staff action is missing from the log")
-    check("Yameen Bux" in log, "the log does not say who did it")
+    check("Hamza Rahim" in log, "the log does not say who did it")
     check("from the website" in log, "arrivals are not marked as coming from the public")
     check("Today" in log, "the log carries no times: %r" % log)
     check("Expired holds cleared" not in log,
@@ -531,6 +542,60 @@ with sync_playwright() as p:
         bb = pg.query_selector(".need").bounding_box()
         check(bb and bb["width"] > 120, "the cards collapsed at %dpx: %r" % (w, bb))
     check(errs == [], "uncaught exceptions while resizing: %s" % errs)
+    pg.close()
+
+    # =====================================================================
+    #  10. A BRAND-NEW INVITEE — no role yet, one waiting to be claimed
+    #
+    #  The bug this guards: the claim used to run inside renderList(), which
+    #  is only reached by somebody who ALREADY holds admin, hall_office or
+    #  imam. A person invited today holds nothing until the claim runs, so
+    #  they were shown "doesn't have administrator access" and the role they
+    #  were invited with never arrived. Every invitation since db/025.
+    # =====================================================================
+    pg, errs = open_page(b, OFFICE, [], claim=["hall_office"])
+    rpcs = pg.evaluate("window.__RPCS || []")
+    check("claim_pending_access" in rpcs,
+          "A NEW INVITEE NEVER CLAIMED THEIR INVITATION — calls were %r" % rpcs)
+    check(pg.is_visible("#view-list"),
+          "a new hall-office invitee was turned away instead of shown the dashboard")
+    check(not pg.is_visible("#view-noaccess"),
+          "a new invitee was shown the no-access card")
+    check("Hall Hire" in raw(pg, "#dash-areas") or "Hall Hire" in raw(pg, ".ashell"),
+          "a new hall-office invitee was not drawn Hall Hire")
+    check(rpcs.count("claim_pending_access") == 1,
+          "the claim should run once per sign-in, ran %d times" % rpcs.count("claim_pending_access"))
+    check(errs == [], "uncaught exceptions for a new invitee: %s" % errs)
+    pg.close()
+
+    #  An invitee for the MADRASAH lands here too — /auth/ sends everybody to
+    #  /portals/. Once claimed they hold a role this page does not admit, and
+    #  the card must send them where their work is, not say they have none.
+    for role in ("madrasah", "teacher"):
+        pg, errs = open_page(b, OFFICE, [], claim=[role])
+        check(pg.is_visible("#view-noaccess"),
+              "a %s invitee should not see the admin dashboard" % role)
+        why = text(pg, "#no-why")
+        check("madrasah portal" in why.lower(),
+              "a %s invitee was not told their account opens the madrasah portal: %r" % (role, why))
+        go = pg.query_selector("#no-portal")
+        check(go is not None and go.is_visible()
+              and (go.get_attribute("href") or "").rstrip("/").endswith("portal"),
+              "a %s invitee was given no way into the madrasah portal" % role)
+        check(errs == [], "uncaught exceptions for a %s invitee: %s" % (role, errs))
+        pg.close()
+
+    #  And the control: nothing waiting, no role. The card must still say
+    #  "no access" and must NOT offer the madrasah portal to somebody who
+    #  cannot open it.
+    pg, errs = open_page(b, OFFICE, [])
+    check(pg.is_visible("#view-noaccess"), "an account with no role reached the dashboard")
+    check("administrator access" in text(pg, "#no-why"),
+          "the plain no-access wording changed: %r" % text(pg, "#no-why"))
+    go = pg.query_selector("#no-portal")
+    check(go is None or not go.is_visible(),
+          "an account with no role was offered the madrasah portal")
+    check(errs == [], "uncaught exceptions for an account with no role: %s" % errs)
     pg.close()
 
     b.close()
