@@ -38,7 +38,9 @@ allergies, SEND marks. That is special category data under Article 9.
   developer and website owner and the masjid's administrators, at the
   owner's instruction, so the office knows who to go to. **Names only** —
   no phone number, email or address for anybody but the masjid office; those
-  stay blank lines filled in by hand on the printed copy. Do not strip these
+  stay blank lines filled in by hand on the printed copy. The same guide's
+  cover also carries one credit line naming the developer, again at the
+  owner's instruction, pointing back to "Who to ring". Do not strip these
   names out, and do not copy them anywhere else: a test fixture, an example
   or a screenshot still gets an invented name. When an administrator
   changes, update that page and rebuild the PDF.

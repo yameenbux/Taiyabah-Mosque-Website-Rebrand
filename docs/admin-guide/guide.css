@@ -96,6 +96,10 @@ em { font-style: italic; }
   border-top: .6pt solid rgba(198,162,76,.6); padding-top: 4.5mm; font-size: 8.5pt; line-height: 1.45; color: rgba(255,255,255,.82); }
 .cover-foot b { display: block; font-size: 6.8pt; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4mm; }
 .cover-note { position: absolute; left: 24mm; right: 24mm; bottom: 16mm; margin: 0; font-size: 7pt; color: rgba(255,255,255,.42); }
+.cover-note p { margin: 0; }
+.cover-note .cover-credit { margin-top: 1.6mm; color: rgba(255,255,255,.62); }
+.cover-note .cover-credit strong { font-weight: 600; color: rgba(255,255,255,.85); }
+.cover-note .cover-credit em { font-style: normal; color: #C6A24C; }
 
 /* ---- Part openers: a page of their own, with that Part's chapters ---- */
 .part { break-before: page; }
