@@ -11,8 +11,15 @@
   --danger: #B4532F; --danger-ink: #A0451F; --success: #3F7A46;
 }
 
-@page { size: A4; margin: 14mm 0 16mm 0; }
-@page :first { margin: 0; }
+/* Page numbers are CSS page-margin boxes, not Chromium's footer template:
+   the template prints on every page including the cover, where it sat in
+   grey over the plum. The cover is page 1 and carries no number, so the
+   contents starts on page 2 and every number in it matches the footer. */
+@page { size: A4; margin: 14mm 0 16mm 0;
+  @bottom-left  { content: "Taiyabah Masjid \00B7  Admin Portal Guide"; padding-left: 16mm; font-family: Arial, sans-serif; font-size: 7pt; color: #6E616A; vertical-align: middle; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); padding-right: 16mm; font-family: Arial, sans-serif; font-size: 7pt; color: #6E616A; vertical-align: middle; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
 
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -77,10 +84,33 @@ th, td { text-align: left; vertical-align: top; padding: 1.6mm 2mm; border-botto
 th { background: var(--paper); font-weight: 700; color: var(--plum); }
 tr { break-inside: avoid; }
 
-.toc { columns: 2; column-gap: 10mm; font-size: 10pt; }
-.toc div { break-inside: avoid; margin-bottom: 3mm; }
-.toc b { color: var(--plum); font-family: 'Fraunces', Georgia, serif; font-size: 11pt; }
-.toc span { display: block; color: var(--muted); }
+/* ---- Contents. Page numbers are written in by build_guide.py, which lays
+   the booklet out, reads back where each heading landed, and repeats until
+   nothing moves. The number column is a fixed width, so a number changing
+   from "00" to "37" can never reflow the contents and shift the pages. */
+.toc-intro { color: var(--muted); margin-bottom: 3mm; }
+.toc2 a { color: inherit; text-decoration: none; }
+.toc2 .tp { display: flex; align-items: baseline; gap: 3mm; margin: 5mm 0 0; padding: 1.6mm 0 1.4mm;
+  border-bottom: 2px solid var(--plum); break-after: avoid; break-inside: avoid; }
+.toc2 .tp:first-child { margin-top: 0; }
+.toc2 .tn { color: var(--gold-ink); font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; width: 15mm; flex: none; }
+.toc2 .tp .tt { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 13pt; color: var(--plum); flex: 1; }
+.toc2 .tc { display: grid; grid-template-columns: 1fr 44mm 9mm; column-gap: 4mm; align-items: start;
+  padding: 1.7mm 0 1.7mm 18mm; border-bottom: 1px dotted var(--line); break-inside: avoid; }
+.toc2 .tc .tt { display: block; font-weight: 700; font-size: 10pt; color: var(--ink); }
+.toc2 .td { display: block; font-size: 8.8pt; line-height: 1.4; color: var(--muted); }
+.toc2 .tr { text-align: right; line-height: 1.2; padding-top: .4mm; }
+.toc2 .tw { display: inline-block; font-size: 6.4pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  background: var(--plum); color: #fff; border-radius: 8px; padding: .3mm 1.8mm; margin: 0 0 .8mm .8mm; white-space: nowrap; }
+.toc2 .tw.o { background: var(--gold-ink); }
+.toc2 .tw.e { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.toc2 .pg { text-align: right; font-weight: 700; color: var(--plum); font-variant-numeric: tabular-nums; width: 9mm; flex: none; }
+.toc2 .tp .pg { font-size: 11pt; }
+.howto { break-before: page; }
+.howto h3:first-child { margin-top: 0; }
+/* Where each heading lands, for the build to read. Out of flow, so it moves
+   nothing; only present while the build is measuring. */
+.pgmark { position: absolute; font-size: 2px; color: #fff; white-space: nowrap; }
 
 .fill { display: inline-block; min-width: 62mm; border-bottom: 1px solid var(--ink); height: 5mm; vertical-align: bottom; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
