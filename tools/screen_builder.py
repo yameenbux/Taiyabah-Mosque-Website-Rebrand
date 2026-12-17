@@ -296,6 +296,22 @@ def parent_js(out, screen):
         'Promise.resolve({ data: [{ role: "parent" }], error: null })',
         "the roles query")
 
+    #  isTeacherOnly() (182) exists so a TEACHER never meets the two-step
+    #  prompt meant for staff. A parent never meets that prompt either, by a
+    #  shorter road: routeAfterPassword() is replaced wholesale below. So
+    #  isTeacherOnly() is dead code on a parent screen - never called - but
+    #  it still queries user_roles in its own text, which is exactly what
+    #  the parent build is not supposed to do even unreachably (see the
+    #  suite's own "never asks user_roles what a parent may do"). Removed
+    #  whole, not patched: a parent script has no reason to carry a function
+    #  about who is and is not a teacher.
+    a0 = out.find("  //  TEACHERS DELIBERATELY HAVE NO SECOND FACTOR")
+    b0 = out.find("  // Decides where to send someone once their password has been accepted.")
+    if a0 < 0 or b0 < a0:
+        sys.exit("The parent patch could not find isTeacherOnly(). "
+                 "NOTHING was written.")
+    out = out[:a0] + out[b0:]
+
     out = _once(out,
         """      + '<p class="pw-hint">There is no email reset on a madrasah login, '
       + "because the madrasah does not hold your email address. If you forget "

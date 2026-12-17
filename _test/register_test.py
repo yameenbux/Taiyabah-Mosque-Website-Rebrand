@@ -535,8 +535,13 @@ def run():
               "privacy notice" in g.lower(), g)
         check("and says the database refuses it too, not just this page",
               "another screen" in g.lower() or "database refuses" in g.lower(), g)
+        #  ../register-told/, not ../notices/ — the gap this screen used to
+        #  have. The link used to send the office to the privacy-notice
+        #  screen, which records kind: 'privacy_notice' and does nothing for
+        #  attendance_permitted()'s own kind: 'attendance_notice' check, so
+        #  following it could never actually unlock the register.
         check("and gives a way out rather than being a wall",
-              pg.locator('#rg-gate a[href="../notices/"]').count() == 1)
+              pg.locator('#rg-gate a[href="../register-told/"]').count() == 1)
         check("the bar shows the job partly done",
               pg.evaluate("""() => document.querySelector('#rg-bar span, .rg-bar span')
                               .style.width""") == "30%",
