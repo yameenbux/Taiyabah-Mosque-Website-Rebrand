@@ -273,7 +273,7 @@
           ==================================================================== */
       { label: "Keeping children safe", areas: [
         { key: "md-concerns", href: "portal/concerns/", icon: "shield",
-          name: "Concerns & incidents", needs: ADMIN, soon: true },
+          name: "Concerns & incidents", needs: ADMIN },
         { key: "md-safe-reports", href: "portal/concerns/reports/", icon: "star",
           name: "Safeguarding reports", needs: ADMIN, soon: true },
         { key: "md-fire",     href: "portal/fire/",     icon: "shield",
@@ -287,7 +287,15 @@
         { key: "md-messages", href: "portal/messages/", icon: "chat",   name: "Messages",
           needs: BOTH },
         { key: "md-notices",  href: "portal/notices/",  icon: "notice", name: "Notices to parents",
-          needs: BOTH }
+          needs: BOTH },
+        /*  SAME MECHANISM AS NOTICES ABOVE, A DIFFERENT kind — see
+            register_told_module.js. Listed here because it is the same
+            kind of job (tell a family something, record that you did),
+            though the Register screen's own lock is the door most people
+            actually come through. */
+        { key: "md-register-told", href: "portal/register-told/", icon: "tick",
+          name: "Tell families: register", needs: BOTH,
+          what: "Record that a family has been told the register is starting \u2014 it stays locked for everyone until they all have been" }
       ]},
 
       { label: "Progress", areas: [

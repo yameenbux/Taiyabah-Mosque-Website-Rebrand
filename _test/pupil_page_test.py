@@ -257,10 +257,15 @@ def run():
         saved = pg.evaluate("""() => (window.__calls.filter(
             c => c.name === 'save_madrasah_pupil_details').slice(-1)[0] || {}).args""")
         check("saving sends the change", bool(saved), saved)
+        #  ONE jsonb ARGUMENT, NAMED p, with the id folded into it —
+        #  save_madrasah_pupil_details(p jsonb) reads v_id back out of p
+        #  itself. The call used to be sent as two named arguments, p_id and
+        #  p_patch, which matches no function PostgREST can find; this save
+        #  had never once worked against the real database (db/182's header).
         check("and sends it for the right child",
-              (saved or {}).get("p_id") == "p1", saved)
+              (saved or {}).get("p", {}).get("id") == "p1", saved)
         check("an emptied box is sent as null, which means remove it",
-              (saved or {}).get("p_patch", {}).get("prev_madrasah") is None, saved)
+              (saved or {}).get("p", {}).get("prev_madrasah") is None, saved)
         pg.close()
 
         # --- when things are wrong ---------------------------------------------

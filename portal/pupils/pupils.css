@@ -22,7 +22,34 @@
 .pu-head-a    { display:flex; gap:10px; flex-wrap:wrap; }
 .pu-head-a .btn { width:auto; flex:0 0 auto; }
 
+/*  A THIRD BUTTON ON A 390PX PHONE. Three at the default padding wrap onto
+    a second line and push the first roll row off the first screen — see
+    _test/pupils_test.py's own "a WHOLE pupil row fits on the phone's first
+    screen" check, which measures exactly this. Narrower padding, not a
+    shorter min-height: the 44px touch target stays. */
+@media (max-width: 480px) {
+  .pu-head-a { gap:6px; }
+  .pu-head-a .btn { padding:8px 8px; font-size:.78rem; }
+}
+
 .pu-sub       { margin:0 0 14px; color:var(--muted); font-size:14px; }
+
+/*  ADD A PUPIL. save_madrasah_pupil() has always taken a fresh child with
+    no id; this is the one place on the screen that reaches it. */
+.pu-add-bk    { border:1px solid var(--line); border-radius:var(--radius);
+                padding:18px 20px; margin:0 0 20px; background:var(--card); }
+.pu-add-bk h3 { margin:0 0 4px; }
+.pu-add-flds  { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+                gap:14px; margin:0 0 14px; }
+.pu-add-fld   { display:flex; flex-direction:column; gap:4px; font-size:13px;
+                color:var(--muted); }
+.pu-add-classes { border:1px solid var(--line); border-radius:10px;
+                padding:10px 14px; margin:0 0 16px; }
+.pu-add-classes legend { padding:0 6px; font-size:13px; color:var(--muted); }
+.pu-add-classes label { display:inline-flex; align-items:center; gap:6px;
+                margin:4px 14px 4px 0; font-size:14px; }
+.pu-form-acts { display:flex; gap:10px; flex-wrap:wrap; }
+.pu-form-acts .btn { width:auto; flex:0 0 auto; }
 
 /* --------------------------------------------------------------------------
    THE PAGER.

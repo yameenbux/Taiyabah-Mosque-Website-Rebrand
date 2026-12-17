@@ -847,8 +847,20 @@
                 point of them. Give this only to an imam, and only to somebody who will
                 sign in and read it: a question nobody reads is worse than a form nobody
                 offered. They will need the second step to sign in.</i></span></label>
+            <!--  UNLIKE THE BOX ABOVE, THIS ONE IS REACHED BY "EVERYTHING" —
+                  see db/178. Every administrator can already open a
+                  safeguarding concern (verified_admin(), 092); this box only
+                  decides who gets an immediate email when one is raised, so
+                  it does not sit unread until somebody happens to check. -->
+            <label class="inv-role"><input type="checkbox" value="safeguarding_lead" class="inv-r">
+              <span><b>Safeguarding Lead</b><i>An email alert the moment a safeguarding
+                concern is raised, so it is picked up promptly rather than sitting
+                unread. <b>The alert itself names no child and says nothing of what was
+                reported</b> &mdash; it says to sign in and read it there. Tick this for
+                whoever is the masjid&rsquo;s designated safeguarding lead; it can be
+                given to more than one person.</i></span></label>
             <label class="inv-role"><input type="checkbox" value="admin" class="inv-r">
-              <span><b>Everything</b><i>Every payment, every record, and the power to change what anybody else can do. <b>This includes the whole madrasah portal</b>, so it does not need the box above ticked as well. It does <b>not</b> include the imams&rsquo; questions &mdash; nothing does but the box above.</i></span></label>
+              <span><b>Everything</b><i>Every payment, every record, and the power to change what anybody else can do. <b>This includes the whole madrasah portal</b>, so it does not need the box above ticked as well. It does <b>not</b> include the imams&rsquo; questions &mdash; nothing does but that box.</i></span></label>
           </div>
 
           <!-- Typing the address again, not a tick box. Granting admin or
@@ -977,6 +989,8 @@
                 <span><b>Madrasah</b><i>The teaching side of the madrasah portal. <b>Not</b> staff records, DBS, fees or admissions.</i></span></label>
               <label class="inv-role"><input type="checkbox" value="imam" class="pp-r">
                 <span><b>Questions for the imams</b><i>The written questions people send from the app, and answering them. <b>Not reached by &ldquo;Everything&rdquo;</b> &mdash; see the invitation screen.</i></span></label>
+              <label class="inv-role"><input type="checkbox" value="safeguarding_lead" class="pp-r">
+                <span><b>Safeguarding Lead</b><i>An email alert when a concern is raised. Every administrator can already read one; this is only who is told straight away.</i></span></label>
               <label class="inv-role"><input type="checkbox" value="admin" class="pp-r">
                 <span><b>Everything</b><i>Every payment, every record, and the power to change what anybody else can do. Not the imams&rsquo; questions.</i></span></label>
               <div class="pp-acts">

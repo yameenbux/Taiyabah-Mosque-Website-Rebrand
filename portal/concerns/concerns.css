@@ -1,0 +1,92 @@
+/* ===========================================================================
+   Safeguarding concerns & incidents
+   Bolton Central Islamic Society · Registered charity 1041569
+
+   Loaded after admin/shell.css (the rail) and admin/screen.css (the tokens,
+   the buttons, the fields, the sign-in panel). Everything here is specific to
+   this screen and prefixed `cn-` so it cannot collide with `nt-`, `rg-`,
+   `pu-` or the shell's own.
+   =========================================================================== */
+
+/*  FIRST RULE, SAME REASON AS EVERY OTHER SCREEN'S. A concern's observation
+    is more sensitive than a family's phone number; a card that is supposed
+    to be shut and is not is a disclosure, not a cosmetic fault. */
+[hidden] { display: none !important; }
+
+.cn-note      { margin:0 0 18px; color:var(--muted); font-size:14px; }
+
+/* --------------------------------------------------------------------------
+   THE FIGURES. Three, not the usual four or five — Open, All, Closed. There
+   is no "acknowledged" or "actioned" figure of its own: those are stops on
+   the way through Open, not destinations somebody filters to on their own.
+   -------------------------------------------------------------------------- */
+.cn-figs      { display:grid; gap:12px; margin-bottom:20px;
+                grid-template-columns:repeat(3, minmax(0, 1fr)); }
+@media (max-width: 720px) {
+  .cn-figs    { grid-template-columns:1fr; }
+}
+.cn-fig       { display:flex; align-items:baseline; gap:8px; text-align:left;
+                padding:14px 16px; border:1px solid var(--line);
+                border-radius:var(--radius); background:var(--card);
+                cursor:pointer; font:inherit; color:var(--ink);
+                transition:border-color .15s ease, box-shadow .15s ease; }
+.cn-fig:hover { border-color:var(--gold-ink); }
+.cn-fig b     { font-family:"Fraunces", Georgia, serif; font-size:1.7rem;
+                line-height:1.1; font-weight:700; }
+.cn-fig span  { font-size:13.5px; font-weight:600; }
+.cn-fig.is-on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+.cn-fig.bad b { color:var(--danger-ink); }
+.cn-fig.bad   { border-color:var(--danger); }
+
+/* --------------------------------------------------------------------------
+   THE CARDS. One per concern, newest first (the database orders them;
+   nothing here re-sorts). A card, not a table row — what_happened is free
+   text and can run to several sentences, which a table cell hides behind an
+   ellipsis and a card does not.
+   -------------------------------------------------------------------------- */
+.cn-rows      { display:flex; flex-direction:column; gap:14px; }
+.cn-card      { border:1px solid var(--line); border-radius:var(--radius);
+                padding:18px 20px; background:var(--card); }
+/*  NEW AND ACKNOWLEDGED CARRY A LEFT EDGE. The three other statuses do not
+    need one — a closed concern should read as settled, not as something
+    still asking for a second look. */
+.cn-is-new,
+.cn-is-acknowledged { border-left:4px solid var(--danger); padding-left:17px; }
+
+.cn-top       { display:flex; align-items:center; justify-content:space-between;
+                gap:10px; margin-bottom:6px; }
+.cn-ref       { font-family:"Fraunces", Georgia, serif; font-weight:700; }
+.cn-status    { font-size:12px; font-weight:700; letter-spacing:.03em;
+                text-transform:uppercase; padding:3px 9px; border-radius:999px;
+                border:1px solid var(--line); color:var(--muted); }
+.cn-status-new,
+.cn-status-acknowledged { color:var(--danger-ink); border-color:var(--danger); }
+.cn-status-actioned     { color:var(--brand-700); }
+.cn-status-closed       { color:var(--muted); }
+
+.cn-meta      { color:var(--muted); font-size:13px; margin:0 0 4px; }
+.cn-child     { font-weight:600; margin:0 0 10px; }
+.cn-q         { color:var(--muted); font-weight:400; }
+
+.cn-what      { white-space:pre-wrap; margin:0 0 10px; line-height:1.6; }
+.cn-outcome-said { margin:0 0 10px; padding:10px 12px; border-radius:8px;
+                   background:var(--paper); font-size:14px; }
+
+.cn-acts      { display:flex; gap:10px; flex-wrap:wrap; }
+
+/* --------------------------------------------------------------------------
+   THE ACTION BOX. Only one card has this open at a time (OPEN_ID in the
+   module); it replaces the single "Acknowledge / action this" button.
+   -------------------------------------------------------------------------- */
+.cn-action    { display:flex; flex-direction:column; gap:10px; margin-top:6px;
+                padding-top:12px; border-top:1px dashed var(--line); }
+.cn-fld       { display:flex; flex-direction:column; gap:4px; font-size:13.5px;
+                font-weight:600; max-width:280px; }
+.cn-fld.wide  { max-width:none; }
+.cn-fld select,
+.cn-fld textarea { font:inherit; padding:9px 11px; border:1px solid var(--line);
+                   border-radius:8px; background:var(--paper); color:var(--ink); }
+.cn-fld textarea { min-height:70px; resize:vertical; }
+
+.cn-empty     { padding:24px; text-align:center; color:var(--muted);
+                border:1px dashed var(--line); border-radius:var(--radius); }

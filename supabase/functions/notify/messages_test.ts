@@ -24,7 +24,8 @@ function assertStringIncludes(got: string, want: string, msg?: string): void {
 }
 
 import {
-  type Event, imamAlertMessage, officeMessage, publicMessage, staffInviteMessage,
+  type Event, concernAlertMessage, imamAlertMessage, officeMessage,
+  publicMessage, staffInviteMessage,
   longDate, shortDate, money, whatWasHired, slotLabel, esc, ascii, typed,
 } from "./messages.ts";
 
@@ -1190,6 +1191,68 @@ Deno.test("a reminder with no email address produces nothing", () => {
   assertEquals(publicMessage({ ...REMINDER, email: null }), null);
 });
 
+/* ===========================================================================
+   THE MADRASAH FEE RECEIPT (db/181)
+
+   Sent the moment the office records a payment, by record_madrasah_payment()
+   itself rather than by a trigger — the caller is already a verified
+   administrator, so there is nobody else's authority to check first. Same
+   no-child rule as the reminder above: family, amount, reference, and
+   nothing about which child or which term.
+   =========================================================================== */
+
+const RECEIPT: Event = {
+  kind: "madrasah_fee_receipt",
+  reference: "MF-0148",
+  email: "parent@example.test",
+  family: "Khan — 14 Blackburn Road",
+  amount_p: 4000,
+  received_on: "2026-10-12",
+};
+
+Deno.test("a receipt says what was received, when, and the reference", () => {
+  const m = publicMessage(RECEIPT)!;
+  assert(m !== null, "no receipt was produced at all");
+  assertStringIncludes(m.html, "£40.00");
+  assertStringIncludes(m.html, "MF-0148");
+  assertStringIncludes(m.text, "MF-0148");
+});
+
+Deno.test("NO CHILD REACHES A FEE RECEIPT, even if one is passed in", () => {
+  const leaky = {
+    ...RECEIPT,
+    name: "Yusuf Khan",
+    // deno-lint-ignore no-explicit-any
+  } as any;
+  const m = publicMessage(leaky)!;
+  for (const forbidden of ["Yusuf", "Hifz", "Autumn term"]) {
+    assert(!m.html.includes(forbidden),
+      `a fee receipt printed "${forbidden}" — that is a child's details in an ` +
+      `email about money`);
+    assert(!m.text.includes(forbidden), `the plain-text receipt printed "${forbidden}"`);
+  }
+});
+
+Deno.test("CONTROL — that last test can fail", () => {
+  const m = publicMessage(RECEIPT)!;
+  assertStringIncludes(m.html, "Khan — 14 Blackburn Road");
+  assert(m.html.length > 200, "the receipt is suspiciously short");
+});
+
+Deno.test("the office is NOT copied on a fee receipt", () => {
+  // The office just typed this payment in. Copying them is an email telling
+  // somebody what they did thirty seconds ago.
+  assertEquals(officeMessage(RECEIPT), null);
+});
+
+Deno.test("a receipt with no email address produces nothing", () => {
+  assertEquals(publicMessage({ ...RECEIPT, email: null }), null);
+});
+
+Deno.test("a receipt with no reference produces nothing", () => {
+  assertEquals(publicMessage({ ...RECEIPT, reference: null }), null);
+});
+
 /* -------------------------------------------------- db/117: the floor ---- */
 /* The register cannot be marked before it opens, so the week before it
    opened has no missed registers to report. The database says so in words
@@ -1375,6 +1438,35 @@ Deno.test("db/132: the alert still sends with no portal link, and says nothing a
   assert(!m.html.includes("undefined"), "an unset portal reached the email");
   assert(!m.html.includes("Open the portal"), "drew a button with nowhere to go");
   assertStringIncludes(m.html, "IA-26-0005");
+});
+
+Deno.test("179: the safeguarding alert carries the reference and NOTHING else", () => {
+  const m = concernAlertMessage({
+    kind: "concern_raised",
+    reference: "SC-26-0003",
+    portal: "https://taiyabahmasjid.com/portals/",
+    //  Smuggled in, as a careless caller one day might. None of this exists
+    //  on Event officially — the cast is the point, the same as the imam
+    //  test above — and every one of it must be ignored.
+    name: "Zainab Hussain", phone: "07700 900333",
+    email: "zainab@example.test",
+  } as Event);
+  for (const leak of ["Zainab", "Hussain", "900333", "zainab@example.test"]) {
+    assert(!m.html.includes(leak), `the safeguarding alert leaked ${leak}`);
+    assert(!m.text.includes(leak), `the safeguarding alert leaked ${leak} into the text`);
+    assert(!m.subject.includes(leak), `the safeguarding alert leaked ${leak} into the subject`);
+  }
+  assertStringIncludes(m.subject, "SC-26-0003");
+  assertStringIncludes(m.html, "SC-26-0003");
+  assertStringIncludes(m.html, "is not in this email");
+  assertStringIncludes(m.html, "https://taiyabahmasjid.com/portals/");
+});
+
+Deno.test("179: the safeguarding alert still sends with no portal link, and says nothing about one", () => {
+  const m = concernAlertMessage({ kind: "concern_raised", reference: "SC-26-0004" });
+  assert(!m.html.includes("undefined"), "an unset portal reached the email");
+  assert(!m.html.includes("Open the portal"), "drew a button with nowhere to go");
+  assertStringIncludes(m.html, "SC-26-0004");
 });
 
 Deno.test("db/132: the office is told a NUMBER and is never told a question", () => {

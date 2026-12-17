@@ -148,10 +148,42 @@
           <div class="pu-head-a">
             <a class="btn btn-ghost" href="../classes/">Classes</a>
             <a class="btn btn-ghost" href="../fees/families/">Families &amp; fees</a>
+            <button type="button" class="btn btn-gold" id="pu-add" hidden>+ Add a pupil</button>
           </div>
         </div>
 
         <div class="err" id="pu-error" hidden></div>
+
+        <!--  save_madrasah_pupil() has always tolerated a fresh child with no
+              id — it generates one and inserts — so the only thing missing
+              was a way to reach it. Deliberately minimal: a name, when they
+              joined, and which classes. Everything else (medical, SEND,
+              address, family) is amended on the child's own page straight
+              after, the same split the rest of this screen already keeps
+              between the list and one record. -->
+        <section class="pu-add-bk" id="pu-add-bk" hidden>
+          <h3>Add a pupil</h3>
+          <p class="pu-sub">Just enough to put them on the roll. Everything
+             else — medical notes, address, family, which classes a sibling
+             is already in — is filled in on their own page straight after.</p>
+          <div class="err" id="pu-add-error" hidden></div>
+          <div class="pu-add-flds">
+            <label class="pu-add-fld"><span>First name</span>
+              <input type="text" id="pa-first" maxlength="80" autocomplete="off"></label>
+            <label class="pu-add-fld"><span>Last name</span>
+              <input type="text" id="pa-last" maxlength="80" autocomplete="off"></label>
+            <label class="pu-add-fld"><span>Joined on</span>
+              <input type="date" id="pa-joined"></label>
+          </div>
+          <fieldset class="pu-add-classes">
+            <legend>Classes</legend>
+            <div id="pa-classes"></div>
+          </fieldset>
+          <div class="pu-form-acts">
+            <button type="button" class="btn btn-gold" id="pa-save">Add this pupil</button>
+            <button type="button" class="btn btn-ghost" id="pa-cancel">Cancel</button>
+          </div>
+        </section>
 
         <!-- Each figure filters the list to exactly the children it counts. -->
         <div class="pu-figs" id="pu-figs"></div>

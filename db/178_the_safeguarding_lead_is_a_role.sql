@@ -1,0 +1,39 @@
+--  =====================================================================
+--  178 - THE SAFEGUARDING LEAD IS A ROLE
+--  =====================================================================
+--
+--  ONE STATEMENT, AND ITS OWN FILE, FOR THE SAME REASON AS 131. `alter type
+--  ... add value` may run inside a transaction, but the new label may NOT BE
+--  USED by anything else in that same transaction — every `create function`
+--  mentioning it is validated at CREATE time (check_function_bodies is on),
+--  so putting 179's functions in this file would make this file fail on a
+--  label it had just added.
+--
+--  So: apply this file, commit, then apply 179.
+--
+--  WHAT THE ROLE IS FOR. madrasah_concerns (091) has taken written
+--  safeguarding concerns since 27 September and shown them back to nobody:
+--  raise_concern() writes one, madrasah_concerns_list() can read them, and
+--  nothing in between ever told a human one had arrived. 179 wires up a
+--  notification; this file only makes the recipient of it nameable.
+--
+--  NOT A CONFIDENTIALITY FENCE LIKE 'imam' (131). verified_admin() already
+--  gates every read of a concern (092: "READING THEM IS ADMINISTRATORS ONLY,
+--  AND AT TWO-STEP") — every administrator can already open one. This role
+--  is narrower than that: it says who gets the immediate alert when one is
+--  raised, so a concern does not sit unread until somebody happens to look.
+--  An administrator may also hold it, and in a masjid this size probably
+--  should — there is no reason, the way there is for 'imam', to keep it out
+--  of "Everything".
+--
+--  GRANTING IT. Nothing else is needed: set_person_roles(uuid, app_role[])
+--  already takes whatever the enum holds, already refuses to let anybody
+--  change their own access, and already writes a `roles_changed` audit row
+--  naming who changed what. access/ gains the tick box in the same commit
+--  as 179.
+--
+--  TO REMOVE: you cannot drop an enum label. Revoke it from everybody
+--  (set_person_roles) and leave the label unused.
+--  =====================================================================
+
+alter type public.app_role add value if not exists 'safeguarding_lead';

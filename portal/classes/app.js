@@ -163,6 +163,8 @@
         var d = res.data || {};
         mayAmend = !!d.may_amend;
         ROWS = list(d.classes);
+        var nw = el("cl-new");
+        if (nw) nw.hidden = !mayAmend;
         drawList();
         /*  The staff names, for the main-teacher picker, and only for an
             administrator — it is the only account that can amend a class.
@@ -453,15 +455,50 @@
       el("cl-active").checked = open.is_active !== false;
       fillTeacherPicker(open.main_teacher_id);
 
-      el("cl-add-find").value = "";
-      el("cl-add-hits").innerHTML = "";
-      drawEditRoll();
+      el("cl-form-head").textContent = open.id ? "Amend this class" : "Add a new class";
+
+      //  A CLASS THAT DOES NOT EXIST YET HAS NO ROLL TO MOVE CHILDREN IN OR
+      //  OUT OF — save_madrasah_class() has not run, so there is no id for
+      //  madrasah_pupils_in_class()/madrasah_pupil_search() to be asked about.
+      //  Hidden here rather than left to error: a blank roll under a class
+      //  that was never saved would read as "this class has no children",
+      //  which is a different and false thing to say.
+      var roster = el("cl-roster");
+      if (roster) roster.hidden = !open.id;
+      if (open.id) {
+        el("cl-add-find").value = "";
+        el("cl-add-hits").innerHTML = "";
+        drawEditRoll();
+      }
 
       note("cl-complaints", "");
       hideConfirm();
       el("cl-editor").hidden = false;
       el("cl-name").focus();
       el("cl-editor").scrollIntoView({ block: "nearest" });
+    }
+
+    //  "+ NEW CLASS". save_madrasah_class() has always tolerated an absent
+    //  id — it generates one and inserts — so the only thing actually
+    //  missing was a way to reach the editor with nothing open. Deliberately
+    //  not a separate form: one editor that both amends and creates is one
+    //  place to keep the fields in step with what save_madrasah_class()
+    //  accepts, not two.
+    function newClass() {
+      if (!mayAmend) return;
+      open = { id: null, name: "", section: "girls", year_label: "",
+               is_active: true, main_teacher_id: null, main_teacher: null,
+               teachers: [], pupils: 0 };
+      roll = null;
+      note("cl-error", ""); note("cl-ok", "");
+      el("cl-d-name").textContent = "New class";
+      el("cl-d-facts").innerHTML = "";
+      el("cl-d-acts").hidden = true;
+      el("cl-d-acts-read").hidden = true;
+      el("cl-roll").hidden = true;
+      show("one");
+      window.scrollTo({ top: 0 });
+      openEditor();
     }
 
     // ---- who is in the class, while the editor is open ----------------------
@@ -680,6 +717,8 @@
       if (off) off.addEventListener("change", function () {
         showOff = this.checked; drawList();
       });
+      var nw = el("cl-new");
+      if (nw) nw.addEventListener("click", newClass);
 
       var back = el("cl-back");
       if (back) back.addEventListener("click", function () {
@@ -865,19 +904,55 @@
     }
   }
 
+  //  TEACHERS DELIBERATELY HAVE NO SECOND FACTOR (migration 090): forty of
+  //  them have no email address and cannot each enrol an authenticator, and
+  //  the failure mode of trying is teachers sharing one colleague's login,
+  //  which destroys the audit trail and the scoping together. The database
+  //  never asks a teacher for aal2 — teaches_class() and may_take_register()
+  //  have no such clause — but this shell, used by every generated screen,
+  //  asked anyway. A teacher who went straight to this screen rather than
+  //  through portal/index.html first was forced to set up an authenticator
+  //  regardless. Resolves to false on any doubt, which only ever means an
+  //  account that did need two-step still gets asked for it.
+  var TEACHER_CHECK_MS = 3000;
+  function isTeacherOnly() {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } }
+      var timer = setTimeout(function () { finish(false); }, TEACHER_CHECK_MS);
+      try {
+        sb.auth.getSession().then(function (s) {
+          var u = s && s.data && s.data.session && s.data.session.user;
+          if (!u) { finish(false); return; }
+          sb.from("user_roles").select("role").eq("user_id", u.id).then(function (r) {
+            if (!r || r.error || !r.data || !r.data.length) { finish(false); return; }
+            var held = r.data.map(function (x) { return x.role; });
+            var onlyTeacherOrParent = held.every(function (role) {
+              return role === "teacher" || role === "parent";
+            });
+            finish(onlyTeacherOrParent && held.indexOf("teacher") !== -1);
+          }, function () { finish(false); });
+        }, function () { finish(false); });
+      } catch (e) { finish(false); }
+    });
+  }
+
   // Decides where to send someone once their password has been accepted.
   function routeAfterPassword() {
-    return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (res) {
-      if (res.error) throw new Error("Couldn't check two-step status: " + res.error.message);
-      var data = res.data || {};
-      if (data.nextLevel === "aal2" && data.nextLevel !== data.currentLevel) {
-        return startChallenge();
-      }
-      return sb.auth.mfa.listFactors().then(function (list) {
-        if (list.error) throw new Error("Couldn't list authenticators: " + list.error.message);
-        var verified = ((list.data || {}).totp) || [];
-        if (verified.length === 0) return startEnrolment();
-        return loadIdentity().then(renderApp);
+    return isTeacherOnly().then(function (teacherOnly) {
+      if (teacherOnly === true) return loadIdentity().then(renderApp);
+      return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (res) {
+        if (res.error) throw new Error("Couldn't check two-step status: " + res.error.message);
+        var data = res.data || {};
+        if (data.nextLevel === "aal2" && data.nextLevel !== data.currentLevel) {
+          return startChallenge();
+        }
+        return sb.auth.mfa.listFactors().then(function (list) {
+          if (list.error) throw new Error("Couldn't list authenticators: " + list.error.message);
+          var verified = ((list.data || {}).totp) || [];
+          if (verified.length === 0) return startEnrolment();
+          return loadIdentity().then(renderApp);
+        });
       });
     });
   }

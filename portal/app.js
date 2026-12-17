@@ -135,6 +135,39 @@
     });
   }
 
+  /*  TEACHERS DELIBERATELY HAVE NO SECOND FACTOR (migration 090): forty of
+      them have no email address and cannot each enrol an authenticator, and
+      the failure mode of trying is teachers sharing one colleague's login,
+      which destroys the audit trail and the scoping together. The database
+      never asks a teacher for aal2 - teaches_class() and may_take_register()
+      have no such clause - and this is the page a teacher actually lands on
+      after signing in. afterParentCheck() below had no exception for them:
+      every non-parent account with no verified authenticator was pushed
+      into enrolment regardless of role. Resolves to false on any doubt,
+      same convention as isParentOnly() above, which only ever means an
+      account that did need two-step still gets asked for it.             */
+  function isTeacherOnly() {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; clearTimeout(timer); resolve(v); } }
+      var timer = setTimeout(function () { finish(false); }, PARENT_CHECK_MS);
+      try {
+        sb.auth.getSession().then(function (s) {
+          var u = s && s.data && s.data.session && s.data.session.user;
+          if (!u) { finish(false); return; }
+          sb.from("user_roles").select("role").eq("user_id", u.id).then(function (r) {
+            if (!r || r.error || !r.data || !r.data.length) { finish(false); return; }
+            var held = r.data.map(function (x) { return x.role; });
+            var onlyTeacherOrParent = held.every(function (role) {
+              return role === "teacher" || role === "parent";
+            });
+            finish(onlyTeacherOrParent && held.indexOf("teacher") !== -1);
+          }, function () { finish(false); });
+        }, function () { finish(false); });
+      } catch (e) { finish(false); }
+    });
+  }
+
   //  Same origin, same stored session: the parents' portal signs them straight in.
   function goToParentPortal() {
     try { window.location.replace("parent/"); return true; } catch (e) { return false; }
@@ -1708,7 +1741,10 @@
         //  The redirect did not fire. Show the fallback panel, with its link.
         return loadIdentity().then(renderApp);
       }
-      return afterParentCheck();
+      return isTeacherOnly().then(function (teacherOnly) {
+        if (teacherOnly === true) return loadIdentity().then(renderApp);
+        return afterParentCheck();
+      });
     });
   }
 

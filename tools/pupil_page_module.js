@@ -243,9 +243,75 @@
         }
       }
 
+      drawStatus();
       drawTabs();
       drawPanel();
       show("pp-body", true);
+    }
+
+    //  ON THE ROLL, ON HOLD, SUSPENDED OR LEFT (079). The column and every
+    //  register/progress check against it (084, 090, 091, 095, 097, 102,
+    //  104, 108, 110, 112, 115, 116, 124, 127) have existed since 079;
+    //  nothing could ever set it before 182. On hold and suspended both keep
+    //  a child off the register without starting the three-year deletion
+    //  clock that "Left" does — the distinction this exists to make.
+    var STATUS_ORDER = ["on_roll", "on_hold", "suspended", "left"];
+    var STATUS_WORDS = {
+      on_roll: "On the roll", on_hold: "On hold",
+      suspended: "Suspended", left: "Left"
+    };
+    function drawStatus() {
+      var host = el("pp-status");
+      if (!host || !P) return;
+      var s = P.status || "on_roll";
+      host.innerHTML =
+        '<span class="pp-status-pill pp-status-' + esc(s) + '">'
+          + esc(STATUS_WORDS[s] || s) + "</span>"
+        + '<button type="button" class="btn btn-ghost" id="pp-status-change">'
+          + "Change status</button>"
+        + '<div class="pp-status-panel" id="pp-status-panel" hidden>'
+          + '<p class="pp-sub">On hold or suspended keeps this child off the '
+          + "register and out of class and progress lists until it is "
+          + "changed back. It does not remove them, and — unlike &ldquo;"
+          + "Left&rdquo; — does not start the three-year deletion clock.</p>"
+          + '<select id="pp-status-pick">'
+          + STATUS_ORDER.map(function (k) {
+              return '<option value="' + k + '"' + (k === s ? " selected" : "")
+                   + ">" + esc(STATUS_WORDS[k]) + "</option>";
+            }).join("")
+          + "</select>"
+          + '<div class="pp-form-acts">'
+          + '<button type="button" class="btn btn-gold" id="pp-status-save">Save</button>'
+          + '<button type="button" class="btn btn-ghost" id="pp-status-cancel">Cancel</button>'
+          + "</div></div>";
+    }
+
+    function saveStatus() {
+      var sel = el("pp-status-pick");
+      if (!sel || !P || busy) return;
+      var ns = sel.value;
+      var was = P.status || "on_roll";
+      if (ns === was) { show("pp-status-panel", false); return; }
+      //  LEAVING STARTS A CLOCK THAT CANNOT BE TAKEN BACK BY PRESSING THE
+      //  SAME BUTTON AGAIN — a child's record is deleted three years after
+      //  left_on, and the quiet undo a hold or a suspension always has is
+      //  not something "Left" gets, so asking before it is the one status
+      //  this screen confirms rather than just saves.
+      if (ns === "left" && !window.confirm(
+            "Mark " + P.name + " as left the madrasah?\n\nThis is different "
+          + "from on hold or suspended: it starts the three-year clock after "
+          + "which this record is deleted for good.")) {
+        return;
+      }
+      busy = true;
+      sb.rpc("save_madrasah_pupil_details", { p: { id: P.id, status: ns } })
+        .then(function (res) {
+          if (res.error) throw new Error(res.error.message);
+          P = res.data;
+          draw();
+        })["catch"](function (e) {
+          fail("That status could not be changed. " + (e && e.message ? e.message : ""));
+        })["finally"](function () { busy = false; });
     }
 
     // --- amending -----------------------------------------------------------
@@ -308,7 +374,14 @@
         //  old one would be the worst possible failure here.
         patch[k] = (v === "" ? null : v);
       }
-      sb.rpc("save_madrasah_pupil_details", { p_id: P.id, p_patch: patch })
+      //  ONE jsonb ARGUMENT, NAMED p — save_madrasah_pupil_details(p jsonb)
+      //  reads the id back out of it (v_id := (p->>'id')::uuid). Calling it
+      //  with two named arguments, p_id and p_patch, matches no function
+      //  PostgREST can find and this save has never once succeeded against
+      //  the real database — only against nothing, because nothing in the
+      //  test suite calls this RPC by name to notice.
+      patch.id = P.id;
+      sb.rpc("save_madrasah_pupil_details", { p: patch })
         .then(function (res) {
           if (res.error) throw new Error(res.error.message);
           P = res.data;
@@ -354,6 +427,13 @@
       var acts = el("pp-acts");
       if (acts) acts.addEventListener("click", function (e) {
         if (e.target.id === "pp-edit") openEditor();
+      });
+
+      var status = el("pp-status");
+      if (status) status.addEventListener("click", function (e) {
+        if (e.target.id === "pp-status-change") show("pp-status-panel", true);
+        if (e.target.id === "pp-status-cancel")  show("pp-status-panel", false);
+        if (e.target.id === "pp-status-save")    saveStatus();
       });
 
       var ed = el("pp-editor");
