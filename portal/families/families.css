@@ -293,14 +293,15 @@
                 background:var(--danger); border:1px solid var(--danger-ink);
                 color:var(--danger-ink); font-size:13.5px; font-weight:600; }
 
-.fa-move-box, .fa-letter-box {
+.fa-move-box, .fa-letter-box, .fa-login-box {
                 margin-top:22px; padding:16px 18px; border:1px solid var(--line);
                 border-left:3px solid var(--gold-ink); border-radius:10px;
                 background:var(--paper); }
-.fa-move-box h4, .fa-letter-box h4 { margin:0 0 6px; font-size:15px; }
+.fa-move-box h4, .fa-letter-box h4, .fa-login-box h4 { margin:0 0 6px; font-size:15px; }
 .fa-fld       { display:block; margin:14px 0 0; }
 .fa-fld span  { display:block; font-size:13px; font-weight:700; margin-bottom:5px; }
-.fa-fld select { width:100%; max-width:430px; min-height:44px; padding:9px 12px;
+.fa-fld select, .fa-fld input {
+                width:100%; max-width:430px; min-height:44px; padding:9px 12px;
                 border:1px solid var(--line); border-radius:10px;
                 background:var(--card); color:var(--ink); font:inherit; }
 .fa-move-acts { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }

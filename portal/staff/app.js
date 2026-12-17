@@ -901,6 +901,30 @@
                      : '<p class="st-kv"><span class="st-quiet">No hours on file.</span></p>') +
         "</section>" +
 
+        //  create_teacher_login() (093, fixed by 170) has worked for a long
+        //  time and nothing in the portal has ever called it. The gap was
+        //  the button, not the database — see db/183's header.
+        '<section class="st-box" id="st-login-box"><h4>Login</h4>' +
+          (d.has_login
+            ? '<p class="st-kv"><span class="st-quiet">Already has a login.</span></p>'
+            : '<p class="st-quiet">No login yet.</p>' +
+              '<button type="button" class="btn btn-gold st-mini" id="st-create-login">' +
+                'Create a login</button>' +
+              '<div class="st-form st-login-panel" id="st-login-panel" hidden>' +
+                '<label class="fld"><span>Initial password &mdash; at least 12 ' +
+                  'characters, printed on a slip for them</span>' +
+                '<input type="text" id="st-login-pw" autocomplete="off"></label>' +
+                '<div class="st-rec-acts">' +
+                  '<button type="button" class="btn btn-gold st-mini" id="st-login-save">' +
+                    'Create</button>' +
+                  '<button type="button" class="btn btn-ghost st-mini" id="st-login-cancel">' +
+                    'Cancel</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="err" id="st-login-error" hidden></div>' +
+              '<div class="st-login-done" id="st-login-done" hidden></div>') +
+        '</section>' +
+
         '<section class="st-box"><h4>Classes they take</h4>' +
           (cls.length
             ? '<span class="st-tags">' + cls.map(function (c) {
@@ -947,6 +971,45 @@
         RECORD = res.data;
         drawRecord();
       });
+    }
+
+    //  create_teacher_login() does the real work (093, fixed by 170) and
+    //  already refuses a short password, a second login, or a teacher with
+    //  no active class, each with its own message — this only has to ask
+    //  for the password, show the generated address afterwards so it can be
+    //  written on the same slip as the password, and refresh the record.
+    function createTeacherLogin() {
+      if (!RECORD) return;
+      var pw = el("st-login-pw").value;
+      note("st-login-error", "");
+      if (pw.length < 12) {
+        note("st-login-error", "An initial password must be at least 12 characters.");
+        return;
+      }
+      var btn = el("st-login-save");
+      if (btn) { btn.disabled = true; btn.textContent = "Creating\u2026"; }
+      sb.rpc("create_teacher_login", { p_staff: RECORD.id, p_password: pw })
+        .then(function (res) {
+          if (res.error) throw new Error(res.error.message);
+          var out = res.data || {};
+          el("st-login-pw").value = "";
+          el("st-login-panel").hidden = true;
+          var done = el("st-login-done");
+          if (done) {
+            done.hidden = false;
+            done.innerHTML = "<p><b>Login created.</b> Username: <code>" +
+              esc(out.username || "") + "</code> &mdash; write this, and the " +
+              "password you just typed, on the slip. Neither is shown again.</p>";
+          }
+          return refreshRecord();
+        })
+        .catch(function (e) {
+          note("st-login-error", "That did not work \u2014 " +
+                                 ((e && e.message) || String(e)));
+        })
+        .finally(function () {
+          if (btn) { btn.disabled = false; btn.textContent = "Create"; }
+        });
     }
 
     function recordOpen() {
@@ -1532,6 +1595,22 @@
       if (recYes) recYes.addEventListener("click", removePerson);
       var recNo = el("st-rec-no");
       if (recNo) recNo.addEventListener("click", hideRecConfirm);
+
+      //  DELEGATED, NOT BOUND BY ID — st-rec-grid's own innerHTML is
+      //  replaced wholesale every time drawRecord() runs, which would
+      //  orphan a listener attached to one of its children. The grid
+      //  itself is never replaced, only what is inside it.
+      var grid = el("st-rec-grid");
+      if (grid) grid.addEventListener("click", function (e) {
+        if (e.target.id === "st-create-login") {
+          el("st-login-panel").hidden = false;
+          el("st-login-pw").focus();
+        } else if (e.target.id === "st-login-cancel") {
+          el("st-login-panel").hidden = true;
+        } else if (e.target.id === "st-login-save") {
+          createTeacherLogin();
+        }
+      });
 
       var add = el("st-add");
       if (add) add.addEventListener("click", function () {

@@ -23,6 +23,24 @@
 .pp-q         { color:var(--muted); font-size:13px; }
 .pp-warn      { color:var(--danger-ink); font-size:14px; margin:6px 0; }
 
+/*  ON THE ROLL, ON HOLD, SUSPENDED OR LEFT (079/182). */
+.pp-status    { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+                margin:0 0 14px; }
+.pp-status .btn { width:auto; flex:0 0 auto; }
+.pp-status-pill { display:inline-block; padding:4px 10px; border-radius:999px;
+                font-size:12px; font-weight:600; letter-spacing:.02em; }
+.pp-status-on_roll   { background:color-mix(in srgb, var(--success) 14%, var(--card));
+                        color:var(--success-ink); }
+.pp-status-on_hold    { background:color-mix(in srgb, var(--gold) 20%, var(--card));
+                        color:var(--gold-ink); }
+.pp-status-suspended { background:color-mix(in srgb, var(--danger) 14%, var(--card));
+                        color:var(--danger-ink); }
+.pp-status-left      { background:var(--line); color:var(--muted); }
+.pp-status-panel     { flex-basis:100%; border:1px solid var(--line);
+                        border-radius:var(--radius); padding:14px 16px;
+                        background:var(--card); }
+.pp-status-panel select { margin:0 0 10px; }
+
 /*  READ BEFORE THIS CHILD IS LEFT WITH ANYBODY.
     Outside the tabs and above them, so it is on screen whichever tab is
     open. A teacher needs an allergy the moment the page loads, not two

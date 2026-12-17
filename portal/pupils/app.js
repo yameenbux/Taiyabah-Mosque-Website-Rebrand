@@ -372,6 +372,8 @@
     var SORTDIR = 1;          // 1 ascending, -1 descending
     var MENU = null;          // the row whose actions menu is open, or null
     var ROLES = [];           // what this person is allowed to do
+    var CLASSES = [];         // every class, for the "Add a pupil" picker
+    var ADDING = false;       // is the "Add a pupil" panel open
     var ASKING = false;       // is the detailed export waiting to be confirmed
     var busy = false;
 
@@ -1100,6 +1102,7 @@
         }
 
         var classes = (res[3].data && (res[3].data.rows || res[3].data)) || [];
+        CLASSES = classes instanceof Array ? classes : [];
         var sel = el("pu-class");
         if (sel && classes instanceof Array && sel.options.length <= 1) {
           for (var i = 0; i < classes.length; i++) {
@@ -1136,6 +1139,14 @@
       });
       var ca = el("pu-clearall");
       if (ca) ca.addEventListener("click", clearAll);
+
+      var add = el("pu-add");
+      if (add) add.addEventListener("click", openAddPupil);
+      var addBk = el("pu-add-bk");
+      if (addBk) addBk.addEventListener("click", function (e) {
+        if (e.target.id === "pa-save")   saveAddPupil();
+        if (e.target.id === "pa-cancel") closeAddPupil();
+      });
 
       var ex = el("pu-export-bk");
       if (ex) ex.addEventListener("click", function (e) {
@@ -1262,6 +1273,83 @@
       });
     }
 
+    //  "+ ADD A PUPIL". save_madrasah_pupil() has always taken a fresh child
+    //  with no id and inserted one — the only thing missing was a screen
+    //  that reached it. Administrators only, the same as the function's own
+    //  gate ("WRITING A CHILD IS ADMINISTRATORS ONLY" — 058): office staff
+    //  with the madrasah role may see the roll but not add to it.
+    function drawAddClasses() {
+      var host = el("pa-classes");
+      if (!host) return;
+      host.innerHTML = CLASSES.length
+        ? CLASSES.map(function (c) {
+            return '<label><input type="checkbox" value="' + esc(c.id) + '">'
+                 + esc(c.name) + "</label>";
+          }).join("")
+        : '<span class="pp-q">No classes exist yet — add one on the Classes '
+          + "screen first, or save this child with none and add them to a "
+          + "class afterwards.</span>";
+    }
+
+    function openAddPupil() {
+      if (ROLES.indexOf("admin") === -1) return;
+      ADDING = true;
+      el("pa-first").value = ""; el("pa-last").value = "";
+      el("pa-joined").value = new Date().toISOString().slice(0, 10);
+      drawAddClasses();
+      setErr("pu-add-error", "");
+      show("pu-add-bk", true);
+      el("pa-first").focus();
+      el("pu-add-bk").scrollIntoView({ block: "nearest" });
+    }
+
+    function closeAddPupil() {
+      ADDING = false;
+      show("pu-add-bk", false);
+    }
+
+    function setErr(id, msg) {
+      var n = el(id);
+      if (!n) return;
+      if (!msg) { n.hidden = true; n.textContent = ""; return; }
+      n.textContent = msg; n.hidden = false;
+    }
+
+    function saveAddPupil() {
+      if (busy) return;
+      var first = el("pa-first").value.trim();
+      if (!first) {
+        setErr("pu-add-error", "A pupil needs at least a first name.");
+        return;
+      }
+      var classIds = [];
+      var boxes = document.querySelectorAll("#pa-classes input:checked");
+      for (var i = 0; i < boxes.length; i++) classIds.push(boxes[i].value);
+
+      busy = true;
+      var btn = el("pa-save");
+      if (btn) { btn.disabled = true; btn.textContent = "Adding\u2026"; }
+      setErr("pu-add-error", "");
+      sb.rpc("save_madrasah_pupil", { p: {
+        first_name: first,
+        last_name: el("pa-last").value.trim() || null,
+        joined_on: el("pa-joined").value || null,
+        class_ids: classIds
+      }}).then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        closeAddPupil();
+        //  STRAIGHT TO THE NEW CHILD'S OWN PAGE. Everything past a name, a
+        //  join date and a class — medical, address, family — belongs there,
+        //  the same split the roll already keeps for every existing pupil.
+        window.location.href = "../pupil/?id=" + encodeURIComponent(res.data.id);
+      })["catch"](function (e) {
+        setErr("pu-add-error", "That did not save. " + (e && e.message ? e.message : ""));
+      })["finally"](function () {
+        busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Add this pupil"; }
+      });
+    }
+
     function mount(identity) {
       var roles = (identity && identity.roles) || [];
       //  Teachers as well as administrators. A teacher needs the roll to know
@@ -1282,6 +1370,8 @@
         return;
       }
       ROLES = roles;
+      var add = el("pu-add");
+      if (add) add.hidden = roles.indexOf("admin") === -1;
       show("pu-panel", true);
       wire();
       return load();

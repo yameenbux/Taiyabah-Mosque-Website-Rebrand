@@ -76,7 +76,8 @@
       var user = res.data && res.data.user;
       if (!user) throw new Error("No active session.");
       return Promise.all([
-        sb.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
+        sb.from("profiles").select("full_name, email, must_change_password")
+          .eq("id", user.id).maybeSingle(),
         sb.from("user_roles").select("role").eq("user_id", user.id)
       ]).then(function (out) {
         var errs = [];
@@ -86,8 +87,250 @@
           user: user,
           profile: out[0].data || {},
           roles: (out[1].data || []).map(function (r) { return r.role; }),
+          //  SET WHEN SOMEBODY ELSE CHOSE THIS ACCOUNT'S PASSWORD.
+          //  Teacher logins are created with an initial password handed over
+          //  on paper, which means it exists in a drawer and in whatever
+          //  printed it. mustChange gates every screen until they have
+          //  chosen their own - see mustChangeGate() and db/093.
+          mustChange: !!(out[0].data && out[0].data.must_change_password),
           errors: errs
         };
+      });
+    });
+  }
+
+
+  /*  THE PASSWORD GATE.
+
+      Deliberately plain and deliberately final: one field, one rule, and no
+      way past it. There is no "remind me later", because later is the same
+      drawer with the same slip in it.
+
+      NO EMAIL RESET EXISTS for these accounts - not one member of staff has
+      an email address, which is why the initial password was on paper in the
+      first place - so the screen says who to ask rather than offering a link
+      that goes nowhere.                                                     */
+  /*  THE PASSWORD GATE IS AN OVERLAY, AND IT CARRIES ITS OWN STYLES.
+   *
+   *  The first version of this appended a styled <section> into the page and
+   *  set `hidden` on everything else. On the generated screens that looked
+   *  right, and on the one page a teacher actually lands on after signing in
+   *  - portal/index.html - it produced a mess: the card spread the full width
+   *  of the window with its left third underneath the rail, the portal drew
+   *  itself underneath, and the rail sat there offering Admin Centre.
+   *
+   *  Three separate reasons, all the same shape:
+   *
+   *    1. .pw-gate's layout rules live in admin/screen.css. The portal landing
+   *       page loads fonts.css and shell.css only, so the card had no width,
+   *       no padding and no max-width.
+   *    2. Hiding things with the `hidden` attribute depends on
+   *       [hidden]{display:none !important}, which is declared in each
+   *       SCREEN stylesheet. The landing page loads none of them.
+   *    3. It hid .bk, .ashell and .ashell-bar. It never hid the rail on a
+   *       page whose rail is .shell, and it never stopped a request already
+   *       in flight from un-hiding a panel when it came back.
+   *
+   *  So this version assumes nothing about the page it is on. It injects the
+   *  handful of rules it needs, and it covers the viewport rather than asking
+   *  the rest of the document to please get out of the way. A gate that works
+   *  only where the right stylesheet happens to be loaded is not a gate.
+   */
+  function mustChangeGate(identity) {
+    //  OWN STYLES, INJECTED ONCE. Everything the overlay needs, so that it
+    //  does not matter which stylesheets this particular page loaded.
+    if (!document.getElementById("pw-gate-css")) {
+      var st = document.createElement("style");
+      st.id = "pw-gate-css";
+      st.textContent =
+        "#pw-shade{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;"
+        + "background:#f7f3ec;overflow:auto;-webkit-overflow-scrolling:touch;"
+        + "display:block;padding:24px 16px 64px;}"
+        + "#pw-shade *{box-sizing:border-box;}"
+        + "#pw-gate{max-width:520px;margin:6vh auto 0;background:#fffdf8;"
+        + "border:1px solid #e7ddcc;border-radius:14px;padding:28px 30px;"
+        + "box-shadow:0 10px 30px rgba(60,35,20,.10);"
+        + "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;"
+        + "color:#2b2118;}"
+        + "#pw-gate h2{margin:0 0 10px;font-size:1.5rem;line-height:1.25;"
+        + "font-family:Georgia,'Times New Roman',serif;color:#5b1226;}"
+        + "#pw-gate p{margin:0 0 16px;line-height:1.6;font-size:1rem;}"
+        + "#pw-gate .pw-fld{display:block;margin:0 0 14px;}"
+        + "#pw-gate .pw-fld span{display:block;margin-bottom:6px;font-size:.9rem;"
+        + "font-weight:600;letter-spacing:.01em;}"
+        + "#pw-gate .pw-fld input{display:block;width:100%;padding:11px 12px;"
+        + "font-size:1rem;border:1px solid #cdbfa8;border-radius:8px;"
+        + "background:#fff;color:inherit;}"
+        + "#pw-gate .pw-fld input:focus{outline:3px solid #b9903f;outline-offset:1px;}"
+        + "#pw-gate .pw-hint{font-size:.9rem;color:#6d6155;}"
+        + "#pw-gate .pw-err{margin:0 0 14px;padding:10px 12px;border-radius:8px;"
+        + "background:#fdecec;border:1px solid #e4b4b4;color:#8a1c1c;font-size:.95rem;}"
+        + "#pw-gate button{display:block;width:100%;margin:4px 0 16px;padding:13px 16px;"
+        + "font-size:1.02rem;font-weight:700;cursor:pointer;border:0;border-radius:9px;"
+        + "background:#c8a34a;color:#2b2118;font-family:inherit;}"
+        + "#pw-gate button:disabled{opacity:.6;cursor:default;}"
+        //  Declared here too, because the page underneath may not declare it.
+        + "#pw-shade [hidden]{display:none !important;}";
+      document.head.appendChild(st);
+    }
+
+    var who = (identity.profile && identity.profile.full_name) || "";
+    /*  ITS OWN ESCAPE, AND THE REASON IT NEEDS ONE.
+        This overlay is deliberately self-contained — its own styles, its own
+        markup, nothing borrowed from the page it lands on — because it has to
+        work on whichever screen a person happens to open first. The greeting
+        was the one line that broke that rule: it called the module's esc(),
+        which is a LOCAL of another function in every one of these files, so
+        it threw "esc is not defined" the moment it tried to greet anybody by
+        name. Every teacher login carries a name, and every one of them is
+        created with must_change_password set, so this was the first thing
+        all 39 would have met. The second time this project has had a fault
+        that made every teacher login unusable; the first was four NULL
+        columns in auth.users (db/094). Found 29 September by the parent
+        portal's own test suite, which met it because a parent meets this
+        screen before any other. */
+    function pwEsc(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    var shade = document.createElement("div");
+    shade.id = "pw-shade";
+    shade.setAttribute("role", "dialog");
+    shade.setAttribute("aria-modal", "true");
+    shade.setAttribute("aria-labelledby", "pw-gate-h");
+    shade.innerHTML =
+      '<section id="pw-gate">'
+      + '<h2 id="pw-gate-h">Choose your own password</h2>'
+      + "<p>Assalamu alaikum" + (who ? ", " + pwEsc(who) : "")
+      + ". The password you were given was written on a slip of paper, so it "
+      + "is not private. Choose one only you know before going any further.</p>"
+      + '<div class="pw-err" id="pw-err" hidden></div>'
+      //  THE CURRENT PASSWORD, ASKED FOR ON PURPOSE.
+      //
+      //  Supabase is set to require it, and that setting is worth keeping.
+      //  These screens get opened on a shared machine in the masjid office.
+      //  Without it, anybody who finds a session somebody left signed in can
+      //  change the password and own the account outright; with it they
+      //  cannot, because the slip is in the teacher's pocket.
+      //
+      //  It is the password they typed a moment ago, so this is one line of
+      //  friction, once, ever. Asking is also more robust than carrying what
+      //  they typed on the sign-in screen: this gate has to work on a page
+      //  opened fresh days later with the session still valid.
+      + '<label class="pw-fld"><span>The password from your slip</span>'
+      + '<input type="password" id="pw-now" autocomplete="current-password"></label>'
+      + '<label class="pw-fld"><span>Your new password</span>'
+      + '<input type="password" id="pw-one" autocomplete="new-password"></label>'
+      + '<label class="pw-fld"><span>Type it again</span>'
+      + '<input type="password" id="pw-two" autocomplete="new-password"></label>'
+      + '<p class="pw-hint">At least ten characters. Something you can '
+      + "remember and nobody could guess &mdash; three unrelated words is "
+      + "better than one word with numbers after it.</p>"
+      + '<button type="button" id="pw-go">Save it and carry on</button>'
+      + '<p class="pw-hint">There is no email reset on a madrasah login, '
+      + "because the madrasah does not hold your email address. If you forget "
+      + "this one, the office has to set you a new one.</p>"
+      + "</section>";
+
+    //  LAST CHILD OF BODY, so it paints above anything that mounts later -
+    //  the rail mounts itself into the document and would otherwise arrive
+    //  after us.
+    document.body.appendChild(shade);
+
+    //  Belt and braces, not the mechanism. The overlay is what stops the page
+    //  being READ; this stops it being TABBED INTO behind the overlay, which
+    //  a sighted person never notices and a keyboard or screen-reader user
+    //  hits immediately.
+    //
+    //  EVERY SIBLING, not a list of class names. The first version named
+    //  ".bk, .ashell, .ashell-bar" and missed .md-lead and .tc-classes on the
+    //  one page this actually runs on, because a list of selectors is a guess
+    //  about a page you are not looking at. "Everything except me" needs no
+    //  such guess and cannot go stale when a screen adds a container.
+    var sib = document.body.children;
+    for (var i = sib.length - 1; i >= 0; i--) {
+      var n = sib[i];
+      if (n === shade || n.tagName === "SCRIPT" || n.tagName === "STYLE") continue;
+      n.setAttribute("hidden", "hidden");
+      n.setAttribute("aria-hidden", "true");
+      //  setProperty WITH "important", not style.display = "none".
+      //  admin/shell.css carries  body.has-ashell .shell{display:block
+      //  !important}  and an inline declaration without !important loses to
+      //  an !important one in a stylesheet. The rail stayed on screen behind
+      //  the gate until this line said important too. Same collision this
+      //  project hit with the print stylesheets.
+      n.style.setProperty("display", "none", "important");
+    }
+    //  And stop the document scrolling underneath on a phone.
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    var one = document.getElementById("pw-now");
+    if (one && one.focus) { try { one.focus(); } catch (e) {} }
+
+    function fail(m) {
+      var e = document.getElementById("pw-err");
+      if (e) { e.textContent = m; e.removeAttribute("hidden"); }
+    }
+
+    document.getElementById("pw-go").addEventListener("click", function () {
+      var now = document.getElementById("pw-now").value;
+      var a = document.getElementById("pw-one").value;
+      var b = document.getElementById("pw-two").value;
+      if (!now) { fail("Put in the password from your slip first."); return; }
+      if (a.length < 10) { fail("That is too short. Ten characters or more."); return; }
+      if (a !== b) { fail("The two do not match."); return; }
+      if (a === now) { fail("That is the same password. Choose a different one."); return; }
+      var go = document.getElementById("pw-go");
+      go.disabled = true; go.textContent = "Saving…";
+      //  current_password, IN SNAKE CASE, AND THE CASE IS THE WHOLE POINT.
+      //
+      //  The API is Go, and its struct field is
+      //      CurrentPassword *string `json:"current_password,omitempty"`
+      //  so current_password is the only spelling it reads.
+      //
+      //  One Supabase docs page shows updateUser({ currentPassword }) in
+      //  JavaScript, and a newer client maps that to the snake_case field
+      //  before sending. THE VENDORED CLIENT DOES NO SUCH MAPPING - its
+      //  updateUser builds the body as Object.assign({}, attributes) with no
+      //  whitelist and no transform. So camelCase went out as camelCase, the
+      //  server saw no current_password at all, and said so.
+      //
+      //  Sending the snake_case name works either way: a client that maps
+      //  camelCase still passes an unrecognised key straight through, and Go
+      //  ignores JSON fields it does not know.
+      sb.auth.updateUser({ password: a, current_password: now }).then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        return sb.rpc("clear_must_change_password");
+      }).then(function () {
+        //  Straight back in, rather than asking them to sign in again with
+        //  the password they have just this second chosen.
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        window.location.reload();
+      })["catch"](function (e) {
+        go.disabled = false; go.textContent = "Save it and carry on";
+        var m = (e && e.message) ? e.message : "";
+        //  SAY THE USEFUL THING. The API's own wording for a wrong current
+        //  password is about fields and parameters, which tells a teacher
+        //  nothing about what to do next.
+        //  DO NOT CLAIM TO KNOW WHICH. The API returns the SAME words when
+        //  the current password is missing as when it is wrong, so "that is
+        //  not the password on your slip" was a guess dressed as a fact - and
+        //  it was the wrong guess: the password was right and the field name
+        //  was not. Say what to check, not what went wrong.
+        if (/current password|invalid.*credential|not correct/i.test(m)) {
+          fail("That was not accepted. Check the password from your slip is "
+               + "exactly as printed, capital letters and dashes included. If "
+               + "it still will not take it, the office can set you a new one.");
+        } else if (/weak|pwned|compromis|breach/i.test(m)) {
+          fail("That password has appeared in a known data breach. Please "
+               + "choose a different one.");
+        } else {
+          fail("That could not be saved. " + m);
+        }
       });
     });
   }
@@ -338,9 +581,75 @@
         }
       }
 
+      drawStatus();
       drawTabs();
       drawPanel();
       show("pp-body", true);
+    }
+
+    //  ON THE ROLL, ON HOLD, SUSPENDED OR LEFT (079). The column and every
+    //  register/progress check against it (084, 090, 091, 095, 097, 102,
+    //  104, 108, 110, 112, 115, 116, 124, 127) have existed since 079;
+    //  nothing could ever set it before 182. On hold and suspended both keep
+    //  a child off the register without starting the three-year deletion
+    //  clock that "Left" does — the distinction this exists to make.
+    var STATUS_ORDER = ["on_roll", "on_hold", "suspended", "left"];
+    var STATUS_WORDS = {
+      on_roll: "On the roll", on_hold: "On hold",
+      suspended: "Suspended", left: "Left"
+    };
+    function drawStatus() {
+      var host = el("pp-status");
+      if (!host || !P) return;
+      var s = P.status || "on_roll";
+      host.innerHTML =
+        '<span class="pp-status-pill pp-status-' + esc(s) + '">'
+          + esc(STATUS_WORDS[s] || s) + "</span>"
+        + '<button type="button" class="btn btn-ghost" id="pp-status-change">'
+          + "Change status</button>"
+        + '<div class="pp-status-panel" id="pp-status-panel" hidden>'
+          + '<p class="pp-sub">On hold or suspended keeps this child off the '
+          + "register and out of class and progress lists until it is "
+          + "changed back. It does not remove them, and — unlike &ldquo;"
+          + "Left&rdquo; — does not start the three-year deletion clock.</p>"
+          + '<select id="pp-status-pick">'
+          + STATUS_ORDER.map(function (k) {
+              return '<option value="' + k + '"' + (k === s ? " selected" : "")
+                   + ">" + esc(STATUS_WORDS[k]) + "</option>";
+            }).join("")
+          + "</select>"
+          + '<div class="pp-form-acts">'
+          + '<button type="button" class="btn btn-gold" id="pp-status-save">Save</button>'
+          + '<button type="button" class="btn btn-ghost" id="pp-status-cancel">Cancel</button>'
+          + "</div></div>";
+    }
+
+    function saveStatus() {
+      var sel = el("pp-status-pick");
+      if (!sel || !P || busy) return;
+      var ns = sel.value;
+      var was = P.status || "on_roll";
+      if (ns === was) { show("pp-status-panel", false); return; }
+      //  LEAVING STARTS A CLOCK THAT CANNOT BE TAKEN BACK BY PRESSING THE
+      //  SAME BUTTON AGAIN — a child's record is deleted three years after
+      //  left_on, and the quiet undo a hold or a suspension always has is
+      //  not something "Left" gets, so asking before it is the one status
+      //  this screen confirms rather than just saves.
+      if (ns === "left" && !window.confirm(
+            "Mark " + P.name + " as left the madrasah?\n\nThis is different "
+          + "from on hold or suspended: it starts the three-year clock after "
+          + "which this record is deleted for good.")) {
+        return;
+      }
+      busy = true;
+      sb.rpc("save_madrasah_pupil_details", { p: { id: P.id, status: ns } })
+        .then(function (res) {
+          if (res.error) throw new Error(res.error.message);
+          P = res.data;
+          draw();
+        })["catch"](function (e) {
+          fail("That status could not be changed. " + (e && e.message ? e.message : ""));
+        })["finally"](function () { busy = false; });
     }
 
     // --- amending -----------------------------------------------------------
@@ -403,7 +712,14 @@
         //  old one would be the worst possible failure here.
         patch[k] = (v === "" ? null : v);
       }
-      sb.rpc("save_madrasah_pupil_details", { p_id: P.id, p_patch: patch })
+      //  ONE jsonb ARGUMENT, NAMED p — save_madrasah_pupil_details(p jsonb)
+      //  reads the id back out of it (v_id := (p->>'id')::uuid). Calling it
+      //  with two named arguments, p_id and p_patch, matches no function
+      //  PostgREST can find and this save has never once succeeded against
+      //  the real database — only against nothing, because nothing in the
+      //  test suite calls this RPC by name to notice.
+      patch.id = P.id;
+      sb.rpc("save_madrasah_pupil_details", { p: patch })
         .then(function (res) {
           if (res.error) throw new Error(res.error.message);
           P = res.data;
@@ -451,6 +767,13 @@
         if (e.target.id === "pp-edit") openEditor();
       });
 
+      var status = el("pp-status");
+      if (status) status.addEventListener("click", function (e) {
+        if (e.target.id === "pp-status-change") show("pp-status-panel", true);
+        if (e.target.id === "pp-status-cancel")  show("pp-status-panel", false);
+        if (e.target.id === "pp-status-save")    saveStatus();
+      });
+
       var ed = el("pp-editor");
       if (ed) ed.addEventListener("click", function (e) {
         if (e.target.id === "pp-save") save();
@@ -492,6 +815,22 @@
       document.addEventListener("DOMContentLoaded", function () {
         renderApp(identity);
       }, { once: true });
+      return;
+    }
+
+    /*  A PASSWORD SOMEBODY ELSE CHOSE IS A TICKET, NOT A PASSWORD.
+        -------------------------------------------------------------------
+        Teacher logins are created with an initial password printed on a slip
+        and handed over. That slip lives in a drawer, in a message, and in
+        whatever printed it. So the account owes us one of its own, and until
+        it pays, NOTHING else on this page is drawn - not the rail, not the
+        panel, not the data.
+
+        Gated here rather than on each screen because there are six screens
+        and there will be more, and a gate somebody has to remember to add is
+        a gate that is missing from the seventh.                            */
+    if (identity.mustChange) {
+      mustChangeGate(identity);
       return;
     }
 
