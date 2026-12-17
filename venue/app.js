@@ -704,6 +704,14 @@
                     (r.status === "confirmed"
                       ? '<button type="button" class="bk-btn no" data-act="cancelled">Cancel</button>'
                       : '<button type="button" class="bk-btn" data-act="new">Reopen</button>')) +
+              // Refund due is a money state, not a booking-status state, and
+              // it can sit alongside any of the branches above — a cancelled
+              // hall booking, a declined nikāḥ. Nothing above ever offered a
+              // way to say the money had actually gone back, so the badge
+              // and the Refund due tab could only ever grow.
+              ((r.deposit === "refund_due" || r.fee === "refund_due")
+                ? '<button type="button" class="bk-btn go" data-act="refund_sent">Refund sent</button>'
+                : '') +
               // The fee, recorded separately from the decision, because the
               // two are separate acts. Most fees still arrive as cash across
               // the counter; the office needs to be able to say so without
@@ -789,6 +797,32 @@
           .catch(function (e) {
             said.textContent = "";
             setError("Couldn't record that — " + (e && e.message) + ". Nothing was changed.");
+            Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+          });
+      } else if (act === "refund_sent") {
+        // Not an UPDATE, and not a decision about the booking or request
+        // itself — only a record that the money that was owed back has
+        // actually gone. The refund is sent in Stripe, by a person, before
+        // this is ever pressed; this just lets the record catch up.
+        if (!window.confirm(
+              "Mark the " + (row.kind === "hall" ? "\u00A3100 deposit" : "fee") +
+              " for " + row.reference + " as refunded?\n\n" +
+              "Only press this once the money has actually been sent back in " +
+              "Stripe.")) {
+          said.textContent = "";
+          Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+          return;
+        }
+        var refundFn = row.kind === "hall" ? "mark_hall_refund_sent" : "mark_nikah_refund_sent";
+        return sb.rpc(refundFn, { p_reference: row.reference })
+          .then(function (out) {
+            if (out.error) throw new Error(out.error.message);
+            setError(null);
+            return load().then(render);
+          })
+          .catch(function (e) {
+            said.textContent = "";
+            setError("Couldn't mark that refunded — " + (e && e.message) + ". Nothing was changed.");
             Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
           });
       } else if (act === "cancel_refund") {
