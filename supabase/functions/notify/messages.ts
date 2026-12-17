@@ -44,6 +44,10 @@ export type Kind =
   | "advice_requested"
   | "advice_answered"
   | "advice_waiting"
+  //  A SAFEGUARDING CONCERN (091/179). To the designated safeguarding
+  //  lead(s) only: a reference and nothing else — not what happened, not
+  //  the child, not who raised it. See the long note in 179.
+  | "concern_raised"
   | "digest";
 
 export interface Event {
@@ -531,6 +535,36 @@ export function imamAlertMessage(e: Event): Message {
       "Sign in and open Questions for the imams. Answering there emails your " +
       "reply to them. If it is urgent or sounds like somebody at risk, ring " +
       "them rather than writing.",
+      e.portal ?? undefined),
+  };
+}
+
+export function concernAlertMessage(e: Event): Message {
+  const ref = e.reference ?? "(no reference)";
+  const rows: [string, string][] = [["Reference", `<strong>${esc(ref)}</strong>`]];
+  return {
+    //  No subject line detail, same reason as imamAlertMessage: this can
+    //  land on a lock screen.
+    subject: ascii(`A safeguarding concern has been raised (${ref})`),
+    html: shell(
+      "A safeguarding concern needs your attention",
+      "A member of madrasah staff has raised a safeguarding concern through " +
+      "the masjid portal. <strong>What was written is not in this email</strong> " +
+      "— sign in to read it. If a child is in danger now, that is a 999 call, " +
+      "not something to wait on this for.",
+      rows,
+      "Sign in at the portal and open <strong>Concerns &amp; incidents</strong>. " +
+      "Only administrators at two-step can open it.",
+      e.portal ? { href: e.portal, label: "Open the portal" } : undefined),
+    text: plain(
+      "A safeguarding concern needs your attention",
+      "A member of madrasah staff has raised a safeguarding concern through " +
+      "the masjid portal. WHAT WAS WRITTEN IS NOT IN THIS EMAIL - sign in to " +
+      "read it. If a child is in danger now, that is a 999 call, not " +
+      "something to wait on this for.",
+      rows,
+      "Sign in and open Concerns & incidents. Only administrators at " +
+      "two-step can open it.",
       e.portal ?? undefined),
   };
 }

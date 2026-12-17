@@ -273,7 +273,7 @@
           ==================================================================== */
       { label: "Keeping children safe", areas: [
         { key: "md-concerns", href: "portal/concerns/", icon: "shield",
-          name: "Concerns & incidents", needs: ADMIN, soon: true },
+          name: "Concerns & incidents", needs: ADMIN },
         { key: "md-safe-reports", href: "portal/concerns/reports/", icon: "star",
           name: "Safeguarding reports", needs: ADMIN, soon: true },
         { key: "md-fire",     href: "portal/fire/",     icon: "shield",
