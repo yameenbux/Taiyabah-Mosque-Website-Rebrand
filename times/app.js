@@ -727,8 +727,146 @@
       return true;
     }
 
+    /*  CHANGE ONE TIME. The common case the whole-year paste is the wrong shape
+        for: one prayer moves, from a date, and it has to be on the website and
+        the app today. The database does the real work and the real gate
+        (change_prayer_time, verified admin only); this screen asks for the one
+        field, the day(s) and the new time, shows exactly what will change, and
+        only then changes it. CHECK BEFORE APPLY — the same rule the paste box
+        has, for the same reason: what reaches this table is what several hundred
+        people set their day by. */
+    var FIELD_LABEL = {
+      fajr_begins: "Fajr — beginning", fajr_jamaah: "Fajr — jam\u0101\u02bfah",
+      zuhr_begins: "Zuhr — beginning", zuhr_jamaah: "Zuhr — jam\u0101\u02bfah",
+      asr_begins: "Asr — beginning",   asr_jamaah: "Asr — jam\u0101\u02bfah",
+      maghrib: "Maghrib",
+      isha_begins: "Isha — beginning", isha_jamaah: "Isha — jam\u0101\u02bfah",
+      jummah_first: "Jumu\u02bfah — 1st", jummah_second: "Jumu\u02bfah — 2nd"
+    };
+    var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+                  "August", "September", "October", "November", "December"];
+    function prettyDate(iso) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+      if (!m) return String(iso || "");
+      return (+m[3]) + " " + MONTHS[(+m[2]) - 1] + " " + m[1];
+    }
+    function prettyRange(from, to) {
+      return from === to ? prettyDate(from) : prettyDate(from) + " to " + prettyDate(to);
+    }
+
+    function wireQuickEdit() {
+      var preview = null;   // last good dry run; Apply stays off until there is one
+      var fieldN = el("ct-field"), timeN = el("ct-time"),
+          fromN = el("ct-from"), toN = el("ct-to"),
+          checkN = el("ct-check"), applyN = el("ct-apply");
+      if (!fieldN || !checkN || !applyN) return false;   // panel not on the page
+
+      function invalidate() {
+        preview = null;
+        applyN.disabled = true;
+        var box = el("ct-report");
+        if (box) { box.hidden = true; box.innerHTML = ""; }
+      }
+      [fieldN, timeN, fromN, toN].forEach(function (n) {
+        if (!n) return;
+        n.addEventListener("input", invalidate);
+        n.addEventListener("change", invalidate);
+      });
+
+      function inputs() {
+        var from = (fromN.value || "").trim();
+        return {
+          field: fieldN.value,
+          time: (timeN.value || "").trim(),
+          from: from,
+          to: (toN.value || "").trim() || from   // blank "until" means one day
+        };
+      }
+
+      function report(html, bad) {
+        var box = el("ct-report");
+        if (!box) return;
+        box.innerHTML = html;
+        box.hidden = false;
+        box.classList.toggle("tt-bad", !!bad);
+      }
+
+      checkN.addEventListener("click", function () {
+        note("ct-error", ""); note("ct-ok", "");
+        var v = inputs();
+        if (!v.from) { note("ct-error", "Pick the date it changes from."); return; }
+        if (!HHMM.test(v.time)) { note("ct-error", "Enter the new time as 24-hour, like 20:30."); return; }
+        if (v.to < v.from) { note("ct-error", "The end date is before the start date."); return; }
+        busy(checkN, true, "Check this change");
+        sb.rpc("change_prayer_time", {
+          p_from: v.from, p_to: v.to, p_field: v.field, p_time: v.time, p_apply: false
+        }).then(function (res) {
+          busy(checkN, false, "Check this change");
+          if (res.error) { note("ct-error", res.error.message); invalidate(); return; }
+          var d = res.data || {};
+          if (!d.days) {
+            report("Nothing to change — there are no saved timetable days " +
+              "for " + esc(prettyRange(v.from, v.to)) + ". Is that year loaded " +
+              "and published yet?", true);
+            applyN.disabled = true; preview = null; return;
+          }
+          var cur = d.currently || [];
+          var curTxt = cur.length === 1
+            ? " It is <strong>" + esc(cur[0]) + "</strong> now."
+            : (cur.length ? " It is <strong>" + esc(cur[0]) + "–" + esc(cur[cur.length - 1]) +
+                 "</strong> now (it varies over that range)." : "");
+          var liveTxt = d.live
+            ? " That year is on the website, so this shows there straight away and on the app within about a week."
+            : " <strong>That year is a draft</strong>, so this will not be visible to anybody until you publish it above.";
+          report(
+            "This will set <strong>" + esc(FIELD_LABEL[v.field] || v.field) +
+            "</strong> to <strong>" + esc(v.time) + "</strong> on <strong>" +
+            d.days + " day" + (d.days === 1 ? "" : "s") + "</strong> (" +
+            esc(prettyRange(d.from, d.to)) + ")." + curTxt + liveTxt, false);
+          preview = { v: v, days: d.days };
+          applyN.disabled = false;
+        }).catch(function (e) {
+          busy(checkN, false, "Check this change");
+          note("ct-error", e.message || String(e)); invalidate();
+        });
+      });
+
+      applyN.addEventListener("click", function () {
+        if (!preview) return;
+        var v = preview.v;
+        if (!window.confirm(
+              "Set " + (FIELD_LABEL[v.field] || v.field) + " to " + v.time +
+              " on " + preview.days + " day" + (preview.days === 1 ? "" : "s") +
+              " (" + prettyRange(v.from, v.to) + ")?\n\n" +
+              "The website updates straight away; the app within about a week.")) return;
+        busy(applyN, true, "Make the change");
+        note("ct-error", ""); note("ct-ok", "");
+        sb.rpc("change_prayer_time", {
+          p_from: v.from, p_to: v.to, p_field: v.field, p_time: v.time, p_apply: true
+        }).then(function (res) {
+          busy(applyN, false, "Make the change");
+          if (res.error) { note("ct-error", res.error.message); return; }
+          var d = res.data || {};
+          note("ct-ok", (FIELD_LABEL[v.field] || v.field) + " is now " + v.time +
+            " on " + d.days + " day" + (d.days === 1 ? "" : "s") + " (" +
+            prettyRange(d.from, d.to) + "). " +
+            (d.live ? "It is on the website now, and phones update within about a week. "
+                    : "It is saved, but that year is still a draft — publish it above to make it live. ") +
+            "Please let the congregation know as well.");
+          invalidate();
+          return loadYears();
+        }).catch(function (e) {
+          busy(applyN, false, "Make the change");
+          note("ct-error", e.message || String(e));
+        });
+      });
+
+      return true;
+    }
+
     function mount(identity) {
       wireEditor();
+      wireQuickEdit();
 
       el("tt-years").addEventListener("click", function (ev) {
         var btn = ev.target.closest(".tt-toggle");
@@ -758,10 +896,12 @@
 
     //  Exported for the tests: the parser is the part worth testing and it
     //  needs no browser, no database and nobody signed in.
-    return { mount: mount, _wire: wireEditor, _read: read, _readDate: readDate,
+    return { mount: mount, _wire: wireEditor, _wireQuick: wireQuickEdit,
+             _read: read, _readDate: readDate,
              _readWorkbook: readWorkbook, _rowsToCsv: rowsToCsv,
              _fromSerial: fromSerial, _colOf: colOf,
-             _splitCsvLine: splitCsvLine, _daysIn: daysIn };
+             _splitCsvLine: splitCsvLine, _daysIn: daysIn,
+             _prettyRange: prettyRange };
   })();
 
   /*  THE PARSER, REACHABLE FROM A TEST.
@@ -790,6 +930,8 @@
     colOf:        timetable._colOf,
     read: timetable._read,
     wire: timetable._wire,
+    wireQuick: timetable._wireQuick,
+    prettyRange: timetable._prettyRange,
     readDate: timetable._readDate,
     splitCsvLine: timetable._splitCsvLine,
     daysIn: timetable._daysIn
