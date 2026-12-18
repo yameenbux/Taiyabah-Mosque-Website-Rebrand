@@ -173,8 +173,23 @@
     try { window.location.replace("parent/"); return true; } catch (e) { return false; }
   }
 
+  /*  An invitation becomes roles only when claim_pending_access() runs, and
+      until this was added only the admin centre (/portals/) ran it. A teacher
+      invited by the madrasah office who came straight here held no role, met
+      the no-access panel, and stayed that way until somebody happened to send
+      them to the admin centre. So it runs here too, before roles are read.
+      It refuses below aal2 and answers {claimed:false} when nothing waits -
+      both swallowed, because the role check that follows decides either way. */
+  function claimInvitation() {
+    try {
+      return sb.rpc("claim_pending_access").then(function () {}, function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+
   function loadIdentity() {
-    return sb.auth.getUser().then(function (res) {
+    return claimInvitation().then(function () {
+      return sb.auth.getUser();
+    }).then(function (res) {
       var user = res.data && res.data.user;
       if (!user) throw new Error("No active session.");
       return Promise.all([

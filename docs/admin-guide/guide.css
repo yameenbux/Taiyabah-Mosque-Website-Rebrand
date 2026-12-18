@@ -1,0 +1,191 @@
+[hidden] { display: none !important; }
+
+/* =========================================================================
+   THE ADMIN PORTAL GUIDE — print stylesheet.
+
+   One typeface (Hanken Grotesk, the site's own), black text, the masjid's
+   plum used only as an accent, hairlines rather than filled boxes, and a lot
+   of white space. Built for A4 by build_guide.py; nothing here is served.
+   ========================================================================= */
+
+@font-face { font-family: 'Fraunces'; font-weight: 100 900; src: url(../../fonts/fraunces-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-weight: 100 900; src: url(../../fonts/fraunces-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(../../fonts/hanken-grotesk-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url(../../fonts/hanken-grotesk-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+
+:root {
+  --ink: #1D1D1F;      /* text */
+  --ink-2: #6E6E73;    /* secondary text */
+  --ink-3: #8E8E93;    /* captions, page furniture */
+  --hair: #D9D9DE;     /* rules */
+  --fill: #F5F5F7;     /* quiet backgrounds */
+  --plum: #4A1530; --plum-tint: #F4EDF0;
+  --gold: #C6A24C; --gold-ink: #7A5D14; --gold-tint: #F8F2E4;
+  --red: #B4532F; --red-tint: #FCF1EC;
+  --green: #3F7A46; --green-tint: #EEF5EE;
+}
+
+/* ---- Pages. Numbers and running headers are CSS page-margin boxes, not
+   Chromium's footer template, which printed over the cover. The cover is
+   page 1 and carries neither, so the contents starts on page 2 and every
+   number in it matches the footer. Each Part is a named page, which is what
+   puts "Part 2 · …" at the top of every page of that Part: Chromium has no
+   string-set, so the header text is written out once per Part below. ---- */
+@page { size: A4; margin: 18mm 0 17mm 0;
+  @top-left     { padding-left: 20mm; font-family: 'Hanken Grotesk', Arial, sans-serif; font-size: 7.5pt; color: #8E8E93; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-left  { content: "Taiyabah Masjid  \00B7  Admin Portal Guide"; padding-left: 20mm; font-family: 'Hanken Grotesk', Arial, sans-serif; font-size: 7.5pt; color: #8E8E93; vertical-align: top; padding-top: 5mm; }
+  @bottom-right { content: counter(page); padding-right: 20mm; font-family: 'Hanken Grotesk', Arial, sans-serif; font-size: 8pt; font-weight: 600; color: #1D1D1F; vertical-align: top; padding-top: 5mm; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page opener { margin: 0 0 17mm 0; }
+@page p1 { @top-left { content: "Part 1  \00B7  Before you start"; } }
+.pt1 { page: p1; }
+@page p2 { @top-left { content: "Part 2  \00B7  What people have asked for"; } }
+.pt2 { page: p2; }
+@page p3 { @top-left { content: "Part 3  \00B7  Money"; } }
+.pt3 { page: p3; }
+@page p4 { @top-left { content: "Part 4  \00B7  The app and the website"; } }
+.pt4 { page: p4; }
+@page p5 { @top-left { content: "Part 5  \00B7  Settings"; } }
+.pt5 { page: p5; }
+@page p6 { @top-left { content: "Part 6  \00B7  The madrasah"; } }
+.pt6 { page: p6; }
+@page p7 { @top-left { content: "Part 7  \00B7  When something goes wrong"; } }
+.pt7 { page: p7; }
+.part-head { page: opener; }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: 'Hanken Grotesk', Arial, sans-serif; font-size: 10pt; line-height: 1.58;
+  color: var(--ink); background: #fff; font-feature-settings: "kern"; -webkit-font-smoothing: antialiased; }
+
+/* ---- Type ---- */
+.page { padding: 0 20mm; }
+h1, h2, h3, h4 { font-family: 'Hanken Grotesk', Arial, sans-serif; color: var(--ink); line-height: 1.15; }
+h2 { font-size: 26pt; font-weight: 650; letter-spacing: -.022em; margin: 0 0 5mm; }
+h3 { font-size: 16pt; font-weight: 650; letter-spacing: -.016em; margin: 10mm 0 2.5mm; break-after: avoid; }
+h4 { font-size: 10.8pt; font-weight: 650; letter-spacing: -.004em; margin: 5.5mm 0 1.6mm; break-after: avoid; }
+p { margin: 0 0 3mm; }
+ul, ol { margin: 0 0 3.5mm; padding-left: 5mm; }
+li { margin-bottom: 1.2mm; padding-left: 1mm; }
+li::marker { color: var(--ink-3); }
+b, strong { font-weight: 650; }
+em { font-style: italic; }
+/* Exactly what is on the screen: a button, a tab, a heading. */
+.ui { font-weight: 650; color: var(--plum); }
+.muted { color: var(--ink-2); }
+.small { font-size: 9pt; }
+
+/* ---- Cover ----
+   Plum, lit from the upper right where the star sits; one gold mark; the
+   type set low and large so the drawing has the top of the page to itself. */
+.cover { height: 297mm; position: relative; overflow: hidden; break-after: page; color: #fff;
+  background: radial-gradient(120mm 120mm at 150mm 95mm, #5E1E3E 0%, #4A1530 55%, #34101F 100%); }
+.cover-girih { position: absolute; width: 214mm; height: 214mm; left: 86mm; top: -30mm; }
+/* A fixed hairline whatever the drawing's size, so the outer star and the
+   smallest one are drawn with the same pen. */
+.cover-girih g * { vector-effect: non-scaling-stroke; stroke-width: .75pt; }
+.cover-top { position: absolute; top: 22mm; left: 24mm; right: 24mm; display: flex; justify-content: space-between; align-items: flex-start; }
+.cover-top img { width: 34mm; }
+.cover-top span { font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55); padding-top: 2mm; }
+.cover-main { position: absolute; left: 24mm; right: 30mm; top: 158mm; }
+.cover .eyebrow { color: var(--gold); letter-spacing: .16em; text-transform: uppercase; font-size: 8pt; font-weight: 650; }
+.cover h1 { color: #fff; font-size: 52pt; font-weight: 650; letter-spacing: -.035em; line-height: .98; margin: 6mm 0 8mm; }
+.cover .lede { font-size: 12.5pt; line-height: 1.5; max-width: 134mm; color: rgba(255,255,255,.74); margin: 0; }
+.cover-foot { position: absolute; left: 24mm; right: 24mm; bottom: 30mm; display: grid; grid-template-columns: 1.15fr 1.15fr .8fr; gap: 8mm;
+  border-top: .6pt solid rgba(198,162,76,.6); padding-top: 4.5mm; font-size: 8.5pt; line-height: 1.45; color: rgba(255,255,255,.82); }
+.cover-foot b { display: block; font-size: 6.8pt; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4mm; }
+.cover-note { position: absolute; left: 24mm; right: 24mm; bottom: 16mm; margin: 0; font-size: 7pt; color: rgba(255,255,255,.42); }
+.cover-note p { margin: 0; }
+.cover-note .cover-credit { margin-top: 1.6mm; color: rgba(255,255,255,.62); }
+.cover-note .cover-credit strong { font-weight: 600; color: rgba(255,255,255,.85); }
+.cover-note .cover-credit em { font-style: normal; color: #C6A24C; }
+
+/* ---- Part openers: a page of their own, with that Part's chapters ---- */
+.part { break-before: page; }
+.part-head { padding: 46mm 20mm 0; break-after: page; }
+.part-head .num { color: var(--plum); font-size: 9pt; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4mm; }
+.part-head h2 { font-size: 38pt; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 6mm; }
+.part-head p { margin: 0; color: var(--ink-2); font-size: 13pt; line-height: 1.5; max-width: 130mm; }
+.part-toc { margin-top: 14mm; border-top: .75pt solid var(--ink); max-width: 140mm; }
+.part-toc a { display: flex; align-items: baseline; gap: 4mm; padding: 2.2mm 0; border-bottom: .5pt solid var(--hair);
+  color: var(--ink); text-decoration: none; font-size: 10.5pt; }
+.part-toc .tt { flex: 1; }
+.part-toc .pg { color: var(--ink-2); font-variant-numeric: tabular-nums; width: 9mm; text-align: right; flex: none; }
+
+/* ---- Chapters ---- */
+.chapter { margin-top: 12mm; padding-top: 8mm; border-top: .5pt solid var(--hair); }
+.chapter.flow { margin-top: 0; padding-top: 0; border-top: 0; }
+.chapter > h3:first-child, .chapter > .keep > h3:first-child { margin-top: 0; }
+.page > h3:first-child, .page > .keep:first-child > h3 { margin-top: 0; }
+h3 + .who, .who + .where, .where + p { break-before: avoid; }
+.who { display: inline-block; font-size: 7pt; font-weight: 650; letter-spacing: .07em; text-transform: uppercase;
+  background: var(--plum-tint); color: var(--plum); border-radius: 3mm; padding: .7mm 2.4mm; margin: 0 1.2mm 2.5mm 0; }
+.who.o { background: var(--gold-tint); color: var(--gold-ink); }
+.where { font-size: 9pt; color: var(--ink-2); margin: -.5mm 0 4mm; }
+.where b { color: var(--ink); font-weight: 600; }
+
+/* ---- Pictures ---- */
+figure { margin: 4mm 0 5mm; break-inside: avoid; }
+figure img { display: block; width: 100%; max-height: 116mm; object-fit: contain; object-position: left top;
+  border: .5pt solid var(--hair); border-radius: 3mm; background: var(--fill); }
+figure.tall img { max-height: 148mm; width: auto; max-width: 100%; }
+figcaption { font-size: 8pt; color: var(--ink-3); margin-top: 2mm; }
+
+/* ---- Steps ---- */
+ol.steps { counter-reset: s; list-style: none; padding-left: 0; margin-bottom: 4mm; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 8.5mm; margin-bottom: 2mm; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .35mm; width: 5mm; height: 5mm; border-radius: 50%;
+  background: var(--plum); color: #fff; font-weight: 650; font-size: 7.5pt; text-align: center; line-height: 5mm; }
+
+/* ---- Callouts ---- */
+.box { border-radius: 3mm; padding: 3.6mm 4.4mm; margin: 4mm 0 5mm; break-inside: avoid; background: var(--fill); font-size: 9.6pt; }
+.box > :last-child { margin-bottom: 0; }
+.box ul { margin-bottom: 0; }
+.box .t { display: block; font-weight: 650; font-size: 9.6pt; margin-bottom: 1mm; }
+.warn { background: var(--red-tint); }  .warn .t { color: var(--red); }
+.tip  { background: var(--gold-tint); } .tip .t  { color: var(--gold-ink); }
+.gap  { background: var(--fill); }      .gap .t  { color: var(--ink-2); }
+.ok   { background: var(--green-tint); } .ok .t  { color: var(--green); }
+
+/* ---- Tables ---- */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.2pt; break-inside: auto; }
+th, td { text-align: left; vertical-align: top; padding: 2.1mm 3mm 2.1mm 0; border-bottom: .5pt solid var(--hair); }
+tr:first-child:not(:has(td)) th { font-size: 7pt; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2);
+  border-bottom: .75pt solid var(--ink); background: none; }
+th { font-weight: 650; color: var(--ink); background: none; }
+tr { break-inside: avoid; }
+
+/* ---- Contents. Page numbers are written in by build_guide.py, which lays
+   the booklet out, reads back where each heading landed, and repeats until
+   nothing moves. The number column is a fixed width, so a number changing
+   from "00" to "37" can never reflow the contents and shift the pages. */
+.toc-intro { color: var(--ink-2); margin-bottom: 6mm; max-width: 140mm; }
+.toc2 a { color: inherit; text-decoration: none; }
+.toc2 .tp { display: flex; align-items: baseline; gap: 3mm; margin: 8mm 0 0; padding: 0 0 2.2mm;
+  border-bottom: .75pt solid var(--ink); break-after: avoid; break-inside: avoid; }
+.toc2 .tp:first-child { margin-top: 0; }
+.toc2 .tn { color: var(--plum); font-size: 7.5pt; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; width: 16mm; flex: none; }
+.toc2 .tp .tt { font-weight: 650; font-size: 13pt; letter-spacing: -.012em; flex: 1; }
+.toc2 .tc { display: grid; grid-template-columns: 1fr 46mm 9mm; column-gap: 4mm; align-items: start;
+  padding: 2.3mm 0 2.3mm 19mm; border-bottom: .5pt solid var(--hair); break-inside: avoid; }
+.toc2 .tc .tt { display: block; font-weight: 600; font-size: 9.8pt; }
+.toc2 .td { display: block; font-size: 8.6pt; line-height: 1.42; color: var(--ink-2); margin-top: .4mm; }
+.toc2 .tr { text-align: right; line-height: 1.1; padding-top: .3mm; }
+.toc2 .tw { display: inline-block; font-size: 6.2pt; font-weight: 650; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--plum-tint); color: var(--plum); border-radius: 2.5mm; padding: .45mm 1.8mm; margin: 0 0 .9mm .9mm; white-space: nowrap; }
+.toc2 .tw.o { background: var(--gold-tint); color: var(--gold-ink); }
+.toc2 .tw.e { background: var(--fill); color: var(--ink-2); }
+.toc2 .pg { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; width: 9mm; flex: none; font-size: 9.8pt; }
+.toc2 .tp .pg { font-size: 11pt; }
+.howto { break-before: page; }
+.howto h3:first-child { margin-top: 0; }
+/* Where each heading lands, for the build to read. Out of flow, so it moves
+   nothing; only present while the build is measuring. */
+.pgmark { position: absolute; font-size: 2px; letter-spacing: 0; word-spacing: 0; color: #fff; white-space: nowrap; }
+
+.fill { display: inline-block; min-width: 62mm; border-bottom: .5pt solid var(--ink); height: 5mm; vertical-align: bottom; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.keep { break-inside: avoid; }
+#t-accounts { break-before: page; }
+

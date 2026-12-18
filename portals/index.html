@@ -350,7 +350,7 @@
      here: the automatic-jobs line rendered as an empty rule and a clock icon
      on a quiet day. Stated once, at the top, for everything in the
      dashboard. */
-  .dash [hidden], .dash-top [hidden]{display:none !important;}
+  .dash [hidden], .dash-top [hidden], #view-noaccess [hidden]{display:none !important;}
 
   /* =========================================================================
      THE DASHBOARD — a rail and a working column
@@ -644,6 +644,7 @@
         ask the masjid administrator to add it.
       </div>
       <div class="card-actions">
+        <a class="btn btn-gold" id="no-portal" href="../portal/" hidden>Go to the madrasah portal</a>
         <a class="btn btn-gold" href="../index.html#shop">Go to the shop</a>
         <button type="button" class="btn btn-ghost" id="no-signout">Sign out</button>
       </div>

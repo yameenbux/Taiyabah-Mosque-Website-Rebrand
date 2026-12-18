@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Taiyabah Masjid — Admin Portal Guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- ======================================================================
+     THE ADMIN PORTAL GUIDE. Source for Taiyabah-Admin-Portal-Guide.pdf.
+     Build: python3 docs/admin-guide/build_guide.py
+
+     Every screenshot in img/ comes from the _test/ suites' invented
+     fixtures. NEVER replace one with a picture of the live site.
+
+     Real names: only the developer and the administrators on the "Who to
+     ring" page, named there at the website owner's instruction. Names
+     only — no phone number, email or address is printed for anybody but
+     the office; those are filled in by hand on the printed copy.
+     ====================================================================== -->
+
+<section class="cover">
+  <!-- The masjid's eight-point girih star, the mark the website and its
+       favicon are built on, set out as a construction drawing in hairlines. -->
+  <svg class="cover-girih" viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke="#C6A24C" vector-effect="non-scaling-stroke">
+      <circle cx="50" cy="50" r="49" stroke-opacity=".14"/>
+      <circle cx="50" cy="50" r="33" stroke-opacity=".10"/>
+      <polygon points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4" stroke-opacity=".55"/>
+      <polygon points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4" stroke-opacity=".28" transform="rotate(22.5 50 50) scale(.74) translate(17.57 17.57)"/>
+      <polygon points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4" stroke-opacity=".40" transform="scale(.5) translate(50 50)"/>
+      <polygon points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4" stroke-opacity=".22" transform="rotate(22.5 50 50) scale(.32) translate(106.25 106.25)"/>
+      <line x1="50" y1="0" x2="50" y2="100" stroke-opacity=".08"/>
+      <line x1="0" y1="50" x2="100" y2="50" stroke-opacity=".08"/>
+    </g>
+    <polygon points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4" fill="#C6A24C" fill-opacity=".9" transform="scale(.07) translate(664.3 664.3)"/>
+  </svg>
+
+  <div class="cover-top">
+    <img src="img/logo-cream.png" alt="Taiyabah Masjid">
+  </div>
+
+  <div class="cover-main">
+    <div class="eyebrow">Bolton Central Islamic Society · Charity 1041569</div>
+    <h1>The Admin<br>Portal Guide</h1>
+    <p class="lede">Every screen behind the masjid's website and app — what each button does, who can press it, and what cannot be undone.</p>
+  </div>
+
+  <div class="cover-foot">
+    <div><b>For</b>The office, the committee, the imams and the madrasah</div>
+    <div><b>Covers</b>The Admin Centre and the madrasah portal, from first sign-in</div>
+    <div><b>As it stood on</b>17 December 2026</div>
+  </div>
+  <div class="cover-note">
+    <p>Every picture inside uses invented people and figures. No real family, child or member appears in this booklet.</p>
+    <p class="cover-credit">Created and built by <strong>Yameen Bux</strong>. If anything needs the developer, contact him &mdash; see <em>Who to ring</em>.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="page">
+  <h2>Contents</h2>
+  <p class="toc-intro">Find the job you need, check the role beside it is one of yours, and turn to the page on the right. On a screen, every line is a link.</p>
+  <div class="toc2">
+    <a class="tp" href="#p1"><span class="tn">Part 1</span><span class="tt">Before you start</span><span class="pg" data-for="p1">00</span></a>
+    <a class="tc" href="#t-rules"><span class="tb"><span class="tt">The golden rules</span><span class="td">The eight rules to follow every time: sign out, never forward a link, a push cannot be recalled.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-rules">00</span></a>
+    <a class="tc" href="#t-signin"><span class="tb"><span class="tt">Signing in</span><span class="td">Where to sign in for each area, and what to bookmark.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-signin">00</span></a>
+    <a class="tc" href="#t-2fa"><span class="tb"><span class="tt">The authenticator (two-step)</span><span class="td">Set up the code app on your phone, then enter its code at every sign-in.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-2fa">00</span></a>
+    <a class="tc" href="#t-invite"><span class="tb"><span class="tt">Accepting an invitation</span><span class="td">Open your invitation link, choose a password and get in the first time.</span></span><span class="tr"><span class="tw e">new staff</span></span><span class="pg" data-for="t-invite">00</span></a>
+    <a class="tc" href="#t-password"><span class="tb"><span class="tt">Forgotten password</span><span class="td">How to get a reset link — there is no button for it on the site.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-password">00</span></a>
+    <a class="tc" href="#t-centre"><span class="tb"><span class="tt">The Admin Centre</span><span class="td">The office's home page: what needs doing today, and the menu to every area.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">hall office</span><span class="tw o">imam</span></span><span class="pg" data-for="t-centre">00</span></a>
+    <a class="tc" href="#t-roles"><span class="tb"><span class="tt">Who sees what</span><span class="td">Which areas each role opens. Find your own role here first.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-roles">00</span></a>
+    <a class="tp" href="#p2"><span class="tn">Part 2</span><span class="tt">What people have asked for</span><span class="pg" data-for="p2">00</span></a>
+    <a class="tc" href="#t-venue"><span class="tb"><span class="tt">Hall Hire &amp; Nikāḥ</span><span class="td">Take a cash deposit · record extras and the balance · agree or decline a nikāḥ date · cancel a paid booking.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">hall office</span></span><span class="pg" data-for="t-venue">00</span></a>
+    <a class="tc" href="#t-chanda"><span class="tb"><span class="tt">Charity collections (chanda)</span><span class="td">Check a charity's certificate, then approve or decline its request to collect.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">hall office</span></span><span class="pg" data-for="t-chanda">00</span></a>
+    <a class="tc" href="#t-courses"><span class="tb"><span class="tt">Adult classes</span><span class="td">Add a class and its web page · give places from the waiting list · record attendance.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-courses">00</span></a>
+    <a class="tc" href="#t-foodbank"><span class="tb"><span class="tt">Food Bank volunteers</span><span class="td">See who has offered to help · add notes · download a list.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">hall office</span></span><span class="pg" data-for="t-foodbank">00</span></a>
+    <a class="tc" href="#t-vacancies"><span class="tb"><span class="tt">Vacancy applications</span><span class="td">Mark people interested in future roles as contacted, shortlisted or declined.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-vacancies">00</span></a>
+    <a class="tc" href="#t-imams"><span class="tb"><span class="tt">Questions for the imams</span><span class="td">Read and answer questions sent from the app; the answer is emailed back.</span></span><span class="tr"><span class="tw o">imam only</span></span><span class="pg" data-for="t-imams">00</span></a>
+    <a class="tp" href="#p3"><span class="tn">Part 3</span><span class="tt">Money</span><span class="pg" data-for="p3">00</span></a>
+    <a class="tc" href="#t-donations"><span class="tb"><span class="tt">Donations &amp; Gift Aid</span><span class="td">See what has come in · log cash or a cheque · prepare a Gift Aid claim.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-donations">00</span></a>
+    <a class="tc" href="#t-terminal"><span class="tb"><span class="tt">Take a payment (card reader)</span><span class="td">Charge a card on the card reader. Not live yet.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-terminal">00</span></a>
+    <a class="tc" href="#t-members"><span class="tb"><span class="tt">Membership</span><span class="td">Start a new membership year · record a payment · print a receipt.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-members">00</span></a>
+    <a class="tp" href="#p4"><span class="tn">Part 4</span><span class="tt">The app and the website</span><span class="pg" data-for="p4">00</span></a>
+    <a class="tc" href="#t-drafts"><span class="tb"><span class="tt">Which screens have a draft?</span><span class="td">Which changes reach the public at once, and which wait for Publish.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-drafts">00</span></a>
+    <a class="tc" href="#t-notify"><span class="tb"><span class="tt">Notifications &amp; notices</span><span class="td">Send a push to the app, a front-page notice, or both. A push cannot be recalled.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-notify">00</span></a>
+    <a class="tc" href="#t-notices"><span class="tb"><span class="tt">Notices</span><span class="td">Write, publish, correct and take down front-page announcements.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-notices">00</span></a>
+    <a class="tc" href="#t-rates"><span class="tb"><span class="tt">Hall hire charges</span><span class="td">Change the rate card on the hall hire page. Saving is publishing.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-rates">00</span></a>
+    <a class="tc" href="#t-prayer"><span class="tb"><span class="tt">Prayer timetable</span><span class="td">Upload next year's timetable · change one prayer time for a range of dates.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-prayer">00</span></a>
+    <a class="tc" href="#t-newbuild"><span class="tb"><span class="tt">The new build page</span><span class="td">Update the appeal card and the timeline of building phases.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-newbuild">00</span></a>
+    <a class="tc" href="#t-ramadan"><span class="tb"><span class="tt">Ramadan date</span><span class="td">Set the date the website's Ramadan countdown counts down to.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-ramadan">00</span></a>
+    <a class="tc" href="#t-tvs"><span class="tb"><span class="tt">In-mosque displays (the foyer TVs)</span><span class="td">Change what the foyer TVs show: the appeal, QR code, greetings and app card.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-tvs">00</span></a>
+    <a class="tp" href="#p5"><span class="tn">Part 5</span><span class="tt">Settings</span><span class="pg" data-for="p5">00</span></a>
+    <a class="tc" href="#t-access"><span class="tb"><span class="tt">User access</span><span class="td">Invite somebody · change what they can do · send a password reset · remove someone who leaves.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-access">00</span></a>
+    <a class="tc" href="#t-health"><span class="tb"><span class="tt">System health</span><span class="td">Check the website is working, and what to do when a check goes red.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-health">00</span></a>
+    <a class="tp" href="#p6"><span class="tn">Part 6</span><span class="tt">The madrasah</span><span class="pg" data-for="p6">00</span></a>
+    <a class="tc" href="#t-mhome"><span class="tb"><span class="tt">What needs doing</span><span class="td">The madrasah home page: everything waiting, each with a button to the fix.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span></span><span class="pg" data-for="t-mhome">00</span></a>
+    <a class="tc" href="#t-pupils"><span class="tb"><span class="tt">Pupils</span><span class="td">Find a child and ring their family · filter by what is missing · take a list out.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span></span><span class="pg" data-for="t-pupils">00</span></a>
+    <a class="tc" href="#t-pupil"><span class="tb"><span class="tt">One child's record</span><span class="td">Change a child's details, contacts, classes and notes.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span></span><span class="pg" data-for="t-pupil">00</span></a>
+    <a class="tc" href="#t-families"><span class="tb"><span class="tt">Families</span><span class="td">Open a family · write to them · move a child to another family.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span></span><span class="pg" data-for="t-families">00</span></a>
+    <a class="tc" href="#t-classes"><span class="tb"><span class="tt">Classes</span><span class="td">See who is in a class · print the class list · amend or remove a class.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">office: read only</span></span><span class="pg" data-for="t-classes">00</span></a>
+    <a class="tc" href="#t-staff"><span class="tb"><span class="tt">Staff, and DBS &amp; checks</span><span class="td">Add staff, record who has left, and see whose DBS check is due.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-staff">00</span></a>
+    <a class="tc" href="#t-register"><span class="tb"><span class="tt">The register</span><span class="td">Mark tonight's register · correct marks up to 14 days back · print a paper copy.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span><span class="tw o">teacher</span></span><span class="pg" data-for="t-register">00</span></a>
+    <a class="tc" href="#t-safeguarding"><span class="tb"><span class="tt">Safeguarding concerns</span><span class="td">How to raise a concern — and what you must still do in person.</span></span><span class="tr"><span class="tw e">everyone in the madrasah</span></span><span class="pg" data-for="t-safeguarding">00</span></a>
+    <a class="tc" href="#t-messages"><span class="tb"><span class="tt">Messages from parents</span><span class="td">Reply to, or close, a conversation a parent started.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span></span><span class="pg" data-for="t-messages">00</span></a>
+    <a class="tc" href="#t-mnotices"><span class="tb"><span class="tt">Notices to parents</span><span class="td">Print the privacy-notice letter and record which families have been told.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">office: read only</span></span><span class="pg" data-for="t-mnotices">00</span></a>
+    <a class="tc" href="#t-progress"><span class="tb"><span class="tt">Progress notes</span><span class="td">Write a note on a child's sabaq, sabqi and manzil, and choose whether the family sees it.</span></span><span class="tr"><span class="tw ">admin</span><span class="tw o">madrasah office</span><span class="tw o">teacher</span></span><span class="pg" data-for="t-progress">00</span></a>
+    <a class="tc" href="#t-fees"><span class="tb"><span class="tt">Fees</span><span class="td">Set fees up in order · record payments · send reminders · discounts, write-offs and refunds.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-fees">00</span></a>
+    <a class="tc" href="#t-admissions"><span class="tb"><span class="tt">Applications (admissions)</span><span class="td">Review an application, then offer a place, waiting list or decline.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-admissions">00</span></a>
+    <a class="tc" href="#t-rest"><span class="tb"><span class="tt">Calendar, Archive and the rest</span><span class="td">Set closures and Islamic dates · put back removed records · the school profile.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-rest">00</span></a>
+    <a class="tc" href="#t-parents"><span class="tb"><span class="tt">What parents see</span><span class="td">What a parent sees in their portal, so you can answer their questions.</span></span><span class="tr"><span class="tw e">everyone in the madrasah</span></span><span class="pg" data-for="t-parents">00</span></a>
+    <a class="tp" href="#p7"><span class="tn">Part 7</span><span class="tt">When something goes wrong</span><span class="pg" data-for="p7">00</span></a>
+    <a class="tc" href="#t-whatif"><span class="tb"><span class="tt">What to do if…</span><span class="td">Quick answers to the problems that come up most.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-whatif">00</span></a>
+    <a class="tc" href="#t-gaps"><span class="tb"><span class="tt">Known gaps</span><span class="td">What does not work yet, and what to do instead.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-gaps">00</span></a>
+    <a class="tc" href="#t-glossary"><span class="tb"><span class="tt">Glossary</span><span class="td">The words and reference codes you will see on the screens.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-glossary">00</span></a>
+    <a class="tc" href="#t-ring"><span class="tb"><span class="tt">Who to ring</span><span class="td">The developer, the administrators and who else to contact.</span></span><span class="tr"><span class="tw e">everyone</span></span><span class="pg" data-for="t-ring">00</span></a>
+    <a class="tc" href="#t-accounts"><span class="tb"><span class="tt">Accounts: where everything lives</span><span class="td">The outside services the website and app run on, and what breaks if one lapses.</span></span><span class="tr"><span class="tw ">admin</span></span><span class="pg" data-for="t-accounts">00</span></a>
+  </div>
+
+  <div class="howto">
+  <h3 id="t-howto">How to use this booklet</h3>
+  <p>You do not need to read it all. Find your role in the table <b>Who sees what</b> at the end of Part 1, and read Part 1 plus the chapters for the areas your account can open. Each chapter starts with who can open it and where it is.</p>
+  <p>It describes the portal as it stood on <b>17 December 2026</b>. Screens change: if a button in here does not match the one in front of you, <b>believe the screen</b>, and tell whoever looks after the website so this booklet can be rebuilt.</p>
+  <p>Words in <span class="ui">plum bold</span> are exactly what you will see on the screen — a button, a tab or a heading.</p>
+  <div class="box warn"><span class="t">Red boxes — careful</span>Something that cannot be undone, or that reaches the public straight away. Read these twice.</div>
+  <div class="box tip"><span class="t">Gold boxes — tips</span>A tip, or a mistake people commonly make.</div>
+  <div class="box gap"><span class="t">Grey boxes — known gaps</span>Places where the system does not yet do what you might expect, or where the screen says one thing and does another. They are written down honestly so that nobody relies on something that is not there. Each one is listed again in Part 7.</div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt1">
+  <div class="part-head"><div class="num">Part 1</div><h2 id="p1">Before you start</h2><p>Read this part whatever your role.</p><div class="part-toc" data-part="p1"></div></div>
+  <div class="page">
+
+  <h3 id="t-rules">The golden rules</h3>
+  <ol class="steps">
+    <li><b>Never share your login, and never forward an invitation or reset link.</b> Anyone who opens a link signs in as that person. A link that goes into a group chat is an account given to the group.</li>
+    <li><b>Always press <span class="ui">Sign out</span> on a shared computer.</b> Closing the tab does not sign you out. When you sit down, check the <span class="ui">Signed in as</span> line at the foot of the menu — it might be somebody else's session.</li>
+    <li><b>The portal holds children's medical notes, families' addresses and donors' details.</b> Do not photograph a screen, do not print a list you do not need, and do not leave a record open on a desk.</li>
+    <li><b>A push notification cannot be called back.</b> It is on every phone within seconds. Read it twice before you press send.</li>
+    <li><b>Most "website" screens have no draft.</b> On Hall hire charges, the new build page, Ramadan date and the foyer TVs, pressing save is publishing.</li>
+    <li><b>Changing a status almost never emails anybody.</b> If you decline a booking, give a place on a class, or shortlist an applicant, <em>you</em> must ring or write to them.</li>
+    <li><b>Keep at least two administrators.</b> The system refuses to go below two, so that one person locked out can never strand the masjid.</li>
+    <li><b>If the screen says "not allowed", that is the real answer.</b> The database checks who you are before it hands over any record. Hiding a button is not what keeps data private — so a refusal is never a glitch to work around.</li>
+  </ol>
+
+  <h3 id="t-signin" class="chapter flow">Signing in</h3>
+  <p>There is no single sign-in page. Every staff screen carries the same sign-in card. Bookmark the screen you use most.</p>
+  <ol class="steps">
+    <li>Open the screen — for example the website address followed by <b>/portals/</b> for the Admin Centre, or <b>/portal/</b> for the madrasah.</li>
+    <li>Type your <span class="ui">Email address</span> and <span class="ui">Password</span>, then press <span class="ui">Sign in</span>.</li>
+    <li>Open the authenticator app on your phone, and type the 6-digit code into <span class="ui">Verification code</span>. Press <span class="ui">Verify</span>.</li>
+  </ol>
+  <p>If you are told <span class="ui">That email address and password don't match</span>, it deliberately does not say which half was wrong. Try again carefully.</p>
+  <div class="box tip"><span class="t">Codes keep failing?</span>Codes change every 30 seconds — wait for a fresh one. If they still fail, go into your phone's settings and make sure the date and time are set <b>automatically</b>. A phone clock that is a minute out is the usual cause.</div>
+
+  <h3 id="t-2fa">The authenticator (two-step)</h3>
+  <p>Every staff account that can see other people's records needs a second step: a code from an app on your phone. The database itself refuses staff records to anybody who has not entered the code, so it cannot be skipped.</p>
+  <h4>Setting it up the first time</h4>
+  <ol class="steps">
+    <li>Install <b>Google Authenticator</b>, <b>Microsoft Authenticator</b> or <b>Authy</b> on your phone.</li>
+    <li>When the screen shows <span class="ui">Set up two-step verification</span>, scan the square with the app. (If you cannot scan, type the code shown underneath into the app by hand.)</li>
+    <li>Type the 6-digit code the app now shows into <span class="ui">Code from your app</span> and press <span class="ui">Confirm and finish setup</span>.</li>
+  </ol>
+  <div class="box warn"><span class="t">Keep the app — and never photograph the square</span>You will need the app every time you sign in. The square is the key to your account; a photo of it is a copy of the key. If you change phones, set the app up on the new phone <b>before</b> you wipe the old one. If you lose the phone, see "What to do if…" in Part 7 — there is no button in the portal to reset it.</div>
+
+  <h3 id="t-invite">Accepting an invitation (your first time)</h3>
+  <ol class="steps">
+    <li>Open the link in the email from the masjid. It works <b>once</b>, and stops working after <b>24 hours</b>.</li>
+    <li>Under <span class="ui">Choose a password</span>, enter <span class="ui">Your name</span>, a <span class="ui">New password</span> of at least 10 characters (a short phrase is stronger than a word with numbers), and <span class="ui">Type it again</span>. Press <span class="ui">Save my password</span>.</li>
+    <li>Set up the authenticator as above, then press <span class="ui">Confirm and finish</span>.</li>
+    <li>You will see <span class="ui">All set</span>. Press <span class="ui">Continue to the admin area</span>.</li>
+  </ol>
+  <p>If the link says <span class="ui">This link has expired</span> or <span class="ui">This link has already been used</span>, ask an administrator to invite you again.</p>
+  <div class="box tip"><span class="t">Signed in to the wrong place?</span>Your access arrives the first time you finish setting up, whichever portal you signed in to. If you are madrasah staff or a teacher and you land on the admin centre, it will say your account opens the madrasah portal and give you a button to go there. If it says you have <em>no</em> access at all after finishing set-up, do not ask to be invited again — tell an administrator, who can check User access.</div>
+
+  <h3 id="t-password">Forgotten password</h3>
+  <p>There is <b>no "forgotten password" button</b> on the site, even though one or two messages mention one. An administrator sends you a reset link from <b>User access</b> (Part 5). Your old password keeps working until you use the link.</p>
+  <p>Teachers and parents have no email reset at all: the madrasah office has to arrange a new password.</p>
+
+  <div class="chapter">
+  <h3 id="t-centre">The Admin Centre</h3>
+  <span class="who">admin</span><span class="who o">hall office</span><span class="who o">imam</span>
+  <div class="where">Website address + <b>/portals/</b></div>
+  <p>The Admin Centre is the home page for the office. It points you at what needs doing; each area asks for your code again when you open it.</p>
+  <figure><img src="img/admin-centre.jpg" alt=""><figcaption>The Admin Centre for an administrator. Invented data.</figcaption></figure>
+  <ul>
+    <li><b><span class="ui">Needs you</span></b> — things waiting, most urgent first, each with <span class="ui">Open →</span>. A clock and "expires in 5 hours" means a hall booking is about to lapse. When it is empty it says so.</li>
+    <li><b><span class="ui">Where the masjid stands</span></b> — four figures: bookings ahead, money owed to the masjid, food bank volunteers, and people on adult class waiting lists.</li>
+    <li><b><span class="ui">Daily log</span></b> — what people did and what the public sent in this week. Automatic clean-ups are counted at the bottom, not listed.</li>
+    <li><b><span class="ui">Looking after itself</span></b> (administrators only) — shows in red if any staff account has no authenticator. Press <span class="ui">See who</span> and chase them.</li>
+    <li><b><span class="ui">What each area is for</span></b> — one line on every area you can open.</li>
+  </ul>
+  <h4>The menu down the left</h4>
+  <p>Every staff screen has the same menu (on a phone, tap ☰ at the top to open it). It only shows the areas your account can open, so a hall office account sees a shorter menu. Headings fold open and closed, and the menu remembers which you closed. The menu is a signpost, not a lock: the database decides what you can actually read.</p>
+  <p>Inside the madrasah portal, the menu swaps to the madrasah's own sections, with <span class="ui">← Admin Centre</span> at the top to come back.</p>
+  </div>
+
+  <h3 id="t-roles" class="keep">Who sees what</h3>
+  <p>Every account has one or more <b>roles</b>. This is what each one opens.</p>
+  <table>
+    <tr><th style="width:24%">Role (as on the invite form)</th><th>Opens</th><th style="width:22%">Does not open</th></tr>
+    <tr><td><b>Everything</b><br><span class="small muted">admin · "Global Admin"</span></td><td>Every area in this booklet, including the whole madrasah portal and the power to change what anybody else can do.</td><td>The imams' questions. Nothing reaches those but the imam role.</td></tr>
+    <tr><td><b>Hall bookings and nikāḥ</b><br><span class="small muted">hall office</span></td><td>Hall Hire &amp; Nikāḥ, Charity collections, Food Bank volunteers, and the Admin Centre home.</td><td>Money, Gift Aid, staff figures, the madrasah, website editing. Cannot cancel and refund a paid booking.</td></tr>
+    <tr><td><b>Questions for the imams</b><br><span class="small muted">imam</span></td><td>Questions for the imams, and nothing else.</td><td>Everything else.</td></tr>
+    <tr><td><b>Madrasah office</b><br><span class="small muted">madrasah</span></td><td>The madrasah portal: pupils, families, classes, the register, messages and notices to parents, progress notes, the calendar.</td><td>Staff and DBS, fees, applications, the archive. Not the Admin Centre.</td></tr>
+    <tr><td><b>Teacher</b></td><td>The register and progress notes for <b>their own classes only</b>, and those children's medical and allergy notes.</td><td>Any other class, the roll, families, fees.</td></tr>
+    <tr><td><b>Parent</b></td><td>The parents' portal: their own children only.</td><td>Everything else. Given by the madrasah, not on User access.</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt2">
+  <div class="part-head"><div class="num">Part 2</div><h2 id="p2">What people have asked for</h2><p>Bookings, requests and offers that arrive from the website and the app. Most weeks this is all anybody opens.</p><div class="part-toc" data-part="p2"></div></div>
+  <div class="page">
+  <div class="box tip"><span class="t">True of all six screens</span>
+    <ul>
+      <li><b>Nothing can be deleted by hand.</b> Items are closed by changing their status, and old ones are deleted automatically after the time the website promises.</li>
+      <li><b>Changing a status emails nobody</b> (the imam's answer is the only exception). The automatic emails go when the form is first sent. If you decline someone, tell them yourself.</li>
+      <li>If an error says <span class="ui">Nothing was changed</span>, believe it and try again.</li>
+    </ul>
+  </div>
+
+  <div class="chapter flow">
+  <h3 id="t-venue">Hall Hire &amp; Nikāḥ</h3>
+  <span class="who">admin</span><span class="who o">hall office</span>
+  <div class="where">Website address + <b>/venue/</b></div>
+  <p>One list of hall bookings and nikāḥ (marriage) date requests from the website. Ring the person, record what was agreed, take cash, and cancel when needed. It opens on the <span class="ui">Recent</span> tab — newest activity first.</p>
+  <figure class="tall"><img src="img/venue.jpg" alt=""><figcaption>The Recent tab, with hall bookings and nikāḥ requests. Invented data.</figcaption></figure>
+
+  <h4>How a hall booking works</h4>
+  <p>The hirer picks a date on the website and pays a <b>£100 deposit</b> online. The date is held for 30 minutes while they pay. <b>Paying the deposit confirms the booking by itself</b> — there is nothing for the office to confirm. If they never pay, the row says <span class="ui">checkout abandoned</span>, the date has already been released, and the row disappears on its own.</p>
+  <h4>Tabs</h4>
+  <p><span class="ui">All</span> · <span class="ui">Nikāḥ</span> · <span class="ui">New requests</span> · <span class="ui">Upcoming</span> (confirmed, from today) · <span class="ui">Balance due</span> (within 30 days of the date and not paid — only shows when someone owes) · <span class="ui">Refund due</span> · <span class="ui">Recent</span>. The search box takes a name, reference or email, or at least three digits of a phone number.</p>
+
+  <h4>To take a £100 deposit in cash at the counter</h4>
+  <ol class="steps">
+    <li>Find the new, unpaid hall request.</li>
+    <li>Press <span class="ui">£100 deposit taken in cash</span>.</li>
+    <li>Read the message and press OK <b>only if the masjid has the money in hand</b>. The booking is confirmed immediately and recorded under your name.</li>
+  </ol>
+  <p>If you see <span class="ui">That date is already taken by another booking. Do not accept the money.</span> — don't take it.</p>
+
+  <h4>To record extras and the balance</h4>
+  <ol class="steps">
+    <li>Type any extras (utensils, catering per head) in the <span class="ui">extras £</span> box and anything agreed in the notes box.</li>
+    <li>Press <span class="ui">Save notes</span>.</li>
+    <li>When the rest is paid (due 30 days before), press <span class="ui">Balance received</span>. Pressed it by mistake? <span class="ui">Balance not paid after all</span>.</li>
+  </ol>
+
+  <h4>To deal with a nikāḥ request</h4>
+  <p>A nikāḥ request is a <b>request, not a booking</b> — the website cannot see the diary. Paying the fee online does not agree the date.</p>
+  <ol class="steps">
+    <li>Open <span class="ui">Who is being married</span> if you need the five people's details (it is kept shut so addresses aren't on screen).</li>
+    <li>Ring the contact and write what was agreed in the notes.</li>
+    <li>Press <span class="ui">Agree date</span> or <span class="ui">Decline</span>.</li>
+    <li>If the fee was paid in cash or by transfer, press <span class="ui">£100 received</span> (member) or <span class="ui">£200 received</span>.</li>
+  </ol>
+  <p>A declined or cancelled row can be brought back with <span class="ui">Reopen</span>. Cancelling an agreed nikāḥ marks it <b>withdrawn</b>.</p>
+
+  <h4>To cancel a paid hall booking (administrators only)</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Cancel &amp; refund</span>.</li>
+    <li>Type the reason — at least ten characters. It goes in the record permanently.</li>
+    <li>The booking shows <b>REFUND DUE</b> and the office is emailed.</li>
+    <li><b>Then refund the money in Stripe.</b> Nothing is sent back automatically.</li>
+  </ol>
+  <div class="box gap"><span class="t">Known gap — the Refund due tab never clears</span>The refund email says "mark it refunded in the portal so the tab clears". There is no such button. Once you have refunded in Stripe, write "Refunded in Stripe on [date]" in the notes and press <span class="ui">Save notes</span>, and expect the row to stay on the Refund due tab until this is fixed.</div>
+  <div class="box tip"><span class="t">Can't change the name, address or date</span>The office can change the status, notes, extras and balance only. If the details themselves are wrong, decline it and have the person book again.</div>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-chanda">Charity collections (chanda)</h3>
+  <span class="who">admin</span><span class="who o">hall office</span>
+  <div class="where">Website address + <b>/collections/</b></div>
+  <p>Requests from outside charities and institutes to collect at the masjid. A request is not a booking: ring the trustee, then approve or decline. The masjid allows one collection a day.</p>
+  <figure class="tall"><img src="img/collections.jpg" alt=""><figcaption>The To answer tab. Invented data.</figcaption></figure></div>
+  <ol class="steps">
+    <li>Open the <span class="ui">To answer</span> tab.</li>
+    <li>Press the <b>BMCC certificate</b> line to check it (the link lasts five minutes). Amber means it is more than three months old. If it will not open, do not approve on the strength of the screen.</li>
+    <li>Open <span class="ui">The rest of the form</span> and ring <b>the trustee, not the collector</b>. Use the <span class="ui">check the register</span> link to look up a UK charity number.</li>
+    <li>Write what was said in the notes and press <span class="ui">Save notes</span>, then <span class="ui">Rung them</span>.</li>
+    <li>Press <span class="ui">Approve</span> or <span class="ui">Decline</span>, and tell them yourself — nothing is emailed.</li>
+    <li>After the day, press <span class="ui">Collection done</span>.</li>
+  </ol>
+  <p>A red <span class="ui">⚠ Collector is paid</span> means they take a wage or commission. A clash warning appears if another request wants the same day.</p>
+  <div class="box tip"><span class="t">No "are you sure?"</span>The buttons do not ask before they act, and any button works from any status. If you press the wrong one, press the right one. There is no way to set a different agreed date — write it in the notes.</div>
+  <p class="small muted"><span class="ui">Download as CSV</span> includes trustees' phone numbers: keep the file safe and delete it when done.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-courses">Adult classes</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/courses/</b></div>
+  <p>Two halves: <b>The classes</b> (set up each class and every word of its website page) and <b>Class sign-ups</b> (give places, record attendance). The database decides <b>place or waiting list</b> at the moment someone signs up, first come first served.</p>
+  <figure class="tall"><img src="img/courses.jpg" alt=""><figcaption>The classes, with Add a class. Invented data.</figcaption></figure></div>
+  <div class="box warn"><span class="t">No draft</span>Anything you save about a class is on the website straight away.</div>
+  <h4>To add a class</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Add a class</span> and fill in the class details and every part of its page. The preview <span class="ui">What the website will show</span> updates as you type.</li>
+    <li>Choose the <span class="ui">Website name</span> carefully — it <b>cannot be changed</b> afterwards.</li>
+    <li>Save. New classes start with <b>sign-ups closed</b>. Press <span class="ui">Open sign-ups</span> when ready.</li>
+  </ol>
+  <p>If the message says the class saved but its page did not, fix the page and save again — <b>do not press Add a class a second time</b>.</p>
+  <h4>To give somebody a place from the waiting list</h4>
+  <ol class="steps">
+    <li>In <span class="ui">Class sign-ups</span>, choose the class tab.</li>
+    <li>On the person at the top of the waiting list, press <span class="ui">Give a place</span>.</li>
+    <li><b>Ring them.</b> No email is sent.</li>
+  </ol>
+  <div class="box gap"><span class="t">Known gap — nobody moves up automatically</span>The office email says people on the waiting list "move up automatically when somebody withdraws". They move up the queue, but <b>nobody is given a place until you press <span class="ui">Give a place</span></b>.</div>
+  <h4>Other buttons</h4>
+  <ul>
+    <li><span class="ui">Withdraw</span> frees a place. <span class="ui">Put back on the list</span> undoes it.</li>
+    <li><span class="ui">Attended</span> / <span class="ui">Didn't attend</span> — note that, as written, marking either takes the person out of the "places taken" count, which can free a place for a new website sign-up.</li>
+    <li><span class="ui">Close sign-ups</span> stops new sign-ups; everyone on the list keeps their place, and the class page stays up showing its "while sign-ups are shut" wording.</li>
+    <li><span class="ui">Remove</span> is permanent, and is refused if anybody has ever signed up. Close sign-ups instead.</li>
+  </ul>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-foodbank">Food Bank volunteers</h3>
+  <span class="who">admin</span><span class="who o">hall office</span>
+  <div class="where">Website address + <b>/volunteers/</b></div>
+  <p>People who have offered to help at the food bank. Use it to answer "have we got enough people?" and to know who to ring.</p>
+  <ol class="steps">
+    <li>Open the <span class="ui">To ring</span> tab.</li>
+    <li>Contact each person <b>the way they asked</b> — the first contact link on their card is their preferred one.</li>
+    <li>Press <span class="ui">Rung them</span>. You will be asked for an optional note.</li>
+    <li>Later, press <span class="ui">Helping</span> or <span class="ui">Withdrawn</span>. <span class="ui">Back to the list</span> resets them to not rung.</li>
+  </ol>
+  <div class="box tip"><span class="t">Notes replace, they don't add</span>A new note replaces the old one. Leave it blank to keep the old note. <span class="ui">Download as CSV</span> downloads only the tab and search you are looking at, with phone numbers. Every registration is deleted 12 months after it arrives, even for people who are helping.</div>
+  </div>
+
+  <div class="chapter flow">
+  <h3 id="t-vacancies">Vacancy applications</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/vacancy-applications/</b></div>
+  <p>People registering interest in future roles (Administration, Education, Community Outreach, Event Management). Recruitment is the committee's decision, so the hall office cannot open it.</p>
+  <ol class="steps">
+    <li>Open <span class="ui">To contact</span> and read what they wrote.</li>
+    <li>Press <span class="ui">Contacted</span>, <span class="ui">Shortlist</span> or <span class="ui">Decline</span>. <span class="ui">Back to waiting</span> undoes it.</li>
+    <li><b>Declining sends nothing.</b> Let them know yourself.</li>
+  </ol>
+  <p class="small muted">Same rules as volunteers: notes replace, the CSV is the current tab only (and includes what they wrote), and applications are deleted 12 months after they arrive.</p>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-imams">Questions for the imams</h3>
+  <span class="who o">imam only</span>
+  <div class="where">Website address + <b>/advice/</b></div>
+  <p>A confidential inbox. People send questions from the <b>masjid app</b>; the imam answers, and the answer is emailed to them. <b>Administrators cannot open it — deliberately.</b> Being "Everything" does not include it.</p>
+  <ol class="steps">
+    <li>You are emailed when a question arrives (the email does not contain it). Sign in; the oldest waiting question is at the top.</li>
+    <li>Press the question. Read it, and any earlier replies. Some questions are better answered by ringing — the phone number is there.</li>
+    <li>Type in <span class="ui">Your answer</span> (up to 4,000 characters) and press <span class="ui">Send this answer</span>.</li>
+    <li>If you have nothing more to say, press <span class="ui">Nothing more to say</span> to close it. Writing again reopens it.</li>
+  </ol>
+  <div class="box tip"><span class="t">What the person receives</span>The answer comes from the masjid's address, without your name, and they cannot reply to it. "Handed to the mail server" does not prove it arrived — if it was urgent, ring them as well. Questions and answers are deleted twelve months after the last activity.</div>
+  <p class="small muted">If a question waits more than 7 days, the office is emailed a <b>count only</b> each day — never the content.</p>
+  </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt3">
+  <div class="part-head"><div class="num">Part 3</div><h2 id="p3">Money</h2><p>All three areas are for administrators only.</p><div class="part-toc" data-part="p3"></div></div>
+  <div class="page">
+
+  <div class="chapter flow">
+  <h3 id="t-donations">Donations &amp; Gift Aid</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/giftaid/</b></div>
+  <p>For the treasurer: what has come in (online, card machine and cash), and the Gift Aid claim for HMRC. No donor names appear anywhere except in the Gift Aid section at the bottom.</p>
+  <figure><img src="img/giftaid.jpg" alt=""><figcaption>Donations: totals, the last 28 days, by fund and by source. Invented data.</figcaption></figure>
+  <h4>To log cash, a cheque or anything handed in</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">+ Log a cash donation</span>.</li>
+    <li>Enter the <span class="ui">Amount (£)</span>, the <span class="ui">Fund</span> and the <span class="ui">Date collected</span>.</li>
+    <li><b>Only</b> if the donor filled in a paper Gift Aid declaration, tick the box and enter their full name, home address and postcode.</li>
+    <li>Press <span class="ui">Save cash donation</span>. Check the amount first: a logged donation cannot be edited or deleted.</li>
+  </ol>
+  <h4>To file a Gift Aid claim</h4>
+  <ol class="steps">
+    <li>Download HMRC's own schedule spreadsheet from gov.uk (search "schedule spreadsheet to claim back tax on Gift Aid donations"). Use theirs, not a copy.</li>
+    <li>Scroll to <span class="ui">Gift Aid to claim</span>. <b>Read the red box first</b> — it lists rows the screen had to guess at (one-word names, house names, missing postcodes). A row with no postcode cannot be claimed.</li>
+    <li>Press <span class="ui">Copy for HMRC</span>, click the first empty donor row in HMRC's spreadsheet and paste. Fix or remove the flagged rows.</li>
+    <li>Save as <b>.ods</b> and attach it to the claim in <b>Charities Online</b>. Nothing is sent to HMRC by this system.</li>
+    <li>Only once the claim is submitted, come back and press <span class="ui">Mark all as claimed</span>.</li>
+  </ol>
+  <div class="box warn"><span class="t">"Mark all as claimed" marks all of them — and cannot be undone</span>It marks every row on the list, including any you left out of the HMRC sheet, and they disappear from the list for good. If you left rows out, note their references first. More than 1,000 donations? Claim in batches.</div>
+  <p class="small muted">Recurring gifts show as "charged in the last 40 days", because the system is never told when a donor cancels.</p>
+  </div>
+
+  <div class="chapter flow">
+  <div class="keep"><h3 id="t-terminal">Take a payment (card reader)</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/take-payment/</b></div>
+  <div class="box gap"><span class="t">Not live yet</span>This screen is not connected to the card reader yet and will say <span class="ui">This page isn't connected to the terminal service yet</span>. It has not been tested on the real reader. Do not rely on it until whoever looks after the website says it has been switched on and tested.</div>
+  <p>Once it is live: press <span class="ui">Connect the card reader</span>, type the amount, optionally pick a fund, press <span class="ui">Charge the card</span> and let the donor tap. The donation appears on Donations a few seconds later. There is no Gift Aid, no donor receipt and no refund button here (refunds are done in Stripe), and £2,000 is the most it will take in one go.</p>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-members">Membership</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/members/</b></div>
+  <p>The membership register: who is a member, what each year costs, who has paid, and receipts.</p>
+  <figure><img src="img/members.jpg" alt=""><figcaption>One member's record. Invented data.</figcaption></figure></div>
+  <p>The list shows each member's position this year: <b>Paid</b>, part paid (<b>£50.00 of £100.00</b>), <b>£100.00 owing</b>, or <b>Set aside</b> (waived). A red "2 years" flag means more than one year is owed. Use <span class="ui">Still owing</span> / <span class="ui">Paid</span> / <span class="ui">Everyone</span> and the name search.</p>
+  <h4>To start a new membership year (usually Ramadan)</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Raise the year's charge</span>, enter the year and the fee, and press <span class="ui">Raise the charge for everyone</span>.</li>
+    <li>Confirm. Members already charged for that year are left alone, so it is safe to run again later to catch new members.</li>
+  </ol>
+  <h4>To record a cash, cheque or transfer payment</h4>
+  <ol class="steps">
+    <li>Find the member and press <span class="ui">Open</span>.</li>
+    <li>Under <span class="ui">Record a payment</span>, check the year and amount, choose <span class="ui">How it was paid</span>, and press <span class="ui">Record it</span>.</li>
+    <li>To give a receipt, tick the payment under <span class="ui">Print a receipt</span> and press <span class="ui">Print a receipt</span>.</li>
+  </ol>
+  <div class="box warn"><span class="t">There is no "undo payment"</span>A wrong payment needs the developer to correct it. Check the figure before you press <span class="ui">Record it</span>.</div>
+  <h4>Other tasks</h4>
+  <ul>
+    <li><b>New member:</b> <span class="ui">+ Add member</span> — only the full name is required.</li>
+    <li><b>Hardship:</b> <span class="ui">Set a year aside</span> with a reason. Refused if anything has been paid towards that year.</li>
+    <li><b>Someone left:</b> <span class="ui">Mark as left</span> — their history is kept. <span class="ui">Delete a mistake</span> is only for someone typed in by mistake, and is refused once they have paid anything.</li>
+    <li><b>Exports:</b> <span class="ui">Download this list</span> has names and figures but no addresses. <span class="ui">Full backup</span> contains every member's address, phone and email — store it securely and delete it when done.</li>
+  </ul>
+  <p class="small muted">Printing does not work from the iPhone home-screen icon — open the page in Safari itself.</p>
+  </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt4">
+  <div class="part-head"><div class="num">Part 4</div><h2 id="p4">The app and the website</h2><p>Screens that change what the public sees. All are for administrators only.</p><div class="part-toc" data-part="p4"></div></div>
+  <div class="page">
+  <h3 id="t-drafts">Which screens have a draft?</h3>
+  <table>
+    <tr><th>Screen</th><th>Draft first?</th><th>When the public sees it</th></tr>
+    <tr><td>Notifications (a push)</td><td><b>No — and it cannot be recalled</b></td><td>Phones, within seconds</td></tr>
+    <tr><td>Notices</td><td>Yes — draft until you press Publish</td><td>Website and the app's Notices tab, next time they load</td></tr>
+    <tr><td>Prayer timetable — a new year</td><td>Yes — draft until you press Publish</td><td>Website at once; the app within about a week</td></tr>
+    <tr><td>Prayer timetable — one time</td><td>No, but you must "check" first</td><td>Website at once; the app within about a week</td></tr>
+    <tr><td>Hall hire charges</td><td><b>No</b></td><td>Next page load</td></tr>
+    <tr><td>The new build page</td><td><b>No</b></td><td>Next page load</td></tr>
+    <tr><td>Ramadan date</td><td><b>No</b></td><td>Next page load</td></tr>
+    <tr><td>In-mosque displays</td><td><b>No</b> (two "are you sure?" boxes)</td><td>Foyer TVs within about 20 minutes</td></tr>
+  </table>
+  <div class="box tip"><span class="t">Things that look linked but aren't</span>
+  <ul>
+    <li>"Raised so far" on the new build page is typed by hand — it is not taken from Donations.</li>
+    <li>The website's new build appeal and the foyer TVs' appeal are separate. Update both.</li>
+    <li>The Ramadan date only changes the website countdown. The TV greeting and any push are separate.</li>
+    <li>The prayer hall TVs take their times from the screens' own system, not from the Prayer timetable screen.</li>
+  </ul></div>
+
+  <div class="chapter">
+  <h3 id="t-notify">Notifications &amp; notices</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/app/</b></div>
+  <p>One form to send a push notification to the masjid app, put a notice on the website's front page, or both.</p>
+  <div class="box warn"><span class="t">The one thing in the portal that cannot be taken back</span>A push reaches every phone that chose that topic, at whatever hour it is sent. It cannot be recalled, edited or deleted; a correction is a second notification to everyone. The website half can always be changed afterwards in Notices.</div>
+  <ol class="steps">
+    <li><b>Look at <span class="ui">What has been sent</span> first.</b> Someone may already have sent it.</li>
+    <li>Choose <span class="ui">Who this goes to</span>:
+      <ul>
+        <li><b>Janāzah</b> — nearly everybody, whatever the hour.</li>
+        <li><b>Announcements</b> — the ordinary choice.</li>
+        <li><b>Events &amp; talks</b> — the fewest phones; put anything that matters to everyone under Announcements.</li>
+        <li><b>Jamāʿah reminders</b> and <b>Sūrah al-Kahf</b> — push only.</li>
+        <li><b>Ramadan</b> and <b>Madrasah</b> — website notice only, for now.</li>
+      </ul></li>
+    <li>Check the two switches: <span class="ui">Push it to the app</span> and <span class="ui">Publish it on the website</span>.</li>
+    <li>Write the <span class="ui">Heading</span> (70 characters) — on a locked phone most people read only this, so put the important part first. Then the <span class="ui">Message</span>. Watch the preview <span class="ui">On a locked phone</span>.</li>
+    <li>Optionally add a poster (JPEG, PNG or WebP, not PDF) or the date of the event. The date is <b>not</b> a time to send at: everything goes the moment you confirm.</li>
+    <li>Press <span class="ui">Send it to the app</span>. A summary opens with <span class="ui">Go back</span> selected. Read it, then press <span class="ui">Send it</span>.</li>
+  </ol>
+  <p>For a janāzah, the check is worded more heavily: read the name, the time and the place once more.</p>
+  <div class="box tip"><span class="t">If it "seems to have failed"</span>Look at <span class="ui">What has been sent</span> before trying again. A row saying <span class="ui">Still sending, or it did not finish</span> needs checking — it may already be on a thousand phones.</div>
+  <p class="small muted">Ticking <span class="ui">Also keep this on the app's Notices tab</span> keeps a copy in the app after the notification is swiped away — and always puts it on the website too.</p>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-notices">Notices</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/notices/</b></div>
+  <p>The announcements on the website's front page (they also appear on the app's Notices tab). Nothing written here is public until you press <span class="ui">Publish</span>, and nothing here sends a push.</p>
+  <figure class="tall"><img src="img/notices.jpg" alt=""><figcaption>Adding a notice. Invented data.</figcaption></figure>
+  <ol class="steps">
+    <li>Fill in <span class="ui">Add a notice</span>: heading, topic, the notice, optional picture and dates.</li>
+    <li>Press <span class="ui">Save as a draft</span>.</li>
+    <li>In the list, press <span class="ui">Publish</span>. It is on the website now.</li>
+  </ol>
+  <ul>
+    <li><b>Fix the wording</b> on a live notice: <span class="ui">Edit</span> → <span class="ui">Save changes</span>. It stays live, so the change is public immediately.</li>
+    <li><b>Take one down:</b> <span class="ui">Take off the website</span> — it stays as a draft.</li>
+    <li><b>Delete</b> cannot be undone. If you only want it off the website, take it off instead.</li>
+    <li><span class="ui">Remove after</span> takes a notice down by itself on that date. Its pill then says <b>Expired</b>.</li>
+  </ul>
+  <div class="box warn"><span class="t">Pictures are public the moment you upload them</span>Even if you never publish the notice. Posters only — nothing confidential and nothing with somebody's details on it.</div>
+  </div>
+
+  <div class="chapter flow">
+  <h3 id="t-rates">Hall hire charges</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/rates/</b></div>
+  <p>The rate card on the website's hall hire page: the line at the top, groups of charges (for example "Monday – Thursday"), and who to ring about a booking.</p>
+  <ol class="steps">
+    <li>Note down the current figures — once saved, the old ones are not kept.</li>
+    <li>Change the prices or groups. Every price must contain a number.</li>
+    <li>Check <span class="ui">What the website will show</span> at the bottom.</li>
+    <li>Press <span class="ui">Save — this goes live at once</span>. <span class="ui">Undo my changes</span> only works before saving.</li>
+  </ol>
+  <div class="box tip"><span class="t">The £100 deposit is not set here</span>It is a fixed Stripe payment link. Changing the rate card does not change what Stripe charges. A new deposit amount needs a new payment link made in the Stripe account.</div>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-prayer">Prayer timetable</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/times/</b></div>
+  <p>Upload a whole year (draft, then publish), or change one prayer time over a range of dates.</p>
+  <figure class="tall"><img src="img/times.jpg" alt=""><figcaption>Years the masjid has, Change one time, and Add or replace a year. Invented data.</figcaption></figure>
+  <h4>To put next year's timetable on the website (do it before 1 January)</h4>
+  <ol class="steps">
+    <li>Under <span class="ui">Add or replace a year</span>, press <span class="ui">Choose a file…</span> and pick the spreadsheet. It must be <b>.xlsx</b> (for an old .xls, open it and Save As .xlsx).</li>
+    <li>The screen reads it, sets the year and checks it. Read the report; problems are listed by row.</li>
+    <li>When it is clean, press <span class="ui">Save as a draft</span>.</li>
+    <li>Under <span class="ui">Years the masjid has</span>, press <span class="ui">Publish</span> on that year.</li>
+  </ol>
+  <p class="small"><b>The spreadsheet:</b> one row per day, 13 columns in this order — date, hijri, fajr begins, fajr jamāʿah, sunrise, zuhr begins, zuhr jamāʿah, asr begins, asr jamāʿah, maghrib, isha begins, isha jamāʿah, jumuʿah. Dates like 01/01/2027 (day first). Times 24-hour like 06:35. Jumuʿah blank except Fridays, with two times separated by a comma: 13:15,14:00. No merged cells across the top.</p>
+  <div class="box warn"><span class="t">Re-uploading a live year takes it off the website</span>Saving a year replaces every day of it and turns it back into a draft. If you re-upload the year that is currently live, the website falls back to the built-in timetable until you press <span class="ui">Publish</span> again. To correct a few times, use <b>Change one time</b> instead.</div>
+  <h4>To change one time (for example Isha jamāʿah to 20:30 from Monday)</h4>
+  <ol class="steps">
+    <li>Choose <span class="ui">Which time</span>, the <span class="ui">New time (24-hour)</span>, <span class="ui">From this date</span> and, optionally, <span class="ui">Until</span> (blank means one day).</li>
+    <li>Press <span class="ui">Check this change</span> and read what it will do.</li>
+    <li>Press <span class="ui">Make the change</span>. Then let the congregation know as well.</li>
+  </ol>
+  <p class="small muted">Sunrise and the hijri date cannot be changed this way — re-upload the year.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-newbuild">The new build page</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/newbuild/</b></div>
+  <p>The appeal card and the timeline of phases on the website's New Build page.</p>
+  <figure><img src="img/newbuild.jpg" alt=""><figcaption>The current appeal and the timeline. Invented figures.</figcaption></figure></div>
+  <ul>
+    <li><b>To update the total:</b> change <span class="ui">Raised so far</span> and press <span class="ui">Save and publish</span>. The percentage works itself out.</li>
+    <li><b>To move to the next phase:</b> set the old phase to <span class="ui">Finished</span> and the next to <span class="ui">Now — the current appeal</span>. Exactly one phase must be "Now".</li>
+  </ul>
+  <div class="box warn"><span class="t">Saving publishes, and the old wording is gone</span>Copy anything long somewhere safe before replacing it. Remember to update the foyer TVs too.</div>
+  </div>
+
+  <div class="chapter flow">
+  <h3 id="t-ramadan">Ramadan date</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/ramadan-date/</b></div>
+  <p>The date the website's Ramadan countdown expects Ramadan to begin, and the note underneath it.</p>
+  <ol class="steps">
+    <li>When the committee confirms the sighting, change the <span class="ui">Date Ramadan is expected to begin</span>.</li>
+    <li>Update the note — for example from "Astronomical estimate — subject to moon sighting." to "Confirmed by moon sighting."</li>
+    <li>Check the preview and press <span class="ui">Save — this goes live at once</span>.</li>
+  </ol>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-tvs">In-mosque displays (the foyer TVs)</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/screens/</b></div>
+  <p>What the foyer TVs show: the appeal, the donate QR code, the progress bar, the Ramadan and Eid greetings, and the app card. There is no draft; each TV picks up a change within about twenty minutes without being switched off.</p>
+  <figure class="tall"><img src="img/screens.jpg" alt=""><figcaption>Choosing a screen. The live preview needs an internet connection.</figcaption></figure>
+  <ol class="steps">
+    <li>Press <span class="ui">Edit this screen →</span> on <b>Foyer — landscape</b> or <b>Foyer — portrait</b> (they share one set of words; changing either changes both).</li>
+    <li>Change the fields and watch the <span class="ui">Live preview</span>.</li>
+    <li>Press <span class="ui">Submit changes</span> → <span class="ui">Continue</span> → <span class="ui">Yes, send it live</span>.</li>
+  </ol>
+  <p>The prayer hall screens have nothing to edit here.</p>
+  <div class="box warn"><span class="t">Check the donate link</span>It must be a Stripe link (buy.stripe.com or donate.stripe.com). A wrong link puts a wrong QR code on the wall for twenty minutes.</div>
+  <div class="box gap"><span class="t">Known gap — confusing wording</span>The top of this screen says a Ramadan or Eid greeting shows "on every TV in the mosque". It actually shows on the <b>foyer screens only</b>.</div>
+  </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt5">
+  <div class="part-head"><div class="num">Part 5</div><h2 id="p5">Settings</h2><p>Who can get in, and whether the website is healthy. Administrators only.</p><div class="part-toc" data-part="p5"></div></div>
+  <div class="page">
+
+  <div class="chapter flow">
+  <div class="keep"><h3 id="t-access">User access</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/access/</b></div>
+  <p>Every account that can reach the admin areas, what each can do, and whether it has the authenticator turned on.</p>
+  <figure><img src="img/access.jpg" alt=""><figcaption>Staff accounts with the invitation form open. Invented data.</figcaption></figure></div>
+  <h4>To invite somebody</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Invite somebody</span>.</li>
+    <li>Enter <span class="ui">Their full name</span>, <span class="ui">Their email address</span> and <span class="ui">Their contact number</span> — all three are required.</li>
+    <li>Tick what they will be able to do (see "Who sees what" in Part 1). Give the least that does the job.</li>
+    <li>For <b>Everything</b>, <b>Madrasah office</b> or <b>Teacher</b>, type their email again to confirm — those roles reach children's records.</li>
+    <li>Leave <span class="ui">Email it to them</span> ticked and press <span class="ui">Create the invitation</span>.</li>
+    <li>If it says <b>Nothing was emailed</b>, press <span class="ui">Copy the link</span> and give it to them directly — never in a group chat. It works once, for 24 hours.</li>
+  </ol>
+  <p>Pending invitations show under <span class="ui">Waiting to be accepted</span>. If one says <span class="ui">Link no longer works</span>, cancel it and invite again.</p>
+
+  <h4>To change what somebody can do</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Open →</span> on their tile.</li>
+    <li>Under <span class="ui">What they can do</span>, tick or untick, then press <span class="ui">Save what they can do</span>.</li>
+    <li>Ask them to sign out and back in — changes apply at their next sign-in.</li>
+  </ol>
+  <p>Nobody can change their own access. Ask another administrator.</p>
+
+  <h4>To send somebody a password reset</h4>
+  <p>Open them → <span class="ui">Send them a reset link</span>. Nobody at the masjid can see or set another person's password.</p>
+
+  <h4>When somebody leaves the committee</h4>
+  <ol class="steps">
+    <li>If they are an administrator and there are only two, make somebody else <b>Everything</b> first.</li>
+    <li>Open them → <span class="ui">Suspend this account</span>. Their access stops at once; everything they did stays on record.</li>
+    <li>If they also worked in the madrasah, check <b>Admin staff</b> in the madrasah portal.</li>
+  </ol>
+  <div class="box tip"><span class="t">Suspending removes every role</span><span class="ui">Restore access</span> lets them sign in again but gives them nothing to open. To bring someone back, restore them and tick their roles again (or invite them again at the same address).</div>
+  <div class="box warn"><span class="t">A role without an authenticator blocks the database</span>While any account with a role has not set up its authenticator, the website cannot be updated safely. "Without two-step" shows in red. Chase the person, or take the role away. Nobody can set it up for them.</div>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-health">System health</h3>
+  <span class="who">admin</span>
+  <div class="where">Website address + <b>/health/</b></div>
+  <p>The website checks itself every fifteen minutes and emails the office when a result changes. This screen shows the same checks on demand. Press <span class="ui">Check now</span> at any time — it changes nothing and emails nobody. Each check is a pass (✓) or a fail (!); tap one for detail.</p>
+  <table>
+    <tr><th style="width:34%">If this is red…</th><th>What to do</th></tr>
+    <tr><td><b>Two admins each</b></td><td><b>The office can fix it:</b> make a second trusted person "Everything" in User access.</td></tr>
+    <tr><td><b>Prayer times published</b></td><td><b>The office can fix it:</b> upload and publish this year's timetable.</td></tr>
+    <tr><td><b>Notify configured</b></td><td><b>Urgent.</b> Website forms may be reaching nobody. Check the office inbox and tell the developer today.</td></tr>
+    <tr><td><b>Public surface</b></td><td>Parts of the public site may be showing blanks. Tell the developer.</td></tr>
+    <tr><td><b>Auth rows readable</b></td><td>Teachers may be unable to sign in. Tell the developer.</td></tr>
+    <tr><td><b>Notice matches the schema</b></td><td>The privacy notice no longer matches what is kept. Do not send any letter to parents until the developer and the data protection lead have looked.</td></tr>
+    <tr><td><b>Pupils on two active rolls</b>, <b>Register landing tables dropped</b></td><td>Known, deliberate reds while the madrasah makes decisions. Nothing to do.</td></tr>
+    <tr><td><b>UptimeRobot — site reachable</b> says Down</td><td>Check the website from your phone, then tell the developer.</td></tr>
+    <tr><td>Anything else</td><td>Tell the developer. Take a screenshot only if no personal details are on screen.</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt6">
+  <div class="part-head"><div class="num">Part 6</div><h2 id="p6">The madrasah</h2><p>The most tightly held part of the system: 500+ children's records, including medical notes, allergies and SEND.</p><div class="part-toc" data-part="p6"></div></div>
+  <div class="page">
+  <div class="where">Website address + <b>/portal/</b> — the same address shows the office, teachers and parents different pages.</div>
+  <div class="box warn"><span class="t">Three rules that hold on every madrasah screen</span>
+  <ul>
+    <li><b>The list says whether, the record says what.</b> Lists show a flag such as "Medical" or "Allergy", never the detail. You see the detail only by opening a child's record, and <b>opening a record is written down against your name</b>.</li>
+    <li><b>Nothing is deleted by a button.</b> Removing a child, a class or a member of staff moves the whole record to the <b>Archive</b>, where it can be put back for three years.</li>
+    <li><b>Printouts carry names only</b> — no medical or contact details — so they can be carried between rooms.</li>
+  </ul></div>
+  <p>Menu rows marked <b>soon</b> are greyed out and cannot be pressed. They are not built yet; they are not broken.</p>
+
+  <div class="chapter flow">
+  <h3 id="t-mhome">What needs doing (the madrasah home)</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span>
+  <figure><img src="img/madrasah-home.jpg" alt=""><figcaption>The office's home page. It counts, it never names. Invented figures.</figcaption></figure>
+  <p>A list of what needs attention, each with a button to the screen that fixes it: classes with no register tonight, registers not taken in the last fortnight, messages from parents waiting, applications waiting, families not yet told about the privacy notice, families nobody can reach, DBS checks to look at, classes with no main teacher, children in no class, and possible brothers and sisters to settle. When nothing is waiting, it says so.</p>
+  <p>Teachers see a different page: their own classes for tonight, with a link to each register.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-pupils">Pupils</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span>
+  <div class="where">Menu → Who is here → <b>Pupils</b></div>
+  <figure><img src="img/pupils.jpg" alt=""><figcaption>Who is on the roll. Invented children.</figcaption></figure></div>
+  <p>The figures across the top are filters — press one to see, for example, every child with <span class="ui">No way to ring</span> or <span class="ui">In no class</span>. The <span class="ui">To read</span> column shows only that a medical note, allergy or SEND mark exists.</p>
+  <h4>To find a child and ring their family</h4>
+  <ol class="steps">
+    <li>Type their name or reference into <span class="ui">Search the roll</span>.</li>
+    <li>Press the row to open the record.</li>
+    <li>Open the <span class="ui">Contacts &amp; family</span> tab. The <b>first call</b> guardian is marked; tap the number to ring.</li>
+  </ol>
+  <h4>To take a list out</h4>
+  <p>The export button offers three choices: a <b>Register list</b> (names, class, teacher), a <b>Printable register</b> with tick columns, and — administrators only, recorded against your name — <b>Full details</b> with date of birth, address and a parent's phone. Medical notes, allergies and SEND are never included in any of them.</p>
+  <div class="box tip"><span class="t">Possible brothers and sisters</span>The box lists children who share a surname and address but no parent's phone or email. Somebody who knows the families should press <span class="ui">One family</span> or <span class="ui">Not related</span>. Only an administrator can settle them.</div>
+  <p class="small muted">There is no button to add or remove a pupil here. New children arrive through Applications.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-pupil">One child's record</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span>
+  <figure><img src="img/pupil.jpg" alt=""><figcaption>A child's record. The red box sits above the tabs so nobody has to click to find an allergy. Invented child.</figcaption></figure></div>
+  <p>Tabs: <span class="ui">Details</span>, <span class="ui">Contacts &amp; family</span>, <span class="ui">Classes</span>, <span class="ui">Fees</span>, <span class="ui">Notes</span>.</p>
+  <h4>To change a child's details (for example after a parent rings)</h4>
+  <ol class="steps">
+    <li>Press <span class="ui">Amend these details</span>.</li>
+    <li>Change what is needed. Clearing a box removes what was there. Every change is written down against your name.</li>
+    <li>Press <span class="ui">Save these changes</span>.</li>
+  </ol>
+  <p>To record that a child has left, fill in <span class="ui">Left on</span>. They drop off the roll; the record stays.</p>
+  <div class="box gap"><span class="t">Known gap</span>The roll can filter by "On hold" and "Suspended", but there is no way to set either on a child — only "Left on".</div>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-families">Families</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span>
+  <div class="where">Menu → Who is here → <b>Families</b> (not to be confused with Fees → Families, which is about who pays)</div>
+  <figure><img src="img/families.jpg" alt=""><figcaption>Families, with possible siblings to settle. Invented families.</figcaption></figure></div>
+  <ul>
+    <li><b>Open a family</b> to see its children and who to ring. <span class="ui">Nobody to ring</span> in red needs fixing first.</li>
+    <li><b><span class="ui">Write to them</span></b> prints a letter on headed paper, or opens your own email program with the address filled in. The portal does not send it for you.</li>
+    <li><b><span class="ui">Move to another family</span></b> (administrators) changes who is billed, who is rung, and which siblings a child counts with.</li>
+  </ul>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-classes">Classes</h3>
+  <span class="who">admin</span><span class="who o">madrasah office (read only)</span>
+  <figure><img src="img/classes.jpg" alt=""><figcaption>Inside a class, amending it. Invented class.</figcaption></figure></div>
+  <p>Press a class to open it. Inside: <span class="ui">Who is in it</span>, <span class="ui">Print the class list</span>, and for administrators <span class="ui">Amend this class</span> and <span class="ui">Remove this class</span>.</p>
+  <ul>
+    <li><b>Change the main teacher:</b> Amend → <span class="ui">Main teacher</span>. Leave "Not chosen" if you do not know — a guess looks exactly like a fact.</li>
+    <li><b>Add a child:</b> Amend → <span class="ui">Add a child to this class</span>, start typing, check which classes they are already in, then <span class="ui">Add to this class</span>.</li>
+    <li><b>Take a child out:</b> the × on their name. If it was their only class, no register will show them.</li>
+    <li><b>End of year:</b> untick <span class="ui">This class is still running</span> rather than removing it.</li>
+  </ul>
+  <div class="box gap"><span class="t">Known gap</span>There is no button to create a brand-new class. Ask the developer.</div>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-staff">Staff, and DBS &amp; checks</h3>
+  <span class="who">admin</span>
+  <figure><img src="img/staff.jpg" alt=""><figcaption>The staff list with DBS positions. Invented staff.</figcaption></figure></div>
+  <p>Everyone who teaches or helps, with the days they are in, their classes, and their DBS position, which is worked out fresh each time:</p>
+  <table>
+    <tr><th>Checked</th><td>In date.</td></tr>
+    <tr><th>Due soon</th><td>Falls due within 90 days — time to book it.</td></tr>
+    <tr><th>Overdue</th><td>Needs re-checking now.</td></tr>
+    <tr><th>Nothing on file</th><td>No certificate date has ever been entered. One is needed before they are alone with children.</td></tr>
+    <tr><th>Not required</th><td>Somebody has recorded that the role does not need one.</td></tr>
+  </table>
+  <p>A check is due 36 months after the date on the certificate, or 12 months after the last check for someone on the DBS Update Service. The certificate number is deliberately never stored.</p>
+  <ul>
+    <li><b>Add somebody</b>, fill in what you know, press <span class="ui">Add this person</span>. Nothing is a draft.</li>
+    <li><b>Someone left:</b> set Employment to <b>Left</b> with the date. Prefer this to removing them.</li>
+    <li><b>Teacher logins are not made here.</b> This screen holds the staff record, not the login.</li>
+  </ul>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-register">The register</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span><span class="who o">teacher</span>
+  <figure><img src="img/register.jpg" alt=""><figcaption>The register while it is still locked, and a class being marked. Invented class.</figcaption></figure></div>
+  <h4>To mark tonight's register</h4>
+  <ol class="steps">
+    <li>Menu → <b>Register</b>. Check <span class="ui">Which evening</span> shows the right day.</li>
+    <li>Press the class.</li>
+    <li>For each child press <span class="ui">Here</span>, <span class="ui">Late</span> or <span class="ui">Away</span> (add a reason if you know it). <span class="ui">Everyone is here</span> marks the whole class.</li>
+    <li>Press <span class="ui">Save</span> at any time — partial saves are fine.</li>
+    <li>When every child is marked, press <span class="ui">Hand the register in</span>.</li>
+  </ol>
+  <p>Marks can be corrected up to 14 days back. No signal? <span class="ui">Print a paper register</span> and give the sheet to the office. A parent's reported absence is kept when you save. Marks do not email parents; they see them in the parents' portal.</p>
+  <p>The office also sees <span class="ui">Registers never taken</span> for the last fortnight.</p>
+  <div class="box gap"><span class="t">Known gap — the register cannot be opened from the screens</span>The register stays locked (<span class="ui">The register is not open yet</span>) until every family is recorded as told about attendance. The <span class="ui">Go and tell them</span> button leads to Notices to parents, but that screen only records the <b>privacy</b> notice, which is a separate record. Nothing on the screens records the attendance notice yet. Until this is fixed, opening the register needs the developer.</div>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-safeguarding">Safeguarding concerns — read this</h3>
+  <span class="who">everyone in the madrasah</span>
+  <p><b>Raising a concern works.</b> Open a child from the register and press <span class="ui">Raise a safeguarding concern</span>. Write what happened in your own words, and when. You will be given a reference beginning <b>SC-</b>; write it down, because you cannot look it up afterwards.</p>
+  <div class="box warn"><span class="t">If a child is in danger right now</span>This is the wrong tool. Find the safeguarding lead or another adult, or ring 999.</div>
+  <div class="box gap"><span class="t">Known gap — nobody is told, and there is no screen to read concerns</span>Raising a concern sends <b>no email to anybody</b>, and the "Concerns &amp; incidents" and "Safeguarding reports" screens are still "soon". Today a concern can only be read by the developer running a database query. A report nobody reads is worse than no button, because the person raising it believes they have done their duty.<br><br><b>Until a reading screen exists: after using the button, also tell the safeguarding lead in person, the way you always have.</b><br><br>Safeguarding lead: <span class="fill"></span></div>
+  </div>
+
+  <div class="chapter">
+  <h3 id="t-messages">Messages from parents</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span>
+  <figure><img src="img/messages.jpg" alt=""><figcaption>A conversation waiting for a reply. Invented family.</figcaption></figure></div>
+  <ol class="steps">
+    <li>Open <span class="ui">Waiting for a reply</span> — oldest first. A family's name only shows once you open it, and opening is recorded.</li>
+    <li>Type into <span class="ui">Your reply</span>. The family sees it as from the office, not from you by name.</li>
+    <li>Press <span class="ui">Send reply</span>. No email goes to the parent; they see it next time they sign in.</li>
+  </ol>
+  <p><span class="ui">Close without replying</span> ends a conversation; the parent must start a new one. The office cannot start a conversation — only a parent can. Not for emergencies: parents are told to ring.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-mnotices">Notices to parents</h3>
+  <span class="who">admin</span><span class="who o">madrasah office (read only)</span>
+  <figure><img src="img/notices-parents.jpg" alt=""><figcaption>Tracking that every family has been told the privacy notice exists. Invented families.</figcaption></figure></div>
+  <p>The law needs the madrasah to actively tell each family what it keeps about their child. Until a family is recorded as told, <b>fee reminders will not go to them</b>.</p>
+  <ol class="steps">
+    <li>Tick the families (or <span class="ui">Choose every family shown</span>).</li>
+    <li>Press <span class="ui">Print … letter(s)</span> and hand out or post them.</li>
+    <li>Then press <span class="ui">Record … as told</span> and choose <b>By letter</b> or <b>In person</b>. <b>Only record families you have actually told.</b></li>
+  </ol>
+  <div class="box gap"><span class="t">Check before printing letters</span>The letter prints the address <b>taiyabahmasjid.com/madrasah-privacy</b>. Make sure that web address actually works before any letter goes out. Emailing parents and general letters about closures or trips are not built yet.</div>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-progress">Progress notes</h3>
+  <span class="who">admin</span><span class="who o">madrasah office</span><span class="who o">teacher</span>
+  <figure><img src="img/progress.jpg" alt=""><figcaption>A new progress entry. Invented class.</figcaption></figure></div>
+  <ol class="steps">
+    <li>Choose the class, then the child, then <span class="ui">New entry</span>.</li>
+    <li>Fill in the date, <b>Sabaq</b> (new lesson), <b>Sabqi</b> (recent revision), <b>Manzil</b> (older revision), a <span class="ui">Note for the parent</span>, and <span class="ui">Your own note</span> (never shown to a family).</li>
+    <li>Choose <span class="ui">Only staff</span> (the default) or <span class="ui">Share with the family</span>, then <span class="ui">Save entry</span>.</li>
+  </ol>
+  <p>There is no delete button. To withdraw an entry from a family, change it back to <span class="ui">Only staff</span>.</p>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-fees">Fees</h3>
+  <span class="who">admin</span>
+  <p>Eight screens under the <b>Fees</b> heading in the madrasah menu. There is no Gift Aid on fees (a fee pays for a service) and no direct debit.</p>
+  <figure><img src="img/fees.jpg" alt=""><figcaption>Where the money is, with the setup checklist. Invented figures.</figcaption></figure></div>
+  <h4>Setting up, in order</h4>
+  <ol class="steps">
+    <li><b>What things cost</b> — set the weekly rate, then press <span class="ui">These are the right figures</span>.</li>
+    <li><b>Families</b> (under Fees) — put every child into a paying family. Children not in a family are never charged. Mark one contact <span class="ui">Send reminders here</span>.</li>
+    <li><b>What things cost</b> → <span class="ui">Add a term</span>, with the weeks actually charged, then <span class="ui">Raise charges</span>. It is safe to press twice.</li>
+    <li><b>What things cost</b> → <span class="ui">Where parents send the money</span> (bank details) and the Stripe payment link.</li>
+  </ol>
+  <h4>Day to day</h4>
+  <table>
+    <tr><th style="width:28%">Bank transfers</th><td>Record every payment, however it arrived — card payments too, they are not posted automatically. Find the family (MF-…), enter amount, date, how it arrived, and the reference exactly as the bank shows it. <span class="ui">Record it</span>. No receipt email is sent.</td></tr>
+    <tr><th>Outstanding &amp; reminders</th><td>Tick families → <span class="ui">Send reminders</span>. Emails go to one contact, never twice in 7 days, never name a child, and never to a family not yet told the privacy notice. At most 120 at once — an email cannot be unsent. "Accepted by the mail server" does not mean it arrived.</td></tr>
+    <tr><th>Discounts &amp; waivers</th><td>The sibling rule (applies to charges raised from now on, not old bills), and <span class="ui">Write it off</span> with a reason for the trustees.</td></tr>
+    <tr><th>Refunds</th><td>Records a refund. <b>It does not move money</b> — make the bank transfer or Stripe refund first.</td></tr>
+    <tr><th>Annual report</th><td>Charged, received, outstanding and written off, for the trustees. Charged and received won't match — that is normal.</td></tr>
+  </table>
+  <figure><img src="img/fees-owing.jpg" alt=""><figcaption>Outstanding &amp; reminders. Invented families.</figcaption></figure>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-admissions">Applications (admissions)</h3>
+  <span class="who">admin</span>
+  <figure><img src="img/admissions.jpg" alt=""><figcaption>Applications from the website form. Invented families.</figcaption></figure></div>
+  <ol class="steps">
+    <li>Open an application. Opening is recorded. <b>Opening one does not clear it — give it a status.</b></li>
+    <li>Read the medical box before any place is offered.</li>
+    <li>Ring the family — nothing here sends them anything.</li>
+    <li>Press <span class="ui">Reviewing</span>, <span class="ui">Offer a place</span>, <span class="ui">Waiting list</span>, <span class="ui">Decline</span> (a reason is required, because the family may ring months later) or <span class="ui">Withdrawn</span>.</li>
+  </ol>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-rest">Calendar &amp; holidays, Archive, and the rest</h3>
+  <figure><img src="img/calendar.jpg" alt=""><figcaption>Calendar &amp; holidays. Invented dates.</figcaption></figure></div>
+  <ul>
+    <li><b>Calendar &amp; holidays</b> (administrators change it; the office can read it) — the dates the public Holiday Planner prints. <span class="ui">Add a closure</span> or <span class="ui">Add an Islamic date</span>; leave <span class="ui">This day is still an estimate</span> ticked until the masjid announces. Changes appear on the website at once.</li>
+    <li><b>Archive</b> (administrators) — everything removed from the madrasah, kept three years. <span class="ui">Put back</span> restores it. <span class="ui">Delete for good</span> is the one thing in the madrasah that cannot be undone, and is for erasure requests only.</li>
+    <li><b>Admin staff</b> — who can open the madrasah portal. It only shows; access is changed in User access.</li>
+    <li><b>School profile</b> — the masjid's name, charity number, address and the images printed on letters and emails. Removing an old image breaks it in anything already sent.</li>
+  </ul>
+  </div>
+
+  <div class="chapter">
+  <div class="keep"><h3 id="t-parents">What parents see</h3>
+  <p>So you can answer parents' questions. Parents sign in at <b>/portal/</b> with a password from a paper slip, then choose their own. They have no email reset — the office arranges a new one.</p>
+  <figure><img src="img/parent.jpg" alt=""><figcaption>The parents' portal: My children. Invented family.</figcaption></figure></div>
+  <ul>
+    <li><b>My children</b> — what the madrasah holds for each child. Parents cannot edit it; they tell the office, and the office amends the record.</li>
+    <li><b>Attendance</b> — each evening's mark.</li>
+    <li><b>Report an absence</b> — for an evening in the last fortnight, until that evening's register is handed in. After that they must ring.</li>
+    <li><b>Progress</b> — only entries a teacher chose to share.</li>
+    <li><b>Messages</b> — write to the office; read on working days.</li>
+  </ul>
+  <p>Parents cannot see fees, other children, or anything else.</p>
+  </div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section class="part pt7">
+  <div class="part-head"><div class="num">Part 7</div><h2 id="p7">When something goes wrong</h2><p>What to do, what is known not to work yet, who to ring, and where everything lives.</p><div class="part-toc" data-part="p7"></div></div>
+  <div class="page">
+
+  <h3 id="t-whatif">What to do if…</h3>
+  <table>
+    <tr><th style="width:34%">You forgot your password</th><td>Ask another administrator to open you in User access and press <span class="ui">Send them a reset link</span>. Teachers and parents: the madrasah office arranges a new slip.</td></tr>
+    <tr><th>You lost the phone with your authenticator</th><td>There is no button in the portal to reset it, and the office cannot do it either. Ring whoever looks after the website (below), who removes the old one; you set up a new one at your next sign-in.</td></tr>
+    <tr><th>A new volunteer's link expired</th><td>User access → cancel the old invitation → <span class="ui">Invite somebody</span> again with the same email.</td></tr>
+    <tr><th>Someone says "I don't have administrator access"</th><td>Check User access: do they have a role? Have they set up the authenticator? Madrasah staff and teachers should use <b>/portal/</b>, not <b>/portals/</b>.</td></tr>
+    <tr><th>Someone left the committee</th><td>User access → open them → <span class="ui">Suspend this account</span>. Keep two administrators.</td></tr>
+    <tr><th>A change to someone's access hasn't worked</th><td>They need to sign out and back in.</td></tr>
+    <tr><th>The Admin Centre says <span class="ui">Couldn't load the admin centre</span></th><td>The menu still works — open the area directly.</td></tr>
+    <tr><th>A screen shows a red error</th><td>Read it: most say exactly what happened. Reload once. If it mentions <b>config.js</b> or "isn't connected", tell the developer.</td></tr>
+    <tr><th>A push went out wrong</th><td>It cannot be recalled. Agree a short correction with another committee member, then send it once.</td></tr>
+    <tr><th>You left yourself signed in on a shared computer</th><td>Go back and press <span class="ui">Sign out</span>. If you can't, ask an administrator to send you a reset link.</td></tr>
+    <tr><th>A website form seems to have stopped arriving</th><td>Open System health. If <b>Notify configured</b> is red, it is urgent.</td></tr>
+  </table>
+
+  <h3 id="t-gaps">Known gaps</h3>
+  <p>Places where the system does not yet do what it says or what you would expect. Each needs the developer, not the office.</p>
+  <table>
+    <tr><th style="width:30%">Area</th><th>Gap</th></tr>
+    <tr><td>Safeguarding</td><td>Concerns can be raised but nobody is notified and there is no screen to read them.</td></tr>
+    <tr><td>Register</td><td>Locked until families are recorded as told about attendance; no screen records that.</td></tr>
+    <tr><td>Hall hire refunds</td><td>No way to mark a refund as done, so the Refund due tab never clears.</td></tr>
+    <tr><td>Adult classes</td><td>The office email says the waiting list moves up automatically; nobody gets a place until "Give a place" is pressed.</td></tr>
+    <tr><td>Passwords</td><td>No self-service "forgotten password", though some messages mention one. No authenticator reset button.</td></tr>
+    <tr><td>Teachers' sign-in</td><td>User access says teachers need no second step; the madrasah sign-in may ask them to set one up. Walk a real teacher login to confirm.</td></tr>
+    <tr><td>Take a payment</td><td>Not connected to the card reader yet.</td></tr>
+    <tr><td>Foyer TVs</td><td>The screen says greetings show on every TV; they show in the foyer only.</td></tr>
+    <tr><td>Madrasah</td><td>No screen to create a class, add a pupil directly, make teacher or parent logins, or set a pupil "On hold" / "Suspended". No receipt email when a fee payment is recorded.</td></tr>
+    <tr><td>Privacy letter</td><td>Prints taiyabahmasjid.com; check the address works before letters go out.</td></tr>
+  </table>
+
+  <h3 id="t-glossary" class="keep">Glossary</h3>
+  <table>
+    <tr><th style="width:28%">Admin Centre</th><td>The office's home page, at /portals/.</td></tr>
+    <tr><th>Authenticator / two-step</th><td>The 6-digit code from an app on your phone, asked for after your password.</td></tr>
+    <tr><th>Role</th><td>What an account is allowed to open. One person can hold several.</td></tr>
+    <tr><th>The menu (or "rail")</th><td>The list of areas down the left of every staff screen. A signpost, not a lock.</td></tr>
+    <tr><th>Draft</th><td>Saved but not public. Only Notices and the prayer timetable have drafts.</td></tr>
+    <tr><th>Push</th><td>A notification that appears on people's phones. Cannot be recalled.</td></tr>
+    <tr><th>Suspend</th><td>Stop an account being used. Removes its roles, keeps its history.</td></tr>
+    <tr><th>Archive</th><td>Where removed madrasah records wait for three years before being deleted.</td></tr>
+    <tr><th>Soon</th><td>A greyed-out menu row for a screen that is not built yet.</td></tr>
+    <tr><th>Stripe</th><td>The company that takes card payments for the masjid. Refunds are done there.</td></tr>
+    <tr><th>BMCC certificate</th><td>The certificate a charity collector must bring, no older than three months.</td></tr>
+    <tr><th>MF-, HH-, NK-, DN-, SC-</th><td>References: madrasah family, hall hire, nikāḥ, donation, safeguarding concern.</td></tr>
+  </table>
+
+  <div class="keep">
+  <h3 id="t-ring">Who to ring</h3>
+  <p class="small muted">Write the numbers in by hand on the printed copy. They are left blank on purpose, so nobody's personal number is published with this booklet.</p>
+  <table class="keep">
+    <tr><th style="width:44%">Masjid office</th><td>01204 535 997</td></tr>
+    <tr><th>Developer and website owner (lost authenticator, errors, anything in "Known gaps")</th><td><b>Yameen Bux</b><br><span class="fill"></span></td></tr>
+    <tr><th>Second administrator</th><td><b>Muhammed Chippa</b><br><span class="fill"></span></td></tr>
+    <tr><th>Third administrator</th><td><b>Mubaraq Dawood</b><br><span class="fill"></span></td></tr>
+    <tr><th>Treasurer (Gift Aid, Stripe refunds)</th><td><span class="fill"></span></td></tr>
+    <tr><th>Madrasah office</th><td><span class="fill"></span></td></tr>
+    <tr><th>Safeguarding lead</th><td><span class="fill"></span></td></tr>
+    <tr><th>Data protection lead</th><td><span class="fill"></span></td></tr>
+  </table>
+  </div>
+
+  <div class="keep">
+  <h3 id="t-accounts">Accounts: where everything lives</h3>
+  <p>The website, the app and the masjid's email run on outside services. This page says which, what each one does, and what stops working if it lapses.</p>
+  </div>
+  <div class="box warn"><span class="t">Never write a password in this booklet</span>Not on the printed copy either. A booklet is left on desks, photocopied and handed to new volunteers, and the email account below can reset every other account on this page. Keep passwords in a password manager the trustees control, or sealed in the safe. Every account should have two people who can get in, for the same reason the portal keeps two administrators, and two-step turned on.</div>
+  <table class="accounts">
+    <tr><th style="width:21%">Service</th><th style="width:33%">What it does for the masjid</th><th>If it lapses, or its password changes</th></tr>
+    <tr><th>one.com</th><td>The domain name <b>taiyabahmosque.co.uk</b> and the masjid's email: the bookings mailbox, and the <b>noreply</b> mailbox the website sends its emails from.</td><td>If the domain is not renewed, the email stops. If the <b>noreply</b> password is changed, every email the website sends stops — sign-in links, invitations, booking confirmations — until the developer puts the new one into Supabase. Tell the developer before changing it.</td></tr>
+    <tr><th>GitHub</th><td>Hosts the website itself, and keeps its code.</td><td>The website goes offline.</td></tr>
+    <tr><th>Supabase</th><td>The database behind every staff screen — bookings, members, donations, the madrasah's records — and every staff sign-in.</td><td>Nobody can sign in, and nothing sent from the website is saved.</td></tr>
+    <tr><th>Stripe</th><td>Card payments: hall deposits, nikāḥ fees, donations, madrasah fees. Refunds are made here.</td><td>The website stops taking card payments.</td></tr>
+    <tr><th>UptimeRobot</th><td>Checks the website every few minutes and emails the office if it goes down.</td><td>Nobody is told when the site is down.</td></tr>
+    <tr><th>OneSignal and Cloudflare</th><td>Send the app's push notifications.</td><td>Pushes from the Admin Centre stop reaching phones.</td></tr>
+    <tr><th>Apple App Store and Google Play</th><td>The app's listings. Both developer accounts renew every year.</td><td>The app is removed from the store and cannot be updated.</td></tr>
+  </table>
+  </div>
+</section>
+
+
+<script>
+/*  Each Part's opening page lists its chapters, copied from the contents so
+    there is one list to keep up to date, not eight. ES5, like every other
+    script in this repository. */
+(function () {
+  var rows = document.querySelectorAll(".toc2 > a"), part = null, i;
+  for (i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.className === "tp") { part = document.querySelector('.part-toc[data-part="' + r.getAttribute("href").slice(1) + '"]'); continue; }
+    if (!part) continue;
+    var a = document.createElement("a"), t = document.createElement("span"), p = document.createElement("span");
+    a.href = r.getAttribute("href");
+    t.className = "tt"; t.innerHTML = r.querySelector(".tt").innerHTML;
+    p.className = "pg"; p.setAttribute("data-for", r.querySelector(".pg").getAttribute("data-for")); p.textContent = "00";
+    a.appendChild(t); a.appendChild(p); part.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>

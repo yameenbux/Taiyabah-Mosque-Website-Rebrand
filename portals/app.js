@@ -139,8 +139,28 @@
      for why this page needs it at all. */
   var pending = { factorId: null, challengeId: null };
 
+  /*  CLAIM BEFORE THE GATE, NOT AFTER IT.
+
+      claim_pending_access() is what turns an invitation into roles. It used
+      to be fired from inside renderList() - which is only reached by somebody
+      who ALREADY holds admin, hall_office or imam. A brand-new invitee holds
+      nothing until the claim runs, so they were stopped at the gate below,
+      shown "no administrator access", and the claim that would have let them
+      in never ran. Every first sign-in of every new volunteer failed that way.
+
+      So it runs here, after two-step (the function refuses below aal2) and
+      before roles are read, and the identity is loaded AFTER it so a
+      successful claim needs no reload. A failure is swallowed on purpose: no
+      invitation waiting is the common case, and the gate below still decides
+      on whatever roles the account really holds. */
+  function claimInvitation() {
+    return sb.rpc("claim_pending_access").then(function (res) {
+      return !!(res && !res.error && res.data && res.data.claimed);
+    }, function () { return false; });
+  }
+
   function afterVerified() {
-    return loadIdentity().then(function (identity) {
+    return claimInvitation().then(loadIdentity).then(function (identity) {
       // Administrators AND hall office. This used to be admin only, which
       // made sense when the page was a list of areas that only admins could
       // open — but the office has had its own portal since September, and
@@ -161,7 +181,22 @@
       var mayEnter = identity.roles.indexOf("admin") !== -1 ||
                      identity.roles.indexOf("hall_office") !== -1 ||
                      identity.roles.indexOf("imam") !== -1;
-      if (!mayEnter) { noAccess(identity); return; }
+      if (!mayEnter) {
+        //  The madrasah office and teachers are given their roles by the same
+        //  invitation screen, and some will sign in here. They do have
+        //  access - just not to THIS screen - so tell them where it is
+        //  rather than telling them they have none.
+        var madrasah = identity.roles.indexOf("madrasah") !== -1 ||
+                       identity.roles.indexOf("teacher") !== -1;
+        if (madrasah) {
+          noAccess(identity, "Your account opens the madrasah portal, not the " +
+                             "admin centre. Use the button below to go there.");
+          el("no-portal").hidden = false;
+          return;
+        }
+        noAccess(identity);
+        return;
+      }
       renderList(identity);
     });
   }
@@ -680,17 +715,6 @@
     // ONE call. If it fails the dashboard is replaced by the reason, not
     // left half-drawn above a quiet error — a page showing five panels and
     // one silent blank is worse than a page that says it could not load.
-    // If somebody was invited and has just completed two-step, this is where
-    // the roles they were promised actually arrive. Deliberately fired and
-    // forgotten: a failure here must not stop the dashboard drawing.
-    sb.rpc("claim_pending_access").then(function (res) {
-      if (res && res.data && res.data.claimed) {
-        // They now hold roles they did not hold a second ago, so the identity
-        // in hand is stale and the dashboard would draw the wrong areas.
-        window.location.reload();
-      }
-    }).catch(function () { /* nothing waiting, or not at aal2 yet */ });
-
     /*  AN IMAM-ONLY ACCOUNT IS NOT A BROKEN ADMINISTRATOR.
 
         admin_dashboard() answers {allowed:false} for a session holding only
