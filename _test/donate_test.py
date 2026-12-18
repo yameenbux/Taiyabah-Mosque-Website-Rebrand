@@ -321,8 +321,23 @@ with sync_playwright() as p:
             #  in the stylesheet, so `.dn-go` alone lost on source order —
             #  same specificity is not the same as winning. Asserted on the
             #  computed value, which is the only thing that would have caught it.
-            bg = pg.evaluate("""() => getComputedStyle(
-                document.querySelector('[data-page="donate"] #dn-go')).backgroundColor""")
+            #  WAIT FOR IT TO SETTLE, THEN READ IT. `.donate-cta` carries
+            #  `transition:.2s ease`, so the button fades from paper to gold
+            #  over 200ms after the pill click above enables it — and this
+            #  read used to happen after exactly a 200ms wait. On a slow
+            #  runner that caught the last frame of the fade (rgb 198,162,77)
+            #  and failed main on 18 December with the code unchanged. Waiting
+            #  for the computed colour to BE gold, for up to 2s, removes the
+            #  race without loosening the check: a button that never turns
+            #  gold still times out and fails below with what it actually was.
+            GO_BG = """() => getComputedStyle(
+                document.querySelector('[data-page="donate"] #dn-go')).backgroundColor"""
+            try:
+                pg.wait_for_function("() => (" + GO_BG + ")().indexOf('198, 162, 76') !== -1",
+                                     timeout=2000)
+            except Exception:
+                pass
+            bg = pg.evaluate(GO_BG)
             check("198, 162, 76" in bg,
                   "the donate button is not gold — it is the page's one action "
                   "and every chosen pill beside it is plum: %s" % bg)
