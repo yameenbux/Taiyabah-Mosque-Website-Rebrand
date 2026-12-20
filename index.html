@@ -6304,6 +6304,26 @@ window.TAIYABAH_PUBLIC = {
   function realToday(){ const now = new Date(); return { y: now.getFullYear(), m: now.getMonth()+1, d: now.getDate(), now }; }
   function toMins(hhmm){ const [h,m] = hhmm.split(':').map(Number); return h*60+m; }
 
+  /* The Hijri day turns over at sunset, not midnight. After Maghrib (row[10])
+     the Islamic date is already the next day's, while the Gregorian date holds
+     until 00:00. The printed timetable lists each row's Hijri date for THAT
+     day's daytime, so after Maghrib the live Hijri date is simply the next
+     row's — no second calculation that could drift from the calendar. Before
+     Maghrib, or when tomorrow is off the end of the timetable, it is today's
+     row[2] unchanged. Used only for the live snapshot; the browsable table
+     shows each row's own printed date. */
+  function liveHijri(y, m, d, now, todayRow){
+    const mg = todayRow[10];
+    if(mg && (now.getHours()*60 + now.getMinutes()) >= toMins(mg)){
+      const dt = new Date(y, m-1, d+1);
+      if(dt.getFullYear() === TT_YEAR){
+        const tom = findRow(dt.getMonth()+1, dt.getDate());
+        if(tom && tom[2]) return tom[2];
+      }
+    }
+    return todayRow[2];
+  }
+
   function computeNext(){
     const { y, m, d, now } = realToday();
     if(y !== TT_YEAR) return null;
@@ -6417,14 +6437,17 @@ window.TAIYABAH_PUBLIC = {
   }
 
   function renderSnapshot(){
-    const { y, m, d } = realToday();
+    const { y, m, d, now } = realToday();
     const row = (y===TT_YEAR) ? findRow(m,d) : findRow(8,13);
     if(!row) return;
     const dateLabel = (y===TT_YEAR)
       ? new Date(y,m-1,d).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })
       : `13 August ${TT_YEAR} (example)`;
     document.getElementById('snapDate').textContent = dateLabel;
-    document.getElementById('snapHijri').textContent = row[2];
+    /* The Gregorian date is today's; the Hijri date rolls after Maghrib. The
+       example day (outside the timetable year) keeps its own printed value. */
+    document.getElementById('snapHijri').textContent =
+      (y===TT_YEAR) ? liveHijri(y,m,d,now,row) : row[2];
     document.getElementById('s-fajr').textContent = `${row[3]} begins · ${row[4]} jamāʿah`;
     document.getElementById('s-zuhr').textContent = `${row[6]} begins · ${row[7]} jamāʿah`;
     document.getElementById('s-asr').textContent = `${row[8]} begins · ${row[9]} jamāʿah`;
