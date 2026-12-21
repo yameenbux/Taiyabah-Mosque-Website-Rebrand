@@ -161,7 +161,7 @@ const db = createClient(
 // The donate page's own vocabulary. Kept here rather than inferred, so that a
 // stray client_reference_id cannot talk this function into creating donations
 // out of somebody else's payment.
-const PURPOSES = ["general", "sadaqah", "lillah", "newbuild"];
+const PURPOSES = ["general", "sadaqah", "lillah", "newbuild", "ramadan_foodbank"];
 
 /* The safety net, and the only way money that cannot be matched is ever seen
    by a human. It goes through a function because admin_audit has a masjid_id
