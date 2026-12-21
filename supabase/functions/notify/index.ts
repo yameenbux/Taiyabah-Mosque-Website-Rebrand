@@ -89,6 +89,12 @@ const SMTP_USER  = Deno.env.get("SMTP_USER")     ?? "";
 const SMTP_PASS  = Deno.env.get("SMTP_PASS")     ?? "";
 const MAIL_FROM  = Deno.env.get("MAIL_FROM")     ?? SMTP_USER;
 const MAIL_TO    = Deno.env.get("MAIL_TO")       ?? "";
+//  Iʿtikāf bookings go to their own inbox, not the general office list, and
+//  the person's confirmation invites a reply there. A masjid address on the
+//  masjid's own one.com domain, so From and Reply-To are both authentic — no
+//  third-party sending domain to verify. Overridable by a secret, defaulted
+//  so the function works the moment it is deployed.
+const BOOKINGS_TO = Deno.env.get("BOOKINGS_TO")  ?? "bookings@taiyabahmosque.co.uk";
 const PORTAL_URL = Deno.env.get("PORTAL_URL")    ?? "";
 const SELF_URL   = Deno.env.get("SUPABASE_URL")  ?? "";
 
@@ -123,7 +129,8 @@ const portalFrontDoor = () => {
    Implicit TLS on 465 by default rather than STARTTLS on 587: it is one fewer
    negotiation to go wrong, and one.com supports both.
    --------------------------------------------------------------------------- */
-async function send(to: string[], subject: string, html: string, text: string) {
+async function send(to: string[], subject: string, html: string, text: string,
+                    replyTo?: string) {
   if (!to.length) return { ok: false, why: "no recipient" };
 
   const client = new SMTPClient({
@@ -142,6 +149,11 @@ async function send(to: string[], subject: string, html: string, text: string) {
       await client.send({
         from: MAIL_FROM.includes("<") ? MAIL_FROM : `Taiyabah Masjid <${MAIL_FROM}>`,
         to: address,
+        //  A Reply-To only where one is given. A booking confirmation points
+        //  the person at the inbox that handles it; everything else is left
+        //  to reply to From, which is the behaviour every other message has
+        //  always had.
+        ...(replyTo ? { replyTo } : {}),
         subject,
         content: text,
         html,
@@ -186,6 +198,18 @@ export function toEvent(body: Record<string, unknown>): Event | null {
       name: r.contact_name as string,
       phone: r.contact_phone as string,
       email: r.contact_email as string,
+    };
+  }
+
+  if (body.type === "INSERT" && body.table === "itikaf_bookings") {
+    const r = (body.record ?? {}) as Record<string, unknown>;
+    return {
+      kind: "itikaf_booked",
+      reference: r.reference as string,
+      name: r.name as string,
+      phone: r.phone as string,
+      email: r.email as string,
+      outcome: r.outcome as string,
     };
   }
 
@@ -570,9 +594,17 @@ Deno.serve(async (req) => {
 
   const results: string[] = [];
 
+  //  Iʿtikāf is handled by its own inbox. Its office copy goes to BOOKINGS_TO
+  //  rather than the general office list, and both messages carry a Reply-To
+  //  there so a reply reaches the people who run the bookings. Every other
+  //  kind keeps the behaviour it has always had: office list, no Reply-To.
+  const isBooking    = event.kind === "itikaf_booked";
+  const officeTo     = isBooking ? [BOOKINGS_TO] : officeList();
+  const bookingReply = isBooking ? BOOKINGS_TO : undefined;
+
   const office = officeMessage(event);
   if (office) {
-    const r = await send(officeList(), office.subject, office.html, office.text);
+    const r = await send(officeTo, office.subject, office.html, office.text, bookingReply);
     results.push(`office:${r.ok ? "sent" : r.why}`);
     if (!r.ok) {
       await recordFailure(event.kind, event.reference ?? null, "office", r.why);
@@ -582,7 +614,7 @@ Deno.serve(async (req) => {
   // Only ever to the address this person gave, about their own booking.
   const theirs = publicMessage(event);
   if (theirs && event.email) {
-    const r = await send([event.email], theirs.subject, theirs.html, theirs.text);
+    const r = await send([event.email], theirs.subject, theirs.html, theirs.text, bookingReply);
     results.push(`hirer:${r.ok ? "sent" : r.why}`);
     if (!r.ok) {
       // Deliberately not logging which address. The failure needs recording;

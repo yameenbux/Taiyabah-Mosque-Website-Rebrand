@@ -153,13 +153,67 @@ Deno.test("NO EMAIL EVER CONTAINS THE HIRER'S ADDRESS", () => {
   const withAddress = { ...HALL } as Event & { address: string };
   withAddress.address = "12 Astley Street, Bolton";
   for (const kind of ["deposit_paid", "refund_due", "nikah_requested",
-                      "nikah_fee_paid", "charity_requested"] as const) {
+                      "nikah_fee_paid", "charity_requested", "itikaf_booked"] as const) {
     const o = officeMessage({ ...withAddress, kind });
     const p = publicMessage({ ...withAddress, kind });
     for (const m of [o, p]) {
       if (!m) continue;
       assert(!m.html.includes("Astley Street"), `${kind}: address leaked into the HTML`);
       assert(!m.text.includes("Astley Street"), `${kind}: address leaked into the text`);
+    }
+  }
+});
+
+/* --------------------------------------------------------- iʿtikāf ------ */
+
+const ITIKAF: Event = {
+  kind: "itikaf_booked",
+  reference: "IT-27-0005",
+  name: "Ismail Vali",
+  phone: "07700 900321",
+  email: "ismail@example.test",
+  outcome: "place",
+};
+
+Deno.test("iʿtikāf place: office is told it is BOOKED, with who to reach", () => {
+  const m = officeMessage(ITIKAF)!;
+  assert(/booking/i.test(m.subject), "subject names it a booking");
+  assert(!/waiting/i.test(m.subject), "a place is not the waiting list");
+  assert(m.html.includes("07700 900321"), "the office needs the phone");
+  assert(m.html.includes("ismail@example.test"), "and the email");
+  assert(m.html.includes("IT-27-0005"), "and the reference");
+});
+
+Deno.test("iʿtikāf waiting: the office copy SHOUTS waiting list", () => {
+  const m = officeMessage({ ...ITIKAF, outcome: "waiting" })!;
+  assert(/waiting list/i.test(m.subject), "subject says waiting list");
+  assert(/waiting list/i.test(m.html), "and the body says so");
+  const place = officeMessage(ITIKAF)!;
+  assert(!/waiting list/i.test(place.subject), "a place must not say waiting");
+});
+
+Deno.test("iʿtikāf place confirmation: reserved, check junk, what to bring", () => {
+  const m = publicMessage(ITIKAF)!;
+  assert(/reserved/i.test(m.subject), "subject says the place is reserved");
+  assert(/junk/i.test(m.html) && /junk/i.test(m.text), "tells them to check junk");
+  assert(/bring/i.test(m.html), "carries a what-to-bring checklist");
+  assert(m.html.includes("IT-27-0005"), "and the reference");
+});
+
+Deno.test("iʿtikāf waiting confirmation: says waiting, promises nothing", () => {
+  const m = publicMessage({ ...ITIKAF, outcome: "waiting" })!;
+  assert(/waiting list/i.test(m.subject), "subject says waiting list");
+  assert(/waiting list/i.test(m.html), "and the body");
+  assert(!/reserved/i.test(m.html), "a waiting-list name is not a reserved place");
+});
+
+Deno.test("iʿtikāf subject lines are ASCII, diacritics and all", () => {
+  for (const o of ["place", "waiting"] as const) {
+    for (const m of [officeMessage({ ...ITIKAF, outcome: o }),
+                     publicMessage({ ...ITIKAF, outcome: o })]) {
+      assert(m, "a message is returned");
+      assert([...m!.subject].every((c) => c.charCodeAt(0) < 128),
+        `subject not ASCII for ${o}`);
     }
   }
 });

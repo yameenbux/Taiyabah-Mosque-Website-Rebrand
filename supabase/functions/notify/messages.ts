@@ -24,6 +24,13 @@ export type Kind =
   | "refund_due"
   | "nikah_requested"
   | "nikah_fee_paid"
+  //  AN IʿTIKĀF BOOKING (db/187). The whole of the last ten nights, brothers
+  //  only, a fixed number of places. The database decides place vs waiting and
+  //  puts it in `outcome`; both the office copy and the person's confirmation
+  //  say which. The person's email carries what to prepare and bring, because
+  //  there is no portal for them and the office would otherwise field the same
+  //  questions twenty times over.
+  | "itikaf_booked"
   | "membership_paid"
   | "charity_requested"
   | "admission_requested"
@@ -62,6 +69,7 @@ export interface Event {
   email?: string | null;          // where a confirmation may be sent
   amount_p?: number | null;
   slot?: string | null;           // nikāḥ prayer slot
+  outcome?: string | null;        // iʿtikāf: 'place' or 'waiting', decided by the DB
   reason?: string | null;         // why a refund is owed
   portal?: string | null;         // link to the right portal page
 
@@ -742,6 +750,51 @@ export function officeMessage(e: Event): Message | null {
     };
   }
 
+  if (e.kind === "itikaf_booked") {
+    //  A CONFIRMED PLACE, OR A WAITING-LIST NAME. The database decided which
+    //  against the number of places, the same way course_registrations does —
+    //  so the subject line and the first row say it plainly, because the two
+    //  need working differently: a place needs nothing until the nights begin,
+    //  a waiting-list name needs ringing if one comes free.
+    const waiting = e.outcome === "waiting";
+    const rows: [string, string][] = [
+      ["Outcome", waiting
+        ? "<strong>WAITING LIST — the places were full</strong>"
+        : "<strong>Place booked</strong>"],
+      ["Name", `<strong>${esc(e.name ?? "")}</strong>`],
+      ["Phone", phoneCell],
+      ["Email", esc(e.email ?? "")],
+      ["Reference", esc(ref)],
+    ];
+    return {
+      subject: ascii(
+        `Iʿtikāf ${waiting ? "WAITING LIST" : "booking"} - ${e.name ?? ""} (${ref})`),
+      html: shell(
+        waiting ? "Someone has joined the iʿtikāf waiting list"
+                : "Someone has booked an iʿtikāf place",
+        waiting
+          ? "The places were already full, so this person is on the " +
+            "<strong>waiting list</strong>. Ring them if a place comes free; " +
+            "they have been told they are waiting."
+          : "A <strong>place is booked</strong> for the last ten nights. They " +
+            "have had a confirmation by email with what to bring. Nothing is " +
+            "needed from the office until the nights begin — this is the record.",
+        rows,
+        "Bookings are managed on the iʿtikāf list. Reply to the booker, or ring " +
+        "them, from the details above."),
+      text: plain(
+        waiting ? "Someone has joined the iʿtikāf waiting list"
+                : "Someone has booked an iʿtikāf place",
+        waiting
+          ? "The places were full, so this person is on the WAITING LIST. Ring " +
+            "them if a place comes free; they have been told they are waiting."
+          : "A PLACE IS BOOKED for the last ten nights. They have had a " +
+            "confirmation by email. This is the office's record.",
+        rows,
+        "Bookings are managed on the iʿtikāf list."),
+    };
+  }
+
   if (e.kind === "charity_requested") {
     // THE PAID ANSWER IS IN THE SUBJECT LINE, NOT BURIED IN A TABLE.
     // On the paper form it is a tick in a box on page one that nobody reads
@@ -1334,6 +1387,75 @@ export function publicMessage(e: Event): Message | null {
         rows,
         "Keep this email; the reference is how the office finds your booking. " +
         "The balance is due 30 days before. Questions: 01204 535 997."),
+    };
+  }
+
+  if (e.kind === "itikaf_booked") {
+    const waiting = e.outcome === "waiting";
+
+    if (waiting) {
+      const rows: [string, string][] = [
+        ["Your reference", `<strong>${esc(ref)}</strong>`],
+      ];
+      return {
+        subject: ascii(`You are on the iʿtikāf waiting list - ${ref}`),
+        html: shell(
+          "You are on the waiting list",
+          "Thank you. The places for iʿtikāf this Ramadan were already full, so " +
+          "you are on the <strong>waiting list</strong>. If a place comes free, " +
+          "the office will call you.",
+          rows,
+          "Keep this email — the office will ask for the reference above. If your " +
+          "plans change, let us know on 01204&nbsp;535&nbsp;997 so we can plan " +
+          "around it."),
+        text: plain(
+          "You are on the waiting list",
+          "Thank you. The places for iʿtikāf this Ramadan were already full, so " +
+          "you are on the WAITING LIST. If a place comes free, the office will call you.",
+          rows,
+          "Keep this email — the office will ask for the reference. 01204 535 997."),
+      };
+    }
+
+    //  A CONFIRMED PLACE. This is the one booking confirmation that carries a
+    //  checklist, because the person has no portal to read and the office
+    //  would otherwise answer the same questions many times over. What a
+    //  person BRINGS is safe to list; what the MASJID provides is framed as
+    //  the office will confirm, because the exact arrangements are the
+    //  committee's to set each year and this email must not invent them.
+    const rows: [string, string][] = [
+      ["Your reference", `<strong>${esc(ref)}</strong>`],
+      ["When", "The last ten nights of Ramadan — entered after Maghrib on the "
+             + "20th and kept to the end, brothers only."],
+      ["What to bring", "bedding or a sleeping bag and a pillow, a prayer mat, a "
+             + "towel, toiletries, enough modest clothing for the ten nights, your "
+             + "own muṣḥaf, any medication you take, and a water bottle."],
+      ["What the masjid will confirm", "where to come and when, and the "
+             + "arrangements for suḥūr and ifṭār. The office sends these before the "
+             + "nights begin."],
+      ["Please don’t bring", "anything valuable, or anything that needs cooking. "
+             + "If you may need to leave during the ten nights, speak to the office first."],
+    ];
+    return {
+      subject: ascii(`Your iʿtikāf place is reserved - ${ref}`),
+      html: shell(
+        "Your place is reserved",
+        "Your place for iʿtikāf this Ramadan is <strong>reserved</strong>, in shā’ " +
+        "Allāh — the whole of the last ten nights. <strong>Please check your " +
+        "email, including your junk folder</strong>, for what to prepare and bring.",
+        rows,
+        "Keep this email — the office will ask for the reference above. If you can " +
+        "no longer take your place, please tell us on 01204&nbsp;535&nbsp;997 or " +
+        "reply to this email, so it can go to someone on the waiting list."),
+      text: plain(
+        "Your place is reserved",
+        "Your place for iʿtikāf this Ramadan is RESERVED, in sha Allah — the whole " +
+        "of the last ten nights. Please check your email, including your junk " +
+        "folder, for what to prepare and bring.",
+        rows,
+        "Keep this email — the office will ask for the reference. If you can no " +
+        "longer take your place, tell us on 01204 535 997 so it can go to someone " +
+        "on the waiting list."),
     };
   }
 
