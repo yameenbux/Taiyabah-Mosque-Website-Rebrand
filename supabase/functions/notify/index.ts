@@ -201,6 +201,19 @@ export function toEvent(body: Record<string, unknown>): Event | null {
     };
   }
 
+  if (body.type === "INSERT" && body.table === "app_issues") {
+    const r = (body.record ?? {}) as Record<string, unknown>;
+    return {
+      kind: "app_issue_reported",
+      device: r.device as string,
+      os_version: r.os_version as string,
+      app_version: r.app_version as string,
+      app_screen: r.screen as string,
+      issue_note: r.note as string,
+      log: r.log as string,
+    };
+  }
+
   if (body.type === "INSERT" && body.table === "itikaf_bookings") {
     const r = (body.record ?? {}) as Record<string, unknown>;
     return {

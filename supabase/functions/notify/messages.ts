@@ -31,6 +31,12 @@ export type Kind =
   //  there is no portal for them and the office would otherwise field the same
   //  questions twenty times over.
   | "itikaf_booked"
+  //  A PROBLEM REPORTED FROM THE APP (app_issues). Someone used Help → Report
+  //  a problem. The office/developer is told so a report no longer sits unread
+  //  in a table. It carries the device, the OS, the app version, the screen,
+  //  the breadcrumb log and the words they typed — never a name or number,
+  //  because the app does not collect them (see report-problem.jsx).
+  | "app_issue_reported"
   | "membership_paid"
   | "charity_requested"
   | "admission_requested"
@@ -71,6 +77,15 @@ export interface Event {
   slot?: string | null;           // nikāḥ prayer slot
   outcome?: string | null;        // iʿtikāf: 'place' or 'waiting', decided by the DB
   reason?: string | null;         // why a refund is owed
+
+  // A problem reported from the app (app_issues). Diagnostics only — no name
+  // or number, because report-problem.jsx never collects them.
+  device?: string | null;         // phone model, e.g. "SM-G991B"
+  os_version?: string | null;     // e.g. "Android 15"
+  app_version?: string | null;    // e.g. "2.4.1"
+  app_screen?: string | null;     // the screen they reported from, e.g. "Help"
+  issue_note?: string | null;     // the words the person typed (may be empty)
+  log?: string | null;            // the breadcrumb trail of recent screens
   portal?: string | null;         // link to the right portal page
 
   // A masjid membership payment receipt, sent to the member who paid. The
@@ -792,6 +807,40 @@ export function officeMessage(e: Event): Message | null {
             "confirmation by email. This is the office's record.",
         rows,
         "Bookings are managed on the iʿtikāf list."),
+    };
+  }
+
+  if (e.kind === "app_issue_reported") {
+    const note = (e.issue_note || "").trim();
+    const log = (e.log || "").trim();
+    const rows: [string, string][] = [
+      ["Device", esc(e.device || "unknown")],
+      ["OS", esc(e.os_version || "unknown")],
+      ["App version", esc(e.app_version || "unknown")],
+      ["Screen", esc(e.app_screen || "unknown")],
+    ];
+    //  The breadcrumb trail, in the table so it needs no block element inside
+    //  the footer's paragraph. Short by design (the last couple of dozen steps).
+    if (log) rows.push(["Recent screens", esc(log).replace(/\n/g, "<br>")]);
+    return {
+      subject: ascii(`App problem reported - ${e.device || "a phone"}`),
+      html: shell(
+        "Someone reported a problem in the app",
+        note
+          ? `They used Help &rarr; Report a problem and wrote:<br><br>` +
+            `&ldquo;<strong>${esc(note).replace(/\n/g, "<br>")}</strong>&rdquo;`
+          : "They used Help &rarr; Report a problem but left the box empty — " +
+            "the details below are all there is.",
+        rows,
+        "No name or number is collected with a report, so this cannot be replied " +
+        "to directly — it is for diagnosis, the same privacy stance as a crash."),
+      text: plain(
+        "Someone reported a problem in the app",
+        note
+          ? `They used Help -> Report a problem and wrote:\n\n"${note}"`
+          : "They used Help -> Report a problem but left the box empty.",
+        rows,
+        "No name or number is collected with a report."),
     };
   }
 
