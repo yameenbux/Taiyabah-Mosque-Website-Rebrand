@@ -1,21 +1,21 @@
 {
   "APP_SHOT_DONATE_B64": {
-    "bytes": 22100,
+    "bytes": 18492,
     "file": "img/app-shot-donate.webp",
     "h": 700,
-    "w": 324
+    "w": 323
   },
   "APP_SHOT_LIVE_B64": {
-    "bytes": 11268,
+    "bytes": 9540,
     "file": "img/app-shot-live.webp",
     "h": 700,
-    "w": 324
+    "w": 323
   },
   "APP_SHOT_TIMES_B64": {
-    "bytes": 17194,
+    "bytes": 17494,
     "file": "img/app-shot-times.webp",
     "h": 700,
-    "w": 324
+    "w": 323
   },
   "ARTICLES_HERO_B64": {
     "bytes": 335342,
