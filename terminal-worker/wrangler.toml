@@ -11,7 +11,7 @@ SUPABASE_ANON_KEY = "sb_publishable_mOPuQKVP8WCTlBF2Qa1DVw_r_Tra5OO"
 
 # /take-payment/ is the only page allowed to call this Worker from a
 # browser. A request from any other origin gets no CORS headers back.
-ALLOWED_ORIGIN = "https://taiyabahwebsite.ysbdesigns.uk"
+ALLOWED_ORIGIN = "https://www.taiyabahmasjid.com"
 
 # Secrets are NOT set here. Add with:
 #   npx wrangler secret put STRIPE_SECRET_KEY
