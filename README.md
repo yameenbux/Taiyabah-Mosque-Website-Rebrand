@@ -225,8 +225,7 @@ index.html              GENERATED — do not edit
 
 _config.yml             what is in git but NOT on the web. Read it before
                         adding any file to the root.
-robots.txt              blocks all crawlers (staging)
-robots.live.txt         becomes robots.txt on launch day
+robots.txt              live: open to crawlers, points at sitemap.xml
 sitemap.xml
 og-image.jpg            link preview picture — must sit in the web ROOT
 favicon.ico             the girih star drawn at 16/32/48, not a shrunk logo
@@ -1246,6 +1245,7 @@ all genuinely new surface area, not a renumbering of what came before.
 | `184_a_login_from_the_family_screen` | The guardian half of `183`: adds `has_login` to each guardian in `madrasah_household_one()`'s return, computed from `madrasah_parent_logins`, so a family's page can offer `create_parent_login()` (119) the same way the staff screen now offers `create_teacher_login()`. |
 | `185_app_install_tracking` | A live count of app installs that have actually been opened, which the stores cannot give in real time. Adds the deny-all `app_installs` table (one row per device: a random anonymous id, platform, two-letter country, app version, first/last seen, opens — no name, account, IP or device id) and two `SECURITY DEFINER` functions: `app_seen()`, which the app calls once a day with the publishable key to upsert its own row, and `app_install_stats()`, a count-only readback gated to `verified_admin()`. The id is generated on the phone and identifies nobody, which is why an anonymous count is safe where the rest of this database is not. |
 | `186_installs_for_office` | Replaces `185`'s `app_install_stats()` with `installs_for_office()` — the same count-only readback (total, iOS/Android, active 7/30-day, new this week, country split) but following the usage pattern: granted to `service_role` only, no second gate, so the trustee admin panel can read it through the sender Worker the same way it reads `usage_for_office()`. The admin-gated function from `185` had no caller and is dropped. |
+| `187_itikaf_bookings_rate_limit` | Found during a post-go-live sanity check: `request_itikaf_place()` was the one public submission RPC with no rate-limit trigger (its only guard was a same-email duplicate check, which a varied email address walks straight past). Adds `rate_limit_by_contact()` (037), 3 per contact per 24h, matching every other public form. `itikaf_bookings` itself has no CREATE migration anywhere in this repository — this migration adds the missing trigger to the live schema as found, and does not attempt to reconstruct its origin. |
 
 **Read-only scripts, safe in the SQL editor:**
 `CHECK_retention.sql` answers what is about to be deleted and whether the jobs
@@ -1703,15 +1703,18 @@ In this order:
    pointing DNS, not after.
 3. Point `taiyabahmasjid.com` at the Pages site. The canonical tag and sitemap
    already name that domain.
-4. **Delete `robots.txt` and rename `robots.live.txt` to `robots.txt`.** Miss
-   this and the site works perfectly and never appears in Google. Doing it
-   *before* step 3 lets Google index the temporary address, after which the two
-   compete with each other.
+4. **Done, 24 December 2026.** `robots.txt` now allows crawlers and the
+   domain was pointed first, in the right order.
 5. Move `PORTAL_URL` in the Edge Function settings to the live address.
-6. **Transfer the Supabase project** — transfer, not migrate.
+   **Still outstanding as of 24 December 2026** — flagged in a post-go-live
+   check; nobody has updated it yet.
+6. **Transfer the Supabase project** — transfer, not migrate. **Still
+   outstanding as of 24 December 2026**, along with step 2.
 
 Stripe and the domain are already in the masjid's name. GitHub and Supabase are
-not, which is what steps 2 and 6 fix.
+not, which is what steps 2 and 6 fix. Step 2 should have happened before step
+3 (DNS was pointed 24 December 2026, without it) — noted here rather than
+silently left for the next person to notice.
 
 ---
 
