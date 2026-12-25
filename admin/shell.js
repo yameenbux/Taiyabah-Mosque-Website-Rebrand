@@ -159,6 +159,15 @@
       { key: "courses",     href: "courses/",     icon: "book",   name: "Adult classes",
         needs: ["admin"],
         what: "Offer a place from the waiting list, record who came, and change what the website says about a class" },
+      /*  A SEPARATE ROW FROM ADULT CLASSES, not folded into it — the children's
+          programme is run and registered differently, and the committee asked
+          for it kept apart. ADMIN ONLY, never hall_office: db/190 holds a
+          child's special-category (health) data, and child-classes/app.js's
+          canSee() admits the same single role. admin_shell_test.py fails if
+          the two ever stop agreeing. */
+      { key: "childclasses", href: "child-classes/", icon: "child", name: "Children\u2019s classes",
+        needs: ["admin"],
+        what: "Read who has registered a child for the Deeni Children\u2019s Programme, download the list, and action an erasure request" },
       /*  admin OR hall_office, because volunteers/app.js admits both and has
           since it was written. This said ["admin"] for a fortnight, so the
           hall office saw Food Bank volunteers on the Admin Centre home and
