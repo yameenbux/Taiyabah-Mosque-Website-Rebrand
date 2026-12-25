@@ -1,7 +1,7 @@
 # Where each file goes
 
 **There is no upload step any more.** GitHub Pages serves this repository from
-its root at `taiyabahwebsite.ysbdesigns.uk`, so **committing and pushing IS
+its root at `www.taiyabahmasjid.com`, so **committing and pushing IS
 deploying**. Nothing is copied anywhere by hand.
 
 That has one consequence that is easy to miss: *everything in the repository is

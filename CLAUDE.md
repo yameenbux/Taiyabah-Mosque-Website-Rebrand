@@ -223,12 +223,9 @@ wrote the file, or that emails arrive because the server accepted them —
 `docs/GO-LIVE.md` is the live checklist and is ordered by what breaks if you
 skip it. Read it before starting anything; it is more current than this file.
 
-The two things most likely to bite:
+The thing most likely to bite:
 
-1. **`CNAME` says `taiyabahwebsite.ysbdesigns.uk`; the site says
-   `taiyabahmasjid.com` in 17 places**, including the privacy notice printed for
-   330 families. Fix the domain before any letter goes out.
-2. **Raising a safeguarding concern works; reading concerns does not exist.**
+1. **Raising a safeguarding concern works; reading concerns does not exist.**
    There is no triage screen — only a database query. A report nobody reads is
    worse than no button, because the teacher believes they have discharged their
    duty.
