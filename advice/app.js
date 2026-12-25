@@ -176,7 +176,7 @@
     }
 
     function say(msg) {
-      var box = el("adv-error");
+      var box = el("iq-error");
       if (!box) return;
       if (!msg) { box.hidden = true; box.textContent = ""; return; }
       box.textContent = msg;
@@ -196,15 +196,15 @@
           "given the role, sign out and back in — and the second step is required, " +
           "so finish that first. If it still refuses, ask the masjid administrator " +
           "to check your account.");
-      el("adv-list").innerHTML = "";
-      el("adv-one").hidden = true;
-      el("adv-one").innerHTML = "";
+      el("iq-list").innerHTML = "";
+      el("iq-one").hidden = true;
+      el("iq-one").innerHTML = "";
     }
 
     // --- the list -----------------------------------------------------------
     function load() {
       say("");
-      el("adv-list").innerHTML = '<p class="adv-empty">Loading…</p>';
+      el("iq-list").innerHTML = '<p class="iq-empty">Loading…</p>';
       return sb.rpc("imam_advice_list").then(function (res) {
         if (res.error) throw res.error;
         var d = res.data || {};
@@ -213,13 +213,13 @@
         drawRetain();
         drawList();
       }).catch(function (err) {
-        el("adv-list").innerHTML = "";
+        el("iq-list").innerHTML = "";
         say("Couldn't load the questions. " + (err.message || "Please try again."));
       });
     }
 
     function drawRetain() {
-      var box = el("adv-retain");
+      var box = el("iq-retain");
       if (!box) return;
       box.innerHTML =
         "A question is deleted twelve months after the last thing happened on it, " +
@@ -229,13 +229,13 @@
     }
 
     function drawList() {
-      el("adv-one").hidden = true;
-      el("adv-one").innerHTML = "";
-      var box = el("adv-list");
+      el("iq-one").hidden = true;
+      el("iq-one").innerHTML = "";
+      var box = el("iq-list");
       box.hidden = false;
 
       if (!rows.length) {
-        box.innerHTML = '<p class="adv-empty">Nothing is waiting. When somebody sends a ' +
+        box.innerHTML = '<p class="iq-empty">Nothing is waiting. When somebody sends a ' +
                         'question from the app it appears here, and you are emailed to say so.</p>';
         return;
       }
@@ -245,29 +245,29 @@
       for (i = 0; i < rows.length; i++) { if (rows[i].state === "open") waiting++; }
 
       var head = waiting
-        ? "<p class=\"adv-lead\"><strong>" + waiting +
+        ? "<p class=\"iq-lead\"><strong>" + waiting +
           (waiting === 1 ? " question is" : " questions are") +
           " waiting for an answer.</strong> The oldest is at the top.</p>"
-        : "<p class=\"adv-lead\">Everything here has been answered.</p>";
+        : "<p class=\"iq-lead\">Everything here has been answered.</p>";
 
       var html = head;
       for (i = 0; i < rows.length; i++) {
         var r = rows[i];
         var state = r.state === "open" ? "open" : (r.state === "answered" ? "answered" : "");
         html +=
-          '<button type="button" class="adv-row' + (r.unread ? " unread" : "") +
+          '<button type="button" class="iq-row' + (r.unread ? " unread" : "") +
             '" data-id="' + esc(r.id) + '">' +
-            '<span class="adv-top">' +
-              '<span class="adv-subj">' + esc(r.subject) + '</span>' +
-              '<span class="adv-state ' + state + '">' +
+            '<span class="iq-top">' +
+              '<span class="iq-subj">' + esc(r.subject) + '</span>' +
+              '<span class="iq-state ' + state + '">' +
                 (r.state === "open" ? "waiting" : esc(r.state)) + '</span>' +
             '</span>' +
-            (r.preview ? '<span class="adv-preview">' + esc(r.preview) + '</span>' : '') +
-            '<span class="adv-top">' +
-              '<span class="adv-ref">' + esc(r.reference) + '</span>' +
-              '<span class="adv-when">came in ' + esc(when(r.submitted_at)) + '</span>' +
+            (r.preview ? '<span class="iq-preview">' + esc(r.preview) + '</span>' : '') +
+            '<span class="iq-top">' +
+              '<span class="iq-ref">' + esc(r.reference) + '</span>' +
+              '<span class="iq-when">came in ' + esc(when(r.submitted_at)) + '</span>' +
               (Number(r.answers) > 0
-                ? '<span class="adv-when">' + Number(r.answers) +
+                ? '<span class="iq-when">' + Number(r.answers) +
                   (Number(r.answers) === 1 ? ' reply sent' : ' replies sent') + '</span>'
                 : '') +
             '</span>' +
@@ -284,35 +284,35 @@
     // --- one request --------------------------------------------------------
     function openOne(id) {
       say("");
-      el("adv-list").hidden = true;
-      var box = el("adv-one");
+      el("iq-list").hidden = true;
+      var box = el("iq-one");
       box.hidden = false;
-      box.innerHTML = '<p class="adv-empty">Opening…</p>';
+      box.innerHTML = '<p class="iq-empty">Opening…</p>';
 
       sb.rpc("imam_advice_read", { p_request: id }).then(function (res) {
         if (res.error) throw res.error;
         var d = res.data || {};
-        if (d.allowed === false) { el("adv-list").hidden = false; refused(); return; }
+        if (d.allowed === false) { el("iq-list").hidden = false; refused(); return; }
         open = d;
         drawOne(d, null);
       }).catch(function (err) {
         box.hidden = true;
-        el("adv-list").hidden = false;
+        el("iq-list").hidden = false;
         say("Couldn't open that question. " + (err.message || "Please try again."));
       });
     }
 
     function drawOne(d, note) {
-      var box = el("adv-one");
+      var box = el("iq-one");
       var tel = String(d.phone || "").replace(/\s/g, "");
       var html =
-        '<button type="button" class="adv-back" id="adv-back">&larr; All questions</button>' +
-        '<div class="adv-top">' +
-          '<span class="adv-subj">' + esc(d.subject) + '</span>' +
-          '<span class="adv-state ' + (d.state === "open" ? "open" : "answered") + '">' +
+        '<button type="button" class="iq-back" id="iq-back">&larr; All questions</button>' +
+        '<div class="iq-top">' +
+          '<span class="iq-subj">' + esc(d.subject) + '</span>' +
+          '<span class="iq-state ' + (d.state === "open" ? "open" : "answered") + '">' +
             (d.state === "open" ? "waiting" : esc(d.state)) + '</span>' +
         '</div>' +
-        '<p class="adv-when">' + esc(d.reference) + ' &middot; came in ' +
+        '<p class="iq-when">' + esc(d.reference) + ' &middot; came in ' +
           esc(fullWhen(d.submitted_at)) + ' (' + esc(when(d.submitted_at)) + ')</p>' +
 
         /*  THE PHONE NUMBER IS A LINK AND IT IS FIRST.
@@ -320,40 +320,40 @@
             arrives here should be answered by ringing somebody rather than by
             writing to them, and an imam who has to copy a number out by hand
             will write instead. */
-        '<div class="adv-who">' +
+        '<div class="iq-who">' +
           '<span>' + esc(d.name) + '</span>' +
           (tel ? '<a href="tel:' + esc(tel) + '">' + esc(d.phone) + '</a>' : '') +
           (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + '</a>' : '') +
         '</div>' +
 
-        '<div class="adv-q">' + esc(d.question) + '</div>';
+        '<div class="iq-q">' + esc(d.question) + '</div>';
 
       var answers = d.answers || [];
       var i;
       for (i = 0; i < answers.length; i++) {
-        html += '<div class="adv-ans"><em>You replied ' +
+        html += '<div class="iq-ans"><em>You replied ' +
                 esc(fullWhen(answers[i].created_at)) + '</em>' +
                 esc(answers[i].body) + '</div>';
       }
 
       html +=
-        '<div class="adv-write">' +
-          '<label for="adv-body">' +
+        '<div class="iq-write">' +
+          '<label for="iq-body">' +
             (answers.length ? "Write again" : "Your answer") +
           '</label>' +
-          '<textarea id="adv-body" maxlength="' + MAX + '" placeholder="Assalamu alaikum…"></textarea>' +
-          '<p class="adv-count" id="adv-count"></p>' +
-          '<div class="adv-acts">' +
-            '<button type="button" class="btn btn-gold" id="adv-send">Send this answer</button>' +
+          '<textarea id="iq-body" maxlength="' + MAX + '" placeholder="Assalamu alaikum…"></textarea>' +
+          '<p class="iq-count" id="iq-count"></p>' +
+          '<div class="iq-acts">' +
+            '<button type="button" class="btn btn-gold" id="iq-send">Send this answer</button>' +
             (d.state === "closed"
               ? ''
-              : '<button type="button" class="btn btn-ghost" id="adv-close">Nothing more to say</button>') +
+              : '<button type="button" class="btn btn-ghost" id="iq-close">Nothing more to say</button>') +
           '</div>' +
           /*  WHAT PRESSING THE BUTTON ACTUALLY DOES, before it is pressed.
               Including the one thing an imam would not guess: the reply goes
               out under the masjid's address and the person cannot write back
               to it. */
-          '<p class="adv-lead" style="margin-top:11px">What you write is emailed to ' +
+          '<p class="iq-lead" style="margin-top:11px">What you write is emailed to ' +
             esc(d.name) + ' at the address they gave, from the masjid&rsquo;s own address. ' +
             'They <strong>cannot reply to it</strong> &mdash; the email tells them to send ' +
             'another question from the app quoting ' + esc(d.reference) + ', or to ring the ' +
@@ -361,33 +361,33 @@
             'what you said.</p>' +
         '</div>';
 
-      if (note) html += '<div class="adv-sent">' + note + '</div>';
+      if (note) html += '<div class="iq-sent">' + note + '</div>';
 
       box.innerHTML = html;
 
-      el("adv-back").addEventListener("click", function () {
+      el("iq-back").addEventListener("click", function () {
         open = null;
-        el("adv-list").hidden = false;
+        el("iq-list").hidden = false;
         load();
       });
 
-      var body  = el("adv-body");
-      var count = el("adv-count");
+      var body  = el("iq-body");
+      var count = el("iq-count");
       function tally() {
         var n = body.value.length;
         count.textContent = n + " of " + MAX + " characters";
-        count.className = n >= MAX ? "adv-count over" : "adv-count";
+        count.className = n >= MAX ? "iq-count over" : "iq-count";
       }
       body.addEventListener("input", tally);
       tally();
 
-      el("adv-send").addEventListener("click", function () { send(d, this); });
-      var closeBtn = el("adv-close");
+      el("iq-send").addEventListener("click", function () { send(d, this); });
+      var closeBtn = el("iq-close");
       if (closeBtn) closeBtn.addEventListener("click", function () { shut(d, this); });
     }
 
     function send(d, btn) {
-      var body = el("adv-body");
+      var body = el("iq-body");
       var text = body.value.replace(/^\s+|\s+$/g, "");
       if (!text) {
         say("There is nothing to send — write your answer first.");
@@ -448,7 +448,7 @@
         if (res.error) throw res.error;
         if ((res.data || {}).allowed === false) { refused(); return; }
         open = null;
-        el("adv-list").hidden = false;
+        el("iq-list").hidden = false;
         load();
       }).catch(function (err) {
         btn.disabled = false;
@@ -463,9 +463,9 @@
       //  One listener on the container rather than one per row, because the
       //  rows are redrawn after every change and per-row listeners would
       //  either leak or quietly stop working.
-      el("adv-list").addEventListener("click", function (e) {
+      el("iq-list").addEventListener("click", function (e) {
         var row = e.target;
-        while (row && row !== this && !(row.className && String(row.className).indexOf("adv-row") !== -1)) {
+        while (row && row !== this && !(row.className && String(row.className).indexOf("iq-row") !== -1)) {
           row = row.parentNode;
         }
         if (!row || row === this) return;
@@ -476,7 +476,7 @@
 
     return {
       mount: function (identity) {
-        var panel    = el("adv-panel");
+        var panel    = el("iq-panel");
         var noaccess = el("app-noaccess");
         if (!canSee(identity)) {
           if (panel) panel.hidden = true;
