@@ -118,7 +118,7 @@
   var screens = (function () {
     "use strict";
 
-    var FOYER_URL = "https://taiyabahscreens.ysbdesigns.uk/foyer-content.json";
+    var FOYER_URL = "https://screens.taiyabahmasjid.com/foyer-content.json";
     var STRIPE_RE = /^https:\/\/(buy|donate)\.stripe\.com\/[A-Za-z0-9]+$/;   // build.py's DONATE_LINK, copied
 
     var OCC_KEYS = ["ramadan", "eidFitr", "eidAdha"];
@@ -138,7 +138,7 @@
        embedded (window !== window.top) and, instead of fetching the live
        file, listens for a draft posted from this origin — see
        src/shared/frame.js's wirePreview() in the screens repo. */
-    var SCREENS_ORIGIN = "https://taiyabahscreens.ysbdesigns.uk";
+    var SCREENS_ORIGIN = "https://screens.taiyabahmasjid.com";
     var PREVIEW_PAGES = {
       foyerLand: "foyer.html", foyerPort: "foyervertical.html",
       hallLand: "timetable.html", hallPort: "timetablevertical.html"

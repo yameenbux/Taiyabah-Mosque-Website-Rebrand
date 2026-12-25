@@ -99,7 +99,7 @@ def open_page(browser, width=1400, height=1000):
         url = route.request.url
         if url.endswith("foyer-content.json"):
             route.fulfill(status=200, content_type="application/json", body=json.dumps(FOYER_CONTENT))
-        elif "taiyabahscreens.ysbdesigns.uk" in url:
+        elif "screens.taiyabahmasjid.com" in url:
             route.fulfill(status=200, content_type="text/html", body="<!doctype html><html><body>stub</body></html>")
         else:
             route.continue_()
