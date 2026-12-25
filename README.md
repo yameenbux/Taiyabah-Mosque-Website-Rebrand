@@ -116,6 +116,7 @@ Three surfaces, one sign-in, one database.
 | **`take-payment/`** | **Take a payment** — connects the masjid's own Stripe Terminal card reader (via `terminal-worker/`) and takes an in-person donation, branded as Taiyabah Masjid rather than a third party's software. |
 | **`volunteers/`** | **Food bank volunteers** — who offered, who has been rung. |
 | **`vacancy-applications/`** | **Vacancy applications** — who has applied through the Vacancies page under Services, before any role is actually open. Admin only, not `hall_office` — recruitment is the committee's own decision, unlike the food bank rota just above. |
+| **`child-classes/`** | **Children's classes** — who has registered a child for the Deeni Children's Programme: the group, age and address, the health flags in full, and the emergency contact. Admin only, never `hall_office` — this is a child's health data. A separate row from Adult classes, run and registered differently. |
 | **`collections/`** | **Charity collections** — chanda requests from outside charities. Flags a paid collector and two charities booked for one day. |
 | **`collection/`** | A four-line redirect, nothing else. `taiyabahmasjid.com/collection` → `/#collection`, because this link is read out on the phone and the hash is the part people drop. |
 | **`advice/`** | **The imam's advice** — the inbox for questions put to the imams from the phone app. The only screen behind `verified_imam()`, which does **not** fall back to `is_admin()`: holding `admin` does not open it. |

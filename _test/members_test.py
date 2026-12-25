@@ -174,7 +174,14 @@ def run():
         check("no unexpected error on load", not pg.is_visible("#fx-error"),
               pg.inner_text("#fx-error") if pg.is_visible("#fx-error") else None)
 
-        rail = pg.inner_text(".ashell")
+        #  inner_html, not inner_text: the rail now has enough rows (18, see
+        #  admin/shell.js's LONG_RAIL) that a group not containing the current
+        #  page opens collapsed by default for a first-time visitor — by
+        #  design, not a bug. "Hall Hire" is correctly in the markup and
+        #  correctly not in the rendered text until that group is opened.
+        #  This check is about which RAIL was drawn, not which groups happen
+        #  to be open, so it reads the markup rather than the visible text.
+        rail = pg.inner_html(".ashell")
         check("the SITE rail is drawn, not the madrasah one",
               "Donations" in rail and "Hall Hire" in rail)
         check("Membership itself is on the rail", "Membership" in rail)

@@ -295,10 +295,14 @@ with sync_playwright() as p:
     #  from AdminShell.visible() and this `want` list does not.
     #  `../vacancy-applications/` joined 26 November 2026 — who has applied
     #  through the Vacancies page, admin only (db/176).
+    #  `../child-classes/` joined 25 December 2026 — who has registered a
+    #  child for the Deeni Children's Programme, admin only, never
+    #  hall_office: db/190 holds a child's health data (db/190).
     want = ["../venue/", "../collections/", "../courses/", "../volunteers/",
             "../giftaid/", "../take-payment/", "../portal/", "../app/", "../notices/", "../rates/",
             "../times/", "../newbuild/", "../access/", "../health/",
-            "../ramadan-date/", "../members/", "../screens/", "../vacancy-applications/"]
+            "../ramadan-date/", "../members/", "../screens/", "../vacancy-applications/",
+            "../child-classes/"]
     check(sorted(hrefs) == sorted(want),
           "the wrong areas are on the dashboard.\n     missing: %r\n     extra:   %r"
           % (sorted(set(want) - set(hrefs)), sorted(set(hrefs) - set(want))))
@@ -307,7 +311,8 @@ with sync_playwright() as p:
                  "Take a payment",
                  "Food Bank", "Vacancy applications", "Madrasah", "Notifications & notices", "Notices",
                  "Hall hire charges", "Prayer timetable", "The new build page",
-                 "User access", "System health", "Ramadan date", "In-mosque displays"]:
+                 "User access", "System health", "Ramadan date", "In-mosque displays",
+                 "Children\u2019s classes"]:
         check(name in joined, "%r is missing from the areas" % name)
 
     # ---------------------------------------------------------------------
@@ -479,6 +484,8 @@ with sync_playwright() as p:
           "AN OFFICE ACCOUNT WAS DRAWN THE CARD READER: %r" % areas)
     check("Adult classes" not in areas, "an office account was drawn adult classes")
     check("Madrasah" not in areas, "an office account was drawn the madrasah portal")
+    check("Children\u2019s classes" not in areas,
+          "AN OFFICE ACCOUNT WAS DRAWN A CHILD'S HEALTH DATA: %r" % areas)
     check("User access" not in areas,
           "AN OFFICE ACCOUNT WAS DRAWN THE ACCESS SCREEN")
     check("Hall Hire" in areas, "an office account cannot see hall hire")
