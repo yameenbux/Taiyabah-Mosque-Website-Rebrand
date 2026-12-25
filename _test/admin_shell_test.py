@@ -92,6 +92,7 @@ SCREENS = {
     "app": "appsend",
     "advice": "advice",
     "vacancy-applications": "vacancies",
+    "child-classes": "childclasses",
 }
 
 #  What each role should be offered. Deliberately written out rather than
@@ -100,7 +101,7 @@ SCREENS = {
 #  self-consistent.
 EXPECTED = {
     "admin": ["Admin Centre", "Hall Hire & Nikāḥ", "Charity collections",
-              "Adult classes", "Food Bank volunteers", "Vacancy applications",
+              "Adult classes", "Children’s classes", "Food Bank volunteers", "Vacancy applications",
               "Donations", "Take a payment",
               #  MEMBERSHIP, added 13 November 2026 with members/. It is in
               #  Money rather than the madrasah because the register is the
@@ -245,6 +246,10 @@ ADMITS = {
     #  recruitment is the committee's decision, not a rota the hall office
     #  already runs — unlike volunteers/ just above.
     "vacancies":   ["admin"],                  # vacancy-applications/app.js canSee()
+    #  ADMIN ONLY, NOT hall_office. db/190 holds a child's special-category
+    #  (health) data; its own header and the migration's RLS say administrators
+    #  alone. child-classes/app.js's canSee() admits the same single role.
+    "childclasses": ["admin"],                 # child-classes/app.js canSee()
 }
 
 # ---------------------------------------------------------------- 1. wiring
