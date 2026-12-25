@@ -27,15 +27,17 @@
    Postgres and answers {allowed:false} to anybody else, so nothing here is a
    permission.
 
-   THE LIST SAYS WHETHER, THE RECORD SAYS WHAT
-   -------------------------------------------
-   imam_advice_list() returns the reference, the subject and the state. It does
-   NOT return the person's name, their number, their address or a word of what
-   they wrote — those arrive only from imam_advice_read(), one request at a
-   time, and that call writes an audit row saying somebody looked. So this
-   screen can sit open on a desk without the congregation's private questions
-   on it, which is the same rule the madrasah's list screens follow and matters
-   more here than anywhere.
+   THE LIST SAYS WHETHER AND A LINE OF WHAT, THE RECORD SAYS THE REST
+   -------------------------------------------------------------------
+   imam_advice_list() returns the reference, the subject, the state and (since
+   db/188) a short preview of the question — trimmed to about a line, so an
+   imam can triage without opening every one. It does NOT return the person's
+   name, their number, their address, or anything past that preview — those
+   arrive only from imam_advice_read(), one request at a time, and that call
+   writes an audit row saying somebody looked; reading the preview does not.
+   So this screen can sit open on a desk without the asker's name or contact
+   details on it, and without the whole of what they wrote — only enough to
+   tell which question is urgent.
 
    NO SEARCH BOX AND NO TABS, deliberately. Both exist on the other staff
    screens because those lists run to hundreds of rows. A search box over
@@ -260,6 +262,7 @@
               '<span class="adv-state ' + state + '">' +
                 (r.state === "open" ? "waiting" : esc(r.state)) + '</span>' +
             '</span>' +
+            (r.preview ? '<span class="adv-preview">' + esc(r.preview) + '</span>' : '') +
             '<span class="adv-top">' +
               '<span class="adv-ref">' + esc(r.reference) + '</span>' +
               '<span class="adv-when">came in ' + esc(when(r.submitted_at)) + '</span>' +
