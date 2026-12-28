@@ -652,13 +652,29 @@ async function notify(
 
   let payload: Record<string, unknown> | null = null;
 
+  // mark_deposit_paid() returns the hall_bookings row's own date and hire
+  // details alongside the status — see db/192. Without these the hall
+  // branch had nothing to put in booking_date, and every "booked and paid"
+  // and "refund owed" email showed "(no date)" and a generic "Whole day"
+  // regardless of what was actually booked.
+  const bookingName = [data?.first_name, data?.last_name]
+    .filter((x) => typeof x === "string" && x.trim())
+    .join(" ") || null;
+
   if (state === "paid") {
     payload = {
       kind: hall ? "deposit_paid" : "nikah_fee_paid",
       reference,
       amount_p: session.amount_total ?? null,
       email: hall ? (session.customer_details?.email ?? null) : null,
-      name: session.customer_details?.name ?? null,
+      name: hall ? (bookingName ?? session.customer_details?.name ?? null)
+                 : (session.customer_details?.name ?? null),
+      ...(hall ? {
+        booking_date: data?.booking_date ?? null,
+        hire_type: data?.hire_type ?? null,
+        halls_count: data?.halls_count ?? null,
+        phone: data?.phone ?? null,
+      } : {}),
     };
   } else if (state === "refund_due" || data?.duplicate_payment) {
     payload = {
@@ -668,6 +684,11 @@ async function notify(
       reason: data?.duplicate_payment
         ? "Paid twice — the first payment is the one on file"
         : "Paid for a date the masjid cannot give them",
+      ...(hall ? {
+        booking_date: data?.booking_date ?? null,
+        name: bookingName,
+        phone: data?.phone ?? null,
+      } : {}),
     };
   } else if (state === "unmatched") {
     payload = {
