@@ -726,12 +726,40 @@ window.TAIYABAH_PUBLIC = {
   .qr-mini img{width:50px;height:50px;border-radius:6px;background:#fff;padding:4px;display:block;}
   .qr-mini span{font-size:.88rem;color:rgba(243,239,227,.68);max-width:92px;line-height:1.3;}
   .store-disclaimer{font-size:.88rem;color:rgba(243,239,227,.48);line-height:1.55;max-width:46ch;}
-  .app-promo-phones{position:relative;height:520px;}
-  .phone-shot{position:absolute;top:50%;border-radius:26px;overflow:hidden;border:7px solid #0c0208;box-shadow:0 25px 55px rgba(0,0,0,.55);width:200px;background:#170410;}
-  .phone-shot img{display:block;width:100%;height:auto;}
-  .phone-shot.p-left{left:6%;transform:translateY(-44%) rotate(-7deg);z-index:1;opacity:.9;}
-  .phone-shot.p-center{left:50%;transform:translate(-50%,-53%);z-index:3;width:222px;}
-  .phone-shot.p-right{right:6%;left:auto;transform:translateY(-44%) rotate(7deg);z-index:2;opacity:.9;}
+  /* ---- App promo phones: two devices, tilted in real 3D space ----
+     The wrapper gets the perspective; each .phone-float is the positioned,
+     always-gently-floating layer (pure CSS, so it never depends on JS); the
+     .phone-shot inside it is the bordered "glass" that main.js tilts toward
+     the cursor by writing --tx/--ty onto the wrapper. Two separate elements
+     because a CSS @keyframes animation on `transform` overrides any other
+     `transform` declared on the SAME element outright — there is no way to
+     animate the float and hold a JS-driven tilt on one node at once. */
+  .app-promo-phones{position:relative;height:520px;perspective:1600px;}
+  .app-promo-phones.will-reveal{opacity:0;transform:translateY(28px) scale(.95);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1);}
+  .app-promo-phones.will-reveal.in-view{opacity:1;transform:translateY(0) scale(1);}
+  .phone-float{position:absolute;top:50%;left:50%;transform-style:preserve-3d;}
+  .phone-float.pf-back{z-index:1;animation:phoneFloatBack 7.5s ease-in-out infinite;}
+  .phone-float.pf-front{z-index:3;animation:phoneFloatFront 6.5s ease-in-out infinite;animation-delay:-3s;}
+  @keyframes phoneFloatBack{
+    0%,100%{transform:translate(-84%,-58%) rotateZ(-7deg) translateY(0);}
+    50%{transform:translate(-84%,-58%) rotateZ(-7deg) translateY(-12px);}
+  }
+  @keyframes phoneFloatFront{
+    0%,100%{transform:translate(-26%,-50%) rotateZ(3deg) translateY(0);}
+    50%{transform:translate(-26%,-50%) rotateZ(3deg) translateY(-9px);}
+  }
+  .phone-shot{
+    width:200px;border-radius:26px;overflow:hidden;border:7px solid #0c0208;
+    box-shadow:0 25px 55px rgba(0,0,0,.55);background:#170410;
+    transform:rotateY(var(--tx,0deg)) rotateX(var(--ty,0deg));
+    transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .3s ease;
+    will-change:transform;
+  }
+  .phone-shot img{display:block;width:100%;height:auto;pointer-events:none;}
+  .phone-float.pf-back .phone-shot{width:182px;opacity:.92;}
+  .phone-float.pf-front .phone-shot{width:226px;}
+  .phone-float.pf-front:hover .phone-shot,
+  .phone-float.pf-back:hover .phone-shot{box-shadow:0 30px 65px rgba(0,0,0,.65);}
 
   /* ---------- SUBSECTION PATTERN ---------- */
   .subsection{margin-bottom:64px;scroll-margin-top:110px;}
@@ -2482,8 +2510,9 @@ window.TAIYABAH_PUBLIC = {
     .foot-grid{grid-template-columns:1fr;}
     .banner{min-height:380px;}
     .app-promo-phones{height:320px;}
-    .phone-shot{width:148px;}
-    .phone-shot.p-center{width:164px;}
+    .phone-shot{width:140px;}
+    .phone-float.pf-front .phone-shot{width:160px;}
+    .phone-float.pf-back .phone-shot{width:122px;}
     .store-row{gap:12px;}
   }
 
@@ -2789,10 +2818,13 @@ window.TAIYABAH_PUBLIC = {
           </a>
         </div>
       </div>
-      <div class="app-promo-phones">
-        <div class="phone-shot p-left"><img src="img/app-shot-live.webp" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
-        <div class="phone-shot p-center"><img src="img/app-shot-times.webp" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
-        <div class="phone-shot p-right"><img src="img/app-shot-donate.webp" alt="Screenshot of the Taiyabah Masjid app showing the donation screen" loading="lazy" decoding="async"></div>
+      <div class="app-promo-phones" id="appPromoPhones">
+        <div class="phone-float pf-back">
+          <div class="phone-shot"><img src="img/app-shot-live.webp" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="phone-float pf-front">
+          <div class="phone-shot"><img src="img/app-shot-times.webp" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -10179,6 +10211,59 @@ window.TAIYABAH_PUBLIC = {
       window.location.href = 'mailto:info@taiyabahmasjid.com?subject=' + subject + '&body=' + body;
     });
   }
+
+  /* App promo phones: entrance reveal + cursor-driven 3D tilt.
+     Both are enhancements only — the markup and CSS already show the phones
+     correctly with neither one, so this never needs to run for the section
+     to work. */
+  (function(){
+    var wrap = document.getElementById('appPromoPhones');
+    if(!wrap) return;
+
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    if(!reduceMotion && 'IntersectionObserver' in window){
+      wrap.classList.add('will-reveal');
+      var io = new IntersectionObserver(function(entries){
+        for(var i = 0; i < entries.length; i++){
+          if(entries[i].isIntersecting){
+            wrap.classList.add('in-view');
+            io.disconnect();
+            break;
+          }
+        }
+      }, { threshold: 0.3 });
+      io.observe(wrap);
+    }
+
+    // Tilt toward the cursor. Skipped under reduced motion and on any device
+    // without a precise hover pointer — a touch tap has no cursor to tilt
+    // toward, and pretending otherwise just leaves the phones stuck mid-tilt.
+    var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+    if(reduceMotion || !canHover) return;
+
+    var MAX_TILT = 9, raf = null, nextX = 0, nextY = 0;
+
+    function applyTilt(){
+      raf = null;
+      wrap.style.setProperty('--tx', nextX + 'deg');
+      wrap.style.setProperty('--ty', nextY + 'deg');
+    }
+
+    wrap.addEventListener('mousemove', function(e){
+      var rect = wrap.getBoundingClientRect();
+      var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      nextX = Math.max(-1, Math.min(1, nx)) * MAX_TILT;
+      nextY = Math.max(-1, Math.min(1, ny)) * -MAX_TILT;
+      if(!raf) raf = requestAnimationFrame(applyTilt);
+    });
+
+    wrap.addEventListener('mouseleave', function(){
+      nextX = 0; nextY = 0;
+      if(!raf) raf = requestAnimationFrame(applyTilt);
+    });
+  })();
 </script>
 </body>
 </html>

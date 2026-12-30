@@ -329,7 +329,6 @@ subs = {
     '{{TIMETABLE_YEAR}}': timetable_year(),
     '{{APP_SHOT_TIMES_B64}}': image('app-shot-times'),
     '{{APP_SHOT_LIVE_B64}}': image('app-shot-live'),
-    '{{APP_SHOT_DONATE_B64}}': image('app-shot-donate'),
     '{{HALLHIRE_BAND_B64}}': image('hallhire-band'),
     '{{SHOP_HONEY_B64}}': image('shop-honey'),
     '{{SHOP_DATES_B64}}': image('shop-dates'),
