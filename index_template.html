@@ -775,50 +775,25 @@ window.TAIYABAH_PUBLIC = {
   .qr-mini img{width:50px;height:50px;border-radius:6px;background:#fff;padding:4px;display:block;}
   .qr-mini span{font-size:.88rem;color:rgba(243,239,227,.68);max-width:92px;line-height:1.3;}
   .store-disclaimer{font-size:.88rem;color:rgba(243,239,227,.48);line-height:1.55;max-width:46ch;}
-  /* ---- App promo phones: two devices, tilted in real 3D space ----
-     The wrapper gets the perspective; each .phone-float is the positioned,
-     always-gently-floating layer (pure CSS, so it never depends on JS); the
-     .phone-shot inside it is the bordered "glass" that main.js tilts toward
-     the cursor by writing --tx/--ty onto the wrapper. Two separate elements
-     because a CSS @keyframes animation on `transform` overrides any other
-     `transform` declared on the SAME element outright — there is no way to
-     animate the float and hold a JS-driven tilt on one node at once. */
+  /* Static fallback pair — shown until the WebGL canvas (below) proves it can
+     paint a frame, and to anyone it can't for. Cursor-tilt via JS --tx/--ty. */
   .app-promo-phones{position:relative;height:520px;perspective:1600px;}
   .app-promo-phones.will-reveal{opacity:0;transform:translateY(28px) scale(.95);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1);}
   .app-promo-phones.will-reveal.in-view{opacity:1;transform:translateY(0) scale(1);}
-  .phone-float{position:absolute;top:50%;left:50%;transform-style:preserve-3d;}
-  .phone-float.pf-back{z-index:1;animation:phoneFloatBack 7.5s ease-in-out infinite;}
-  .phone-float.pf-front{z-index:3;animation:phoneFloatFront 6.5s ease-in-out infinite;animation-delay:-3s;}
-  @keyframes phoneFloatBack{
-    0%,100%{transform:translate(-84%,-58%) rotateZ(-7deg) translateY(0);}
-    50%{transform:translate(-84%,-58%) rotateZ(-7deg) translateY(-12px);}
-  }
-  @keyframes phoneFloatFront{
-    0%,100%{transform:translate(-26%,-50%) rotateZ(3deg) translateY(0);}
-    50%{transform:translate(-26%,-50%) rotateZ(3deg) translateY(-9px);}
-  }
   .phone-shot{
-    width:200px;border-radius:26px;overflow:hidden;border:7px solid #0c0208;
-    box-shadow:0 25px 55px rgba(0,0,0,.55);background:#170410;
-    transform:rotateY(var(--tx,0deg)) rotateX(var(--ty,0deg));
-    transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .3s ease;
-    will-change:transform;
+    position:absolute;top:50%;left:50%;width:200px;border-radius:26px;overflow:hidden;
+    border:7px solid #0c0208;box-shadow:0 25px 55px rgba(0,0,0,.55);background:#170410;
+    transition:transform .4s cubic-bezier(.16,1,.3,1);
   }
   .phone-shot img{display:block;width:100%;height:auto;pointer-events:none;}
-  .phone-float.pf-back .phone-shot{width:182px;opacity:.92;}
-  .phone-float.pf-front .phone-shot{width:226px;}
-  .phone-float.pf-front:hover .phone-shot,
-  .phone-float.pf-back:hover .phone-shot{box-shadow:0 30px 65px rgba(0,0,0,.65);}
+  .phone-shot.pf-back{z-index:1;width:182px;opacity:.92;transform:translate(-84%,-56%) rotateZ(-7deg) rotateY(var(--tx,0deg)) rotateX(var(--ty,0deg));}
+  .phone-shot.pf-front{z-index:3;width:226px;transform:translate(-26%,-50%) rotateZ(3deg) rotateY(var(--tx,0deg)) rotateX(var(--ty,0deg));}
 
-  /* The real 3D phones: a WebGL2 canvas that takes over from the flat,
-     tilting pair above once it has actually rendered a first frame — never
-     before, so a slow shader compile or a WebGL context that quietly fails
-     never costs a visible phone. app-promo-phones.has-webgl is added by
-     script only after that first frame lands. */
+  /* .has-webgl is added by script only after a first 3D frame has painted. */
   .app-promo-phones canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:pan-y;cursor:grab;}
   .app-promo-phones canvas:active{cursor:grabbing;}
   .app-promo-phones.has-webgl canvas{display:block;}
-  .app-promo-phones.has-webgl .phone-float{display:none;}
+  .app-promo-phones.has-webgl .phone-shot{display:none;}
 
   /* ---------- SUBSECTION PATTERN ---------- */
   .subsection{margin-bottom:64px;scroll-margin-top:110px;}
@@ -2569,9 +2544,8 @@ window.TAIYABAH_PUBLIC = {
     .foot-grid{grid-template-columns:1fr;}
     .banner{min-height:380px;}
     .app-promo-phones{height:320px;}
-    .phone-shot{width:140px;}
-    .phone-float.pf-front .phone-shot{width:160px;}
-    .phone-float.pf-back .phone-shot{width:122px;}
+    .phone-shot.pf-front{width:160px;}
+    .phone-shot.pf-back{width:122px;}
     .store-row{gap:12px;}
   }
 
@@ -2896,12 +2870,8 @@ window.TAIYABAH_PUBLIC = {
       </div>
       <div class="app-promo-phones" id="appPromoPhones">
         <canvas id="appPromoCanvas" aria-hidden="true"></canvas>
-        <div class="phone-float pf-back">
-          <div class="phone-shot"><img id="appShotBack" src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
-        </div>
-        <div class="phone-float pf-front">
-          <div class="phone-shot"><img id="appShotFront" src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
-        </div>
+        <div class="phone-shot pf-back"><img id="appShotBack" src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
+        <div class="phone-shot pf-front"><img id="appShotFront" src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
       </div>
     </div>
   </section>
@@ -10140,28 +10110,11 @@ window.TAIYABAH_PUBLIC = {
     });
   }
 
-  /* ===========================================================================
-     App promo phones.
-
-     Two things layer here, in order of preference:
-
-       1. A real WebGL2 renderer — two actual 3D phone meshes (rounded body,
-          front screen face, back face, extruded side wall), lit by a small
-          fixed three-point studio rig, that tilt with scroll position and the
-          cursor, idle-float, and can be grabbed and spun by hand (pointer
-          drag with momentum that decays after release).
-
-       2. The flat pair of screenshots already in the DOM, tilting toward the
-          cursor via CSS — what every visitor sees until #1 has proven it can
-          run, and everyone's fallback (older GPUs, no WebGL2, reduced motion,
-          a context lost mid-session) after that. #appPromoPhones.has-webgl is
-          only ever added once the 3D version has actually painted a frame —
-          never on the strength of "the context exists", because a context
-          that exists and a scene that renders are not the same claim.
-
-     Both are enhancements. Neither is required for the section to make
-     sense: with no JavaScript at all, the flat pair above is the whole page.
-     =========================================================================== */
+  /* App promo phones: a WebGL2 renderer (real 3D phone meshes, studio
+     lighting, scroll/cursor tilt, drag-to-spin) over the flat CSS-tilt pair
+     as its fallback. #appPromoPhones only gets .has-webgl once a frame has
+     actually painted — never on context existence alone. Neither path is
+     required: with no JS, the flat pair is the whole page. */
   (function(){
     var wrap = document.getElementById('appPromoPhones');
     if(!wrap) return;
@@ -10193,7 +10146,6 @@ window.TAIYABAH_PUBLIC = {
       startFlatTilt(wrap, reduceMotion, canHover);
     }
 
-    // ---- Fallback: tilt the flat screenshots toward the cursor ----------
     function startFlatTilt(wrap, reduceMotion, canHover){
       if(reduceMotion || !canHover) return;
       var MAX_TILT = 9, raf = null, nextX = 0, nextY = 0;
@@ -10216,7 +10168,6 @@ window.TAIYABAH_PUBLIC = {
       });
     }
 
-    // ---- The real thing ---------------------------------------------------
     function startPhones3D(wrap, canHover){
       var canvas = document.getElementById('appPromoCanvas');
       var imgBack = document.getElementById('appShotBack');
@@ -10234,10 +10185,7 @@ window.TAIYABAH_PUBLIC = {
       }
     }
 
-    // ---------------------------------------------------------------------
-    // Minimal column-major mat4 helpers — just enough for this scene, so the
-    // page does not pull in a matrix library for two rotating rectangles.
-    // ---------------------------------------------------------------------
+    // Minimal column-major mat4 helpers, so this doesn't need a matrix library.
     function mat4Identity(){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
     function mat4Multiply(a, b){
       var out = new Array(16);
@@ -10259,13 +10207,10 @@ window.TAIYABAH_PUBLIC = {
     function mat4RotateY(a){ var c=Math.cos(a), s=Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; }
     function mat4RotateZ(a){ var c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; }
 
-    // ---------------------------------------------------------------------
-    // A rounded rectangular prism: front face, back face and an extruded
-    // side wall, built from one shared outline (4 corner arcs — the straight
-    // edges between them fall out for free when the arc points are joined).
-    // Returns three index ranges so the front/back/side can each be drawn
-    // with a different uFace uniform in its own draw call.
-    // ---------------------------------------------------------------------
+    // A rounded rectangular prism — front face, back face, extruded side
+    // wall — from one shared outline (4 corner arcs; the straight edges fall
+    // out for free). Returns index ranges so front/back/side each draw with
+    // their own uFace uniform.
     function buildPhoneMesh(w, h, d, radius, segs){
       var outline = [], corners = [
         [ w/2-radius,  h/2-radius, 0],
@@ -10338,8 +10283,6 @@ window.TAIYABAH_PUBLIC = {
       };
     }
 
-    // The back of each phone — drawn once, not photographed, since this is
-    // an original device, not a reproduction of anyone else's.
     function buildBackTexture(gl, bodyColor, ringColor){
       var c = document.createElement('canvas'); c.width = 256; c.height = 512;
       var ctx = c.getContext('2d');
@@ -10355,8 +10298,7 @@ window.TAIYABAH_PUBLIC = {
       return uploadTexture(gl, c);
     }
 
-    // A plain 1x1 texture to bind while the real screenshot is still
-    // decoding, instead of handing texImage2D an <img> with no bitmap yet.
+    // A 1x1 texture to bind while the real screenshot is still decoding.
     function placeholderTexture(gl){
       var tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -10378,10 +10320,8 @@ window.TAIYABAH_PUBLIC = {
       return tex;
     }
 
-    // Functions, not plain vars, so they are fully hoisted — buildScene()
-    // runs synchronously from code near the top of this IIFE, before a
-    // plain `var VERT_SRC = [...]` assignment placed down here would have
-    // executed, which left VERT_SRC as undefined the first time this shipped.
+    // Functions, not plain vars: buildScene() runs from near the top of this
+    // IIFE, before a plain var assignment placed down here would have run.
     function vertSrc(){ return [
       '#version 300 es',
       'in vec3 aPosition; in vec3 aNormal; in vec2 aUV;',
@@ -10404,11 +10344,7 @@ window.TAIYABAH_PUBLIC = {
       'uniform int uFace;',
       'uniform sampler2D uScreenTex, uBackTex;',
       'out vec4 outColor;',
-      '',
-      '// A small fixed three-point studio rig: a warm key, a cool fill and a',
-      '// rim light behind, the same idea a product photographer uses so a',
-      '// rotating object never shows a dead, unlit side.',
-      'vec3 studioLight(vec3 n, vec3 v){',
+      'vec3 studioLight(vec3 n, vec3 v){', // key + fill + rim, so no side is ever dead-dark
       '  vec3 key = normalize(vec3(0.45, 0.82, 0.6));',
       '  vec3 fill = normalize(vec3(-0.6, 0.15, 0.5));',
       '  vec3 rim = normalize(vec3(0.0, 0.25, -1.0));',
@@ -10484,9 +10420,6 @@ window.TAIYABAH_PUBLIC = {
         return vao;
       }
 
-      // Two phones — a scaled-down, gold-brass "steel" device behind, a
-      // slightly larger warm-silver one in front, both in Taiyabah's own
-      // plum. Proportions and the 8mm/9mm depth are a real phone's.
       var phones = [
         { mesh: buildPhoneMesh(70, 145, 8, 13, 10), img: imgBack,
           metal: [0.55,0.46,0.27], body: '#170410', ring: '#C6A24C',
@@ -10503,7 +10436,6 @@ window.TAIYABAH_PUBLIC = {
         phones[i].backTex = buildBackTexture(gl, phones[i].body, phones[i].ring);
         phones[i].spin = 0; phones[i].spinVel = 0;
       }
-      // Interaction state -----------------------------------------------
       var pointerPhone = null, pointerLastX = 0;
       var hoverNX = 0, hoverNY = 0, hoverTargetX = 0, hoverTargetY = 0;
       var visible = false, firstFrame = true, rafId = null, startTime = null;
@@ -10625,8 +10557,6 @@ window.TAIYABAH_PUBLIC = {
       Promise.all([imgBack.decode ? imgBack.decode() : Promise.resolve(), imgFront.decode ? imgFront.decode() : Promise.resolve()])
         .catch(function(){})
         .then(function(){
-          // re-upload now the images are guaranteed decoded, in case the
-          // first upload above raced a not-yet-painted <img>
           phones[0].screenTex = uploadTexture(gl, imgBack);
           phones[1].screenTex = uploadTexture(gl, imgFront);
           kick();

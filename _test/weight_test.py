@@ -65,7 +65,14 @@ def check(ok, why):
 #  Budgets, in KB of gzipped bytes. Set a little above where the site actually
 #  sits, so ordinary editing does not trip them, but close enough that adding
 #  a photograph as a data URI or re-inlining a font does.
-DOC_BUDGET_KB = 200        # measured 168 on 15 September 2026
+#
+#  Raised 200 -> 215 on 30 December 2026 for the app-promo WebGL phones: a
+#  hand-written 3D renderer (shaders, a mesh generator, mat4 helpers, the
+#  scene and drag-to-spin logic) with no inlined asset behind the jump —
+#  checked with the same grep this comment asks for. That is real, legible
+#  code weight from a deliberate feature, which is what this budget is meant
+#  to let through; it exists to catch the accidental kind.
+DOC_BUDGET_KB = 215        # measured 168 on 15 September 2026, ~206 on 30 December
 PAGE_404_BUDGET_KB = 10    # measured 2.4
 
 html = open("index.html", "rb").read()
