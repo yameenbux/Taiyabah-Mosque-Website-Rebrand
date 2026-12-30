@@ -810,6 +810,16 @@ window.TAIYABAH_PUBLIC = {
   .phone-float.pf-front:hover .phone-shot,
   .phone-float.pf-back:hover .phone-shot{box-shadow:0 30px 65px rgba(0,0,0,.65);}
 
+  /* The real 3D phones: a WebGL2 canvas that takes over from the flat,
+     tilting pair above once it has actually rendered a first frame — never
+     before, so a slow shader compile or a WebGL context that quietly fails
+     never costs a visible phone. app-promo-phones.has-webgl is added by
+     script only after that first frame lands. */
+  .app-promo-phones canvas{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:pan-y;cursor:grab;}
+  .app-promo-phones canvas:active{cursor:grabbing;}
+  .app-promo-phones.has-webgl canvas{display:block;}
+  .app-promo-phones.has-webgl .phone-float{display:none;}
+
   /* ---------- SUBSECTION PATTERN ---------- */
   .subsection{margin-bottom:64px;scroll-margin-top:110px;}
   .subsection:last-child{margin-bottom:0;}
@@ -2885,11 +2895,12 @@ window.TAIYABAH_PUBLIC = {
         </div>
       </div>
       <div class="app-promo-phones" id="appPromoPhones">
+        <canvas id="appPromoCanvas" aria-hidden="true"></canvas>
         <div class="phone-float pf-back">
-          <div class="phone-shot"><img src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
+          <div class="phone-shot"><img id="appShotBack" src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
         </div>
         <div class="phone-float pf-front">
-          <div class="phone-shot"><img src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
+          <div class="phone-shot"><img id="appShotFront" src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
         </div>
       </div>
     </div>
@@ -10129,10 +10140,28 @@ window.TAIYABAH_PUBLIC = {
     });
   }
 
-  /* App promo phones: entrance reveal + cursor-driven 3D tilt.
-     Both are enhancements only — the markup and CSS already show the phones
-     correctly with neither one, so this never needs to run for the section
-     to work. */
+  /* ===========================================================================
+     App promo phones.
+
+     Two things layer here, in order of preference:
+
+       1. A real WebGL2 renderer — two actual 3D phone meshes (rounded body,
+          front screen face, back face, extruded side wall), lit by a small
+          fixed three-point studio rig, that tilt with scroll position and the
+          cursor, idle-float, and can be grabbed and spun by hand (pointer
+          drag with momentum that decays after release).
+
+       2. The flat pair of screenshots already in the DOM, tilting toward the
+          cursor via CSS — what every visitor sees until #1 has proven it can
+          run, and everyone's fallback (older GPUs, no WebGL2, reduced motion,
+          a context lost mid-session) after that. #appPromoPhones.has-webgl is
+          only ever added once the 3D version has actually painted a frame —
+          never on the strength of "the context exists", because a context
+          that exists and a scene that renders are not the same claim.
+
+     Both are enhancements. Neither is required for the section to make
+     sense: with no JavaScript at all, the flat pair above is the whole page.
+     =========================================================================== */
   (function(){
     var wrap = document.getElementById('appPromoPhones');
     if(!wrap) return;
@@ -10141,45 +10170,485 @@ window.TAIYABAH_PUBLIC = {
 
     if(!reduceMotion && 'IntersectionObserver' in window){
       wrap.classList.add('will-reveal');
-      var io = new IntersectionObserver(function(entries){
+      var revealIO = new IntersectionObserver(function(entries){
         for(var i = 0; i < entries.length; i++){
           if(entries[i].isIntersecting){
             wrap.classList.add('in-view');
-            io.disconnect();
+            revealIO.disconnect();
             break;
           }
         }
       }, { threshold: 0.3 });
-      io.observe(wrap);
+      revealIO.observe(wrap);
     }
 
-    // Tilt toward the cursor. Skipped under reduced motion and on any device
-    // without a precise hover pointer — a touch tap has no cursor to tilt
-    // toward, and pretending otherwise just leaves the phones stuck mid-tilt.
     var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-    if(reduceMotion || !canHover) return;
+    var webglRunning = false;
 
-    var MAX_TILT = 9, raf = null, nextX = 0, nextY = 0;
-
-    function applyTilt(){
-      raf = null;
-      wrap.style.setProperty('--tx', nextX + 'deg');
-      wrap.style.setProperty('--ty', nextY + 'deg');
+    if(!reduceMotion){
+      webglRunning = startPhones3D(wrap, canHover);
     }
 
-    wrap.addEventListener('mousemove', function(e){
-      var rect = wrap.getBoundingClientRect();
-      var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      nextX = Math.max(-1, Math.min(1, nx)) * MAX_TILT;
-      nextY = Math.max(-1, Math.min(1, ny)) * -MAX_TILT;
-      if(!raf) raf = requestAnimationFrame(applyTilt);
-    });
+    if(!webglRunning){
+      startFlatTilt(wrap, reduceMotion, canHover);
+    }
 
-    wrap.addEventListener('mouseleave', function(){
-      nextX = 0; nextY = 0;
-      if(!raf) raf = requestAnimationFrame(applyTilt);
-    });
+    // ---- Fallback: tilt the flat screenshots toward the cursor ----------
+    function startFlatTilt(wrap, reduceMotion, canHover){
+      if(reduceMotion || !canHover) return;
+      var MAX_TILT = 9, raf = null, nextX = 0, nextY = 0;
+      function applyTilt(){
+        raf = null;
+        wrap.style.setProperty('--tx', nextX + 'deg');
+        wrap.style.setProperty('--ty', nextY + 'deg');
+      }
+      wrap.addEventListener('mousemove', function(e){
+        var rect = wrap.getBoundingClientRect();
+        var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        nextX = Math.max(-1, Math.min(1, nx)) * MAX_TILT;
+        nextY = Math.max(-1, Math.min(1, ny)) * -MAX_TILT;
+        if(!raf) raf = requestAnimationFrame(applyTilt);
+      });
+      wrap.addEventListener('mouseleave', function(){
+        nextX = 0; nextY = 0;
+        if(!raf) raf = requestAnimationFrame(applyTilt);
+      });
+    }
+
+    // ---- The real thing ---------------------------------------------------
+    function startPhones3D(wrap, canHover){
+      var canvas = document.getElementById('appPromoCanvas');
+      var imgBack = document.getElementById('appShotBack');
+      var imgFront = document.getElementById('appShotFront');
+      if(!canvas || !imgBack || !imgFront || !window.WebGL2RenderingContext) return false;
+
+      var gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+      if(!gl) return false;
+
+      try {
+        return buildScene(gl, canvas, wrap, imgBack, imgFront, canHover);
+      } catch(err){
+        if(window.DEBUG_PHONES3D) console.error('phones3d:', err);
+        return false;
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Minimal column-major mat4 helpers — just enough for this scene, so the
+    // page does not pull in a matrix library for two rotating rectangles.
+    // ---------------------------------------------------------------------
+    function mat4Identity(){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; }
+    function mat4Multiply(a, b){
+      var out = new Array(16);
+      for(var c = 0; c < 4; c++){
+        for(var r = 0; r < 4; r++){
+          var sum = 0;
+          for(var k = 0; k < 4; k++) sum += a[k*4+r] * b[c*4+k];
+          out[c*4+r] = sum;
+        }
+      }
+      return out;
+    }
+    function mat4Perspective(fovy, aspect, near, far){
+      var f = 1 / Math.tan(fovy/2), nf = 1 / (near - far);
+      return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+    }
+    function mat4Translate(x,y,z){ var m = mat4Identity(); m[12]=x; m[13]=y; m[14]=z; return m; }
+    function mat4RotateX(a){ var c=Math.cos(a), s=Math.sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; }
+    function mat4RotateY(a){ var c=Math.cos(a), s=Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; }
+    function mat4RotateZ(a){ var c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; }
+
+    // ---------------------------------------------------------------------
+    // A rounded rectangular prism: front face, back face and an extruded
+    // side wall, built from one shared outline (4 corner arcs — the straight
+    // edges between them fall out for free when the arc points are joined).
+    // Returns three index ranges so the front/back/side can each be drawn
+    // with a different uFace uniform in its own draw call.
+    // ---------------------------------------------------------------------
+    function buildPhoneMesh(w, h, d, radius, segs){
+      var outline = [], corners = [
+        [ w/2-radius,  h/2-radius, 0],
+        [-w/2+radius,  h/2-radius, Math.PI/2],
+        [-w/2+radius, -h/2+radius, Math.PI],
+        [ w/2-radius, -h/2+radius, 3*Math.PI/2]
+      ];
+      var ci, s, a, nx, ny;
+      for(ci = 0; ci < 4; ci++){
+        for(s = 0; s <= segs; s++){
+          a = corners[ci][2] + (s/segs) * (Math.PI/2);
+          nx = Math.cos(a); ny = Math.sin(a);
+          outline.push({ x: corners[ci][0]+nx*radius, y: corners[ci][1]+ny*radius, nx: nx, ny: ny });
+        }
+      }
+      var n = outline.length;
+      var positions = [], normals = [], uvs = [], indices = [];
+      var i, i2, a0, a1, c0, c1;
+
+      var frontCenter = positions.length/3;
+      positions.push(0,0,d/2); normals.push(0,0,1); uvs.push(0.5,0.5);
+      var frontStart = positions.length/3;
+      for(i = 0; i < n; i++){
+        positions.push(outline[i].x, outline[i].y, d/2);
+        normals.push(0,0,1);
+        uvs.push(outline[i].x/w + 0.5, 0.5 + outline[i].y/h);
+      }
+      var frontOffset = indices.length;
+      for(i = 0; i < n; i++) indices.push(frontCenter, frontStart+i, frontStart+((i+1)%n));
+      var frontCount = indices.length - frontOffset;
+
+      var backCenter = positions.length/3;
+      positions.push(0,0,-d/2); normals.push(0,0,-1); uvs.push(0.5,0.5);
+      var backStart = positions.length/3;
+      for(i = 0; i < n; i++){
+        positions.push(outline[i].x, outline[i].y, -d/2);
+        normals.push(0,0,-1);
+        uvs.push(0.5 - outline[i].x/w, 0.5 + outline[i].y/h);
+      }
+      var backOffset = indices.length;
+      for(i = 0; i < n; i++) indices.push(backCenter, backStart+((i+1)%n), backStart+i);
+      var backCount = indices.length - backOffset;
+
+      var sideFront = positions.length/3;
+      for(i = 0; i < n; i++){
+        positions.push(outline[i].x, outline[i].y, d/2);
+        normals.push(outline[i].nx, outline[i].ny, 0);
+        uvs.push(i/n, 1);
+      }
+      var sideBack = positions.length/3;
+      for(i = 0; i < n; i++){
+        positions.push(outline[i].x, outline[i].y, -d/2);
+        normals.push(outline[i].nx, outline[i].ny, 0);
+        uvs.push(i/n, 0);
+      }
+      var sideOffset = indices.length;
+      for(i = 0; i < n; i++){
+        i2 = (i+1)%n;
+        a0 = sideFront+i; a1 = sideFront+i2; c1 = sideBack+i2; c0 = sideBack+i;
+        indices.push(a0,a1,c1, a0,c1,c0);
+      }
+      var sideCount = indices.length - sideOffset;
+
+      return {
+        positions: new Float32Array(positions),
+        normals: new Float32Array(normals),
+        uvs: new Float32Array(uvs),
+        indices: new Uint16Array(indices),
+        front: [frontOffset, frontCount], back: [backOffset, backCount], side: [sideOffset, sideCount]
+      };
+    }
+
+    // The back of each phone — drawn once, not photographed, since this is
+    // an original device, not a reproduction of anyone else's.
+    function buildBackTexture(gl, bodyColor, ringColor){
+      var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = bodyColor; ctx.fillRect(0,0,256,512);
+      var lenses = [[128,150],[128,210]];
+      for(var i = 0; i < lenses.length; i++){
+        ctx.beginPath(); ctx.arc(lenses[i][0], lenses[i][1], 26, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = ringColor; ctx.stroke();
+        ctx.beginPath(); ctx.arc(lenses[i][0], lenses[i][1], 11, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(10,6,14,.9)'; ctx.fill();
+      }
+      return uploadTexture(gl, c);
+    }
+
+    // A plain 1x1 texture to bind while the real screenshot is still
+    // decoding, instead of handing texImage2D an <img> with no bitmap yet.
+    function placeholderTexture(gl){
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([23,4,16,255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      return tex;
+    }
+
+    function uploadTexture(gl, source){
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      return tex;
+    }
+
+    // Functions, not plain vars, so they are fully hoisted — buildScene()
+    // runs synchronously from code near the top of this IIFE, before a
+    // plain `var VERT_SRC = [...]` assignment placed down here would have
+    // executed, which left VERT_SRC as undefined the first time this shipped.
+    function vertSrc(){ return [
+      '#version 300 es',
+      'in vec3 aPosition; in vec3 aNormal; in vec2 aUV;',
+      'uniform mat4 uModel, uView, uProj;',
+      'out vec3 vNormal, vWorldPos; out vec2 vUV;',
+      'void main(){',
+      '  vec4 world = uModel * vec4(aPosition, 1.0);',
+      '  vWorldPos = world.xyz;',
+      '  vNormal = mat3(uModel) * aNormal;',
+      '  vUV = aUV;',
+      '  gl_Position = uProj * uView * world;',
+      '}'
+    ].join('\n'); }
+
+    function fragSrc(){ return [
+      '#version 300 es',
+      'precision highp float;',
+      'in vec3 vNormal, vWorldPos; in vec2 vUV;',
+      'uniform vec3 uCamPos, uMetalColor;',
+      'uniform int uFace;',
+      'uniform sampler2D uScreenTex, uBackTex;',
+      'out vec4 outColor;',
+      '',
+      '// A small fixed three-point studio rig: a warm key, a cool fill and a',
+      '// rim light behind, the same idea a product photographer uses so a',
+      '// rotating object never shows a dead, unlit side.',
+      'vec3 studioLight(vec3 n, vec3 v){',
+      '  vec3 key = normalize(vec3(0.45, 0.82, 0.6));',
+      '  vec3 fill = normalize(vec3(-0.6, 0.15, 0.5));',
+      '  vec3 rim = normalize(vec3(0.0, 0.25, -1.0));',
+      '  float kd = max(dot(n, key), 0.0);',
+      '  float fd = max(dot(n, fill), 0.0) * 0.32;',
+      '  float rd = pow(max(dot(n, rim), 0.0), 2.0) * 0.55;',
+      '  vec3 h = normalize(key + v);',
+      '  float spec = pow(max(dot(n, h), 0.0), 36.0);',
+      '  return vec3(0.16) + vec3(1.0,0.97,0.9)*kd*0.9 + vec3(0.55,0.65,0.85)*fd + vec3(1.0,0.95,0.8)*rd + vec3(1.0)*spec*0.55;',
+      '}',
+      '',
+      'void main(){',
+      '  vec3 n = normalize(vNormal);',
+      '  vec3 v = normalize(uCamPos - vWorldPos);',
+      '  vec3 light = studioLight(n, v);',
+      '  vec3 color;',
+      '  if(uFace == 1){',
+      '    vec3 shot = texture(uScreenTex, vUV).rgb;',
+      '    float fres = pow(1.0 - max(dot(n,v), 0.0), 4.0);',
+      '    color = shot * (0.6 + 0.4*light) + vec3(0.6,0.7,0.95) * fres * 0.22;',
+      '  } else if(uFace == 2){',
+      '    color = texture(uBackTex, vUV).rgb * light;',
+      '  } else {',
+      '    color = uMetalColor * light;',
+      '  }',
+      '  outColor = vec4(color, 1.0);',
+      '}'
+    ].join('\n'); }
+
+    function compileShader(gl, type, src){
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+
+    function buildScene(gl, canvas, wrap, imgBack, imgFront, canHover){
+      var prog = gl.createProgram();
+      gl.attachShader(prog, compileShader(gl, gl.VERTEX_SHADER, vertSrc()));
+      gl.attachShader(prog, compileShader(gl, gl.FRAGMENT_SHADER, fragSrc()));
+      gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+
+      var uModel = gl.getUniformLocation(prog, 'uModel');
+      var uView = gl.getUniformLocation(prog, 'uView');
+      var uProj = gl.getUniformLocation(prog, 'uProj');
+      var uCamPos = gl.getUniformLocation(prog, 'uCamPos');
+      var uMetalColor = gl.getUniformLocation(prog, 'uMetalColor');
+      var uFace = gl.getUniformLocation(prog, 'uFace');
+      var uScreenTex = gl.getUniformLocation(prog, 'uScreenTex');
+      var uBackTex = gl.getUniformLocation(prog, 'uBackTex');
+
+      function makeBuffers(mesh){
+        var vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        function attr(name, data, size){
+          var buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+          var loc = gl.getAttribLocation(prog, name);
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+        }
+        attr('aPosition', mesh.positions, 3);
+        attr('aNormal', mesh.normals, 3);
+        attr('aUV', mesh.uvs, 2);
+        var ibuf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+        gl.bindVertexArray(null);
+        return vao;
+      }
+
+      // Two phones — a scaled-down, gold-brass "steel" device behind, a
+      // slightly larger warm-silver one in front, both in Taiyabah's own
+      // plum. Proportions and the 8mm/9mm depth are a real phone's.
+      var phones = [
+        { mesh: buildPhoneMesh(70, 145, 8, 13, 10), img: imgBack,
+          metal: [0.55,0.46,0.27], body: '#170410', ring: '#C6A24C',
+          x: -34, y: 6, z: -36, baseYaw: -0.62, basePitch: 0.05, baseRoll: 0.06, phase: 0 },
+        { mesh: buildPhoneMesh(76, 158, 9, 14, 10), img: imgFront,
+          metal: [0.72,0.72,0.76], body: '#3C0B2A', ring: '#DCBB63',
+          x: 26, y: -8, z: 22, baseYaw: 0.32, basePitch: -0.03, baseRoll: -0.05, phase: 2.3 }
+      ];
+
+      var i;
+      for(i = 0; i < phones.length; i++){
+        phones[i].vao = makeBuffers(phones[i].mesh);
+        phones[i].screenTex = placeholderTexture(gl);
+        phones[i].backTex = buildBackTexture(gl, phones[i].body, phones[i].ring);
+        phones[i].spin = 0; phones[i].spinVel = 0;
+      }
+      // Interaction state -----------------------------------------------
+      var pointerPhone = null, pointerLastX = 0;
+      var hoverNX = 0, hoverNY = 0, hoverTargetX = 0, hoverTargetY = 0;
+      var visible = false, firstFrame = true, rafId = null, startTime = null;
+
+      function pickPhone(clientX){
+        var rect = canvas.getBoundingClientRect();
+        return (clientX - rect.left) < rect.width/2 ? phones[0] : phones[1];
+      }
+
+      canvas.addEventListener('pointerdown', function(e){
+        pointerPhone = pickPhone(e.clientX);
+        pointerLastX = e.clientX;
+        pointerPhone.spinVel = 0;
+        canvas.setPointerCapture(e.pointerId);
+        kick();
+      });
+      canvas.addEventListener('pointermove', function(e){
+        if(!pointerPhone) return;
+        var dx = (e.clientX - pointerLastX) * 0.012;
+        pointerLastX = e.clientX;
+        pointerPhone.spin += dx;
+        pointerPhone.spinVel = dx;
+      });
+      ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
+        canvas.addEventListener(ev, function(){ pointerPhone = null; });
+      });
+
+      if(canHover){
+        window.addEventListener('pointermove', function(e){
+          if(!visible || pointerPhone) return;
+          var rect = canvas.getBoundingClientRect();
+          hoverTargetX = Math.max(-1, Math.min(1, (e.clientX - rect.left - rect.width/2) / window.innerWidth * 2));
+          hoverTargetY = Math.max(-1, Math.min(1, (e.clientY - rect.top - rect.height/2) / window.innerHeight * 2));
+        }, { passive: true });
+      }
+
+      function resize(){
+        var rect = canvas.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      }
+      if('ResizeObserver' in window){ new ResizeObserver(resize).observe(canvas); }
+      else { window.addEventListener('resize', resize); }
+      resize();
+
+      function scrollProgress(){
+        var rect = wrap.getBoundingClientRect();
+        var p = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+        return Math.max(0, Math.min(1, p));
+      }
+
+      function draw(now){
+        rafId = null;
+        if(startTime === null) startTime = now;
+        var t = (now - startTime) / 1000;
+        hoverNX += (hoverTargetX - hoverNX) * 0.08;
+        hoverNY += (hoverTargetY - hoverNY) * 0.08;
+        var scroll = scrollProgress();
+
+        var w = canvas.width, h = canvas.height;
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0,0,0,0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.CULL_FACE);
+
+        var camPos = [0, 0, 260];
+        var view = mat4Translate(0, 0, -260);
+        var proj = mat4Perspective(0.55, w/h, 10, 1000);
+        gl.useProgram(prog);
+        gl.uniformMatrix4fv(uView, false, view);
+        gl.uniformMatrix4fv(uProj, false, proj);
+        gl.uniform3fv(uCamPos, camPos);
+        gl.uniform1i(uScreenTex, 0);
+        gl.uniform1i(uBackTex, 1);
+
+        var stillMoving = false;
+        for(i = 0; i < phones.length; i++){
+          var p = phones[i];
+          if(pointerPhone !== p){
+            if(Math.abs(p.spinVel) > 0.0002){
+              p.spin += p.spinVel;
+              p.spinVel *= 0.955;
+              stillMoving = true;
+            }
+          }
+          var idle = Math.sin(t*0.6 + p.phase) * 0.05;
+          var bob = Math.sin(t*0.8 + p.phase) * 3.2;
+          var yaw = p.baseYaw + p.spin + idle + hoverNX*0.35 + (0.5-scroll)*0.5;
+          var pitch = p.basePitch + hoverNY*0.18 + Math.sin(t*0.5+p.phase*1.6)*0.02;
+          var model = mat4Multiply(mat4Translate(p.x, p.y + bob, p.z),
+                        mat4Multiply(mat4RotateY(yaw), mat4Multiply(mat4RotateX(pitch), mat4RotateZ(p.baseRoll))));
+          gl.uniformMatrix4fv(uModel, false, model);
+          gl.uniform3fv(uMetalColor, p.metal);
+          gl.bindVertexArray(p.vao);
+
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.screenTex);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.backTex);
+
+          gl.uniform1i(uFace, 0);
+          gl.drawElements(gl.TRIANGLES, p.mesh.side[1], gl.UNSIGNED_SHORT, p.mesh.side[0]*2);
+          gl.uniform1i(uFace, 1);
+          gl.drawElements(gl.TRIANGLES, p.mesh.front[1], gl.UNSIGNED_SHORT, p.mesh.front[0]*2);
+          gl.uniform1i(uFace, 2);
+          gl.drawElements(gl.TRIANGLES, p.mesh.back[1], gl.UNSIGNED_SHORT, p.mesh.back[0]*2);
+        }
+        gl.bindVertexArray(null);
+
+        if(firstFrame){
+          firstFrame = false;
+          wrap.classList.add('has-webgl');
+        }
+        if(visible && (!reduceMotion) && (stillMoving || canHover || scroll > 0 && scroll < 1)) kick();
+      }
+
+      function kick(){ if(rafId === null) rafId = requestAnimationFrame(draw); }
+
+      Promise.all([imgBack.decode ? imgBack.decode() : Promise.resolve(), imgFront.decode ? imgFront.decode() : Promise.resolve()])
+        .catch(function(){})
+        .then(function(){
+          // re-upload now the images are guaranteed decoded, in case the
+          // first upload above raced a not-yet-painted <img>
+          phones[0].screenTex = uploadTexture(gl, imgBack);
+          phones[1].screenTex = uploadTexture(gl, imgFront);
+          kick();
+        });
+
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(entries){
+          visible = entries[0].isIntersecting;
+          if(visible) kick();
+        }, { threshold: 0.15, rootMargin: '400px 0px' }).observe(wrap);
+      } else {
+        visible = true; kick();
+      }
+
+      canvas.addEventListener('webglcontextlost', function(e){
+        e.preventDefault();
+        wrap.classList.remove('has-webgl');
+        startFlatTilt(wrap, reduceMotion, canHover);
+      });
+
+      return true;
+    }
   })();
 </script>
 </body>
