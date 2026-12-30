@@ -10366,17 +10366,40 @@ window.TAIYABAH_PUBLIC = {
       };
     }
 
-    function buildBackTexture(gl, bodyColor, ringColor){
+    // "iphone": a shared rounded-square plate, three lenses in the triangular
+    // Pro layout, a flash and a sensor dot. "samsung": no shared plate — three
+    // lenses standing directly on the body in a vertical line, each with its
+    // own drop shadow for a raised look, plus a flash.
+    function buildBackTexture(gl, bodyColor, ringColor, style){
       var c = document.createElement('canvas'); c.width = 256; c.height = 512;
       var ctx = c.getContext('2d');
       ctx.fillStyle = bodyColor; ctx.fillRect(0,0,256,512);
-      var lenses = [[128,150],[128,210]];
-      for(var i = 0; i < lenses.length; i++){
-        ctx.beginPath(); ctx.arc(lenses[i][0], lenses[i][1], 26, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fill();
+
+      function lens(cx, cy, r){
+        ctx.beginPath(); ctx.arc(cx+2, cy+3, r+4, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fill();
+        var g = ctx.createRadialGradient(cx-r*.3, cy-r*.3, r*.1, cx, cy, r);
+        g.addColorStop(0, '#3a4256'); g.addColorStop(.6, '#0a0a10'); g.addColorStop(1, '#000');
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fillStyle = g; ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = ringColor; ctx.stroke();
-        ctx.beginPath(); ctx.arc(lenses[i][0], lenses[i][1], 11, 0, Math.PI*2);
-        ctx.fillStyle = 'rgba(10,6,14,.9)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx-r*.3, cy-r*.3, r*.18, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill();
+      }
+
+      if(style === 'iphone'){
+        ctx.beginPath();
+        ctx.moveTo(48,36); ctx.arcTo(150,36,150,168,30); ctx.arcTo(150,168,18,168,30);
+        ctx.arcTo(18,168,18,36,30); ctx.arcTo(18,36,150,36,30); ctx.closePath();
+        var g = ctx.createLinearGradient(18,36,150,168);
+        g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.4)');
+        ctx.fillStyle = g; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.stroke();
+        lens(58,78,27); lens(130,78,27); lens(94,148,27);
+        ctx.beginPath(); ctx.arc(140,150,6,0,Math.PI*2); ctx.fillStyle = '#ffe6b8'; ctx.fill();
+        ctx.beginPath(); ctx.arc(150,120,5,0,Math.PI*2); ctx.fillStyle = '#2a1a10'; ctx.fill();
+      } else {
+        lens(68,70,27); lens(68,133,27); lens(68,196,27);
+        ctx.beginPath(); ctx.arc(68,245,6,0,Math.PI*2); ctx.fillStyle = '#ffe6b8'; ctx.fill();
       }
       return uploadTexture(gl, c);
     }
@@ -10424,7 +10447,7 @@ window.TAIYABAH_PUBLIC = {
       'precision highp float;',
       'in vec3 vNormal, vWorldPos; in vec2 vUV;',
       'uniform vec3 uCamPos, uMetalColor;',
-      'uniform int uFace;',
+      'uniform int uFace, uNotch;', // 1 = Dynamic-Island-style pill, 2 = punch-hole
       'uniform sampler2D uScreenTex, uBackTex;',
       'out vec4 outColor;',
       'vec3 studioLight(vec3 n, vec3 v){', // key + fill + rim, so no side is ever dead-dark
@@ -10448,6 +10471,13 @@ window.TAIYABAH_PUBLIC = {
       '    vec3 shot = texture(uScreenTex, vUV).rgb;',
       '    float fres = pow(1.0 - max(dot(n,v), 0.0), 4.0);',
       '    color = shot * (0.6 + 0.4*light) + vec3(0.6,0.7,0.95) * fres * 0.22;',
+      '    if(uNotch == 1){',
+      '      float m = max(abs((vUV.x-0.5)/0.1), abs((vUV.y-0.965)/0.022));',
+      '      color = mix(color, vec3(0.0), 1.0 - smoothstep(0.85, 1.0, m));',
+      '    } else if(uNotch == 2){',
+      '      float d = length(vec2((vUV.x-0.5)/0.05, (vUV.y-0.955)/0.05));',
+      '      color = mix(color, vec3(0.0), 1.0 - smoothstep(0.8, 1.0, d));',
+      '    }',
       '  } else if(uFace == 2){',
       '    color = texture(uBackTex, vUV).rgb * light;',
       '  } else {',
@@ -10479,6 +10509,7 @@ window.TAIYABAH_PUBLIC = {
       var uCamPos = gl.getUniformLocation(prog, 'uCamPos');
       var uMetalColor = gl.getUniformLocation(prog, 'uMetalColor');
       var uFace = gl.getUniformLocation(prog, 'uFace');
+      var uNotch = gl.getUniformLocation(prog, 'uNotch');
       var uScreenTex = gl.getUniformLocation(prog, 'uScreenTex');
       var uBackTex = gl.getUniformLocation(prog, 'uBackTex');
 
@@ -10504,11 +10535,11 @@ window.TAIYABAH_PUBLIC = {
       }
 
       var phones = [
-        { mesh: buildPhoneMesh(70, 145, 8, 13, 10), img: imgBack,
-          metal: [0.55,0.46,0.27], body: '#170410', ring: '#C6A24C',
+        { mesh: buildPhoneMesh(71, 148, 7, 8, 10), img: imgBack,
+          metal: [0.52,0.53,0.58], body: '#0B0B10', ring: '#8A8D96', style: 'samsung', notch: 2,
           x: -34, y: 6, z: -36, baseYaw: -0.62, basePitch: 0.05, baseRoll: 0.06, phase: 0 },
-        { mesh: buildPhoneMesh(76, 158, 9, 14, 10), img: imgFront,
-          metal: [0.72,0.72,0.76], body: '#3C0B2A', ring: '#DCBB63',
+        { mesh: buildPhoneMesh(76, 158, 8, 15, 10), img: imgFront,
+          metal: [0.62,0.57,0.49], body: '#2B2A28', ring: '#C9BFA9', style: 'iphone', notch: 1,
           x: 26, y: -8, z: 22, baseYaw: 0.32, basePitch: -0.03, baseRoll: -0.05, phase: 2.3 }
       ];
 
@@ -10516,7 +10547,7 @@ window.TAIYABAH_PUBLIC = {
       for(i = 0; i < phones.length; i++){
         phones[i].vao = makeBuffers(phones[i].mesh);
         phones[i].screenTex = placeholderTexture(gl);
-        phones[i].backTex = buildBackTexture(gl, phones[i].body, phones[i].ring);
+        phones[i].backTex = buildBackTexture(gl, phones[i].body, phones[i].ring, phones[i].style);
         phones[i].spin = 0; phones[i].spinVel = 0;
       }
       var pointerPhone = null, pointerLastX = 0;
@@ -10622,6 +10653,7 @@ window.TAIYABAH_PUBLIC = {
           gl.uniform1i(uFace, 0);
           gl.drawElements(gl.TRIANGLES, p.mesh.side[1], gl.UNSIGNED_SHORT, p.mesh.side[0]*2);
           gl.uniform1i(uFace, 1);
+          gl.uniform1i(uNotch, p.notch);
           gl.drawElements(gl.TRIANGLES, p.mesh.front[1], gl.UNSIGNED_SHORT, p.mesh.front[0]*2);
           gl.uniform1i(uFace, 2);
           gl.drawElements(gl.TRIANGLES, p.mesh.back[1], gl.UNSIGNED_SHORT, p.mesh.back[0]*2);
