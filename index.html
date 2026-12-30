@@ -290,75 +290,53 @@ window.TAIYABAH_PUBLIC = {
   .girih-mark.tr{top:-30px;right:-30px;} .girih-mark.bl{bottom:-30px;left:-30px;}
   .girih-band{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPHBvbHlnb24gZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzZBMjRDIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iMC4wNyIgcG9pbnRzPSI1MCwyIDU3LjMsMzIuNCA4My45LDE2LjEgNjcuNiw0Mi43IDk4LDUwIDY3LjYsNTcuMyA4My45LDgzLjkgNTcuMyw2Ny42IDUwLDk4IDQyLjcsNjcuNiAxNi4xLDgzLjkgMzIuNCw1Ny4zIDIsNTAgMzIuNCw0Mi43IDE2LjEsMTYuMSA0Mi43LDMyLjQiLz4KPC9zdmc+");background-size:110px 110px;background-repeat:repeat;}
 
-  /* ---------- HEADER ---------- */
+  /* ---------- HEADER ----------
+     No border or shadow, on the home page or any other: the header and the
+     top of the hero read as one solid colour with nothing marking the seam
+     (the hero provides its own fade further down, into --paper). */
   header{position:fixed;top:0;left:0;right:0;z-index:1000;transition:.3s ease;}
-  header .bar{
-    padding:16px 0;
-    background:var(--brand-900);
-    border-bottom:1px solid rgba(198,162,76,.2);
-  }
-  header .bar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;}
-  header.scrolled .bar{padding:11px 0;box-shadow:0 10px 30px rgba(0,0,0,.28);}
-  .brand{display:flex;align-items:center;gap:12px;}
+  header .bar{padding:0;background:var(--brand-900);}
+  header .bar-inner{display:flex;align-items:center;gap:14px;min-height:72px;}
+  header.scrolled .bar-inner{min-height:60px;}
+  /* The brand mark in the bar is redundant with the hero's own crest while
+     it's on screen. Visible by default (every page, and the home page too
+     until its own script runs) — JS adds .hide-brand only once it has
+     confirmed there's a crest AND it's currently on screen, so a JS error,
+     an old browser, or any page without a crest all just show the mark
+     normally rather than risk hiding it everywhere. */
+  .brand{display:flex;align-items:center;gap:12px;opacity:1;transition:opacity .3s ease;}
+  html.hide-brand .brand{opacity:0;}
   .brand img{height:32px;width:auto;}
   .brand .txt{line-height:1.22;}
   .brand .txt strong{display:block;font-family:"Fraunces","Fraunces fallback",serif;color:#F3EFE3;font-size:1.08rem;}
   .brand .txt span{display:block;font-size:.829rem;letter-spacing:.16em;text-transform:uppercase;color:#BBA9B4;}
+  @media (max-width:860px){ header .bar-inner{min-height:64px;} }
 
-  /* ---------- HEADER UTILITY BAR (live times, desktop only — mobile already has the hero chip + drawer) ---------- */
-  .header-utility{display:none;align-items:stretch;gap:0;flex:1;justify-content:center;margin:0 24px;}
-  .hu-live{
-    display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(198,162,76,.28);
-    border-radius:999px;padding:6px 16px 6px 6px;white-space:nowrap;
+  /* ---------- HEADER ACTIONS (Listen live + Donate — the only two buttons
+     in the bar now; Account/Basket/Login/Register and the prayer countdown
+     chip moved into the burger drawer, reached by the one always-visible
+     burger icon below, rather than cluttering this row). ---------- */
+  .nav-actions{display:flex;align-items:center;gap:28px;flex-shrink:0;margin-left:auto;}
+  .btn-listen{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 20px;
+    border:1.5px solid #F3EFE3;border-radius:999px;color:#F3EFE3;font-weight:600;font-size:1.0625rem;
+    white-space:nowrap;transition:background .2s ease,color .2s ease;
   }
-  .hu-live .dot{width:26px;height:26px;border-radius:50%;background:rgba(198,162,76,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .hu-live .dot svg{width:12px;height:12px;color:var(--gold-bright);}
-  .hu-live .tx{font-size:.907rem;color:rgba(243,239,227,.68);}
-  .hu-live .tx b{color:var(--gold-bright);font-weight:700;}
-  .hu-upcoming{display:flex;align-items:center;gap:0;margin-left:14px;padding-left:14px;border-left:1px solid rgba(198,162,76,.22);}
-  .hu-item{padding:0 13px;white-space:nowrap;}
-  .hu-item .k{font-size:.833rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,239,227,.5);}
-  .hu-item .v{font-size:.931rem;color:#F3EFE3;font-weight:600;}
-  .hu-item .s{font-size:.853rem;color:rgba(243,239,227,.55);}
-  .hu-donate{
-    display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,var(--gold-bright),var(--gold));
-    color:var(--brand-900);font-weight:700;font-size:.92rem;padding:9px 18px;border-radius:999px;margin-left:16px;white-space:nowrap;
-    transition:.2s ease;
+  .btn-listen svg{width:16px;height:16px;color:currentColor;flex-shrink:0;}
+  .btn-listen:hover{background:#F3EFE3;color:var(--brand-900);}
+  .btn-donate-pill{
+    display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:var(--brand-900);font-weight:700;font-size:1.0625rem;border-radius:999px;white-space:nowrap;
+    transition:filter .2s ease,transform .2s ease;
   }
-  .hu-donate:hover{filter:brightness(1.06);transform:translateY(-1px);}
-  .hu-donate{display:none;}
-  @media (min-width:1080px){ .header-utility{display:flex;} .hu-donate{display:inline-flex;} }
-  @media (max-width:1300px){ .hu-upcoming{display:none;} }
-
-  /* ---------- ACCOUNT / BASKET / LOGIN / REGISTER (placeholders — live once accounts ship) ---------- */
-  .acct-hello{
-    display:none;align-items:center;gap:9px;margin-right:16px;text-decoration:none;
-    padding:6px 14px 6px 11px;border-radius:999px;
-    background:rgba(255,255,255,.06);border:1px solid rgba(198,162,76,.34);
-    color:#F3EFE3;transition:.2s ease;max-width:230px;
+  .btn-donate-pill:hover{filter:brightness(1.06);transform:translateY(-1px);}
+  @media (max-width:860px){
+    .nav-actions{gap:12px;}
+    .btn-listen span{display:none;}
+    .btn-listen{padding:0 13px;}
+    .btn-donate-pill{height:40px;padding:0 16px;font-size:.95rem;}
   }
-  .acct-hello:hover{background:var(--gold-bright);border-color:var(--gold-bright);color:var(--brand-900);}
-  .acct-hello svg{width:16px;height:16px;flex-shrink:0;color:var(--gold-bright);}
-  .acct-hello:hover svg{color:var(--brand-900);}
-  .acct-hello .ah-t{display:flex;flex-direction:column;line-height:1.15;min-width:0;}
-  .acct-hello .ah-k{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;opacity:.72;}
-  .acct-hello .ah-v{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  @media (min-width:1080px){ .acct-hello:not([hidden]){display:inline-flex;} }
-  .acct-icons{display:none;align-items:center;gap:19px;margin-right:8px;}
-  .acct-btn{
-    display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:none;
-    padding:4px 2px;color:rgba(243,239,227,.68);cursor:pointer;font-family:inherit;
-  }
-  .acct-btn svg{width:17px;height:17px;color:var(--gold-bright);}
-  .acct-btn span{font-size:.825rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;white-space:nowrap;}
-  .acct-btn:hover{color:#F3EFE3;}
-  .acct-btn:hover svg{color:#fff;}
-  /* These used to appear only at 1340px and up, which meant that on every
-     laptop narrower than that — and on every phone and tablet — there was no
-     way to reach the account area at all. The burger disappears at 1080px, so
-     that is where these have to take over. Measured: they fit at 1080 with
-     113px to spare, because .header-utility absorbs the slack. */
-  @media (min-width:1080px){ .acct-icons{display:flex;} }
 
   .coming-soon-toast{
     position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);
@@ -368,19 +346,32 @@ window.TAIYABAH_PUBLIC = {
   }
   .coming-soon-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-  /* ---------- TOP NAV BAR (replaces burger on desktop/tablet — always visible, no menu tap needed) ---------- */
-  .topnav{display:none;background:var(--brand-800);border-top:1px solid rgba(198,162,76,.28);border-bottom:1px solid rgba(198,162,76,.16);}
-  .topnav-list{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,38px);list-style:none;flex-wrap:wrap;}
+  /* ---------- NAV LINKS (now inline in the single bar row, not a second
+     row — hidden below 1240px, where the burger (always visible — see
+     below) is the only way to reach them, same as it already was the only
+     way to reach Account/Basket/Login/Register at any width). ---------- */
+  .topnav-list{
+    display:none;align-items:center;gap:clamp(6px,0.9vw,16px);list-style:none;flex:1;min-width:0;margin:0 10px;
+  }
   .topnav-list a{
-    display:inline-block;padding:14px 2px;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;
-    font-weight:700;color:rgba(243,239,227,.75);cursor:pointer;border-bottom:2px solid transparent;transition:.2s ease;
+    position:relative;display:inline-block;padding:8px 1px;font-size:.83rem;letter-spacing:0;text-transform:none;
+    font-weight:600;color:rgba(243,239,227,.78);cursor:pointer;white-space:nowrap;transition:color .2s ease;
+  }
+  .topnav-list a::after{
+    content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:var(--gold-bright);
+    transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1);
   }
   .topnav-list a:hover{color:#F3EFE3;}
-  .topnav-list a.active{color:var(--gold-bright);border-bottom-color:var(--gold-bright);}
+  .topnav-list a:hover::after{transform:scaleX(1);}
+  .topnav-list a.active{color:var(--gold-bright);}
+  .topnav-list a.active::after{transform:scaleX(1);}
+  @media (min-width:1240px){ .topnav-list{display:flex;} }
 
+  /* Always visible, at every width — the one way to reach the full nav
+     list below 1240px, and Account/Basket/Login/Register at any width. */
   .burger{
     width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(198,162,76,.32);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;z-index:1200;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;z-index:1200;flex-shrink:0;
   }
   .burger span{width:19px;height:1.5px;background:var(--gold-bright);border-radius:2px;transition:.3s ease;}
   .burger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
@@ -476,51 +467,78 @@ window.TAIYABAH_PUBLIC = {
   .page.page-active{display:block;animation:pagein .5s ease forwards;}
   @keyframes pagein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
-  /* ---------- HOME PHOTO HERO ----------
-     Full-bleed new-build render with the mark centred over it, no text on
-     top of the photo — the content that used to overlay it (salam, headline,
-     CTAs, the feature card) moved to .hero below, on a plain dark ground,
-     and kept every one of its existing rules unchanged. */
-  .hero-photo{position:relative;width:100%;min-height:58svh;max-height:680px;overflow:hidden;background:var(--brand-900);padding-top:120px;}
-  .hero-photo-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;}
-  .hero-photo-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(20,4,12,.55) 0%, rgba(20,4,12,.05) 26%, rgba(20,4,12,.05) 68%, rgba(20,4,12,.62) 100%);}
-  .hero-photo-mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 16px;text-align:center;}
-  .hero-photo-mark img{width:170px;height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));}
-  .hero-photo-sub{font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:#F3EFE3;text-shadow:0 2px 12px rgba(0,0,0,.65);}
-  @media (min-width:640px){
-    .hero-photo{min-height:68svh;}
-    .hero-photo-mark img{width:240px;}
+  /* ---------- HOME HERO ----------
+     The new-build render fills the hero's width and melts into --main at the
+     top (so there is no seam with the header — same solid colour, not a
+     photo butted straight up against it) and into --paper at the bottom
+     (the colour of .glance-row, directly below) — not a flat crop with a
+     hard edge on either side. No text sits on the photo: the centred .crest
+     *is* the page's <h1>, the mark's own alt its accessible name.
+
+     Header clearance: this site's header is position:fixed (every page
+     compensates with its own padding-top — see .page-masthead and
+     siblings), not position:sticky, so .hero gets the same 120px/172px
+     treatment here rather than switching the header's positioning, which
+     would mean touching every other page's clearance too. */
+  .hero{position:relative;overflow:hidden;background:var(--brand-900);container-type:inline-size;padding-top:120px;}
+  /* object-fit:cover, not the height-formula + auto-width this technique
+     usually sizes the photo with (tuned for a ~2.34:1 photo, height-driven
+     so width reliably exceeded the viewport). This photo is 1200x728,
+     ~1.65:1 — meaningfully narrower per unit height — and the same formula
+     left bare margins down both sides at wide viewports, or fell short of
+     the hero's own height at narrow ones: no single height ever produced
+     enough width AND enough height for this image's proportions. cover
+     guarantees full coverage of .hero's box in both dimensions regardless
+     of the photo's own aspect ratio, which is the one property that
+     actually matters here; object-position keeps the building (not empty
+     sky) anchored low in frame the way the bottom-anchored original did. */
+  .hero .scene{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:center 72%;
+  }
+  /* The top fade was originally a mask on .scene itself (mask-image:
+     linear-gradient fading the photo to transparent near its own top edge,
+     revealing .hero's --main background through it) — correct on paper, but
+     combined with object-fit:cover on a replaced element it did not
+     visibly fade in testing: the photo painted at full opacity right up to
+     the header, a hard line exactly where the fix was supposed to go. A
+     plain gradient overlay (the same technique .hero::after already uses
+     successfully for the bottom fade, confirmed working in testing) sidesteps
+     whatever that interaction was, at the cost of one more painted layer. */
+  .hero::before{
+    content:"";position:absolute;inset:0 0 auto;height:50%;pointer-events:none;z-index:1;
+    background:linear-gradient(var(--brand-900) 0%, var(--brand-900) 20%,
+      color-mix(in srgb, var(--brand-900) 70%, transparent) 45%,
+      color-mix(in srgb, var(--brand-900) 25%, transparent) 75%, transparent 100%);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:auto 0 0;height:30%;pointer-events:none;
+    background:linear-gradient(transparent, color-mix(in srgb, var(--paper) 85%, transparent) 60%, var(--paper) 85%);
+  }
+  .hero-words{
+    position:relative;z-index:2;box-sizing:border-box;padding-top:30px;
+    height:max(560px, calc(100svh - 172px), calc(230px + 30cqw));
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .crest{position:relative;margin:0;line-height:0;}
+  .crest::before{
+    content:"";position:absolute;z-index:-1;inset:auto -190px -70px;height:210px;
+    background:radial-gradient(closest-side,
+      color-mix(in srgb, var(--brand-900) 55%, transparent),
+      color-mix(in srgb, var(--brand-900) 45%, transparent) 35%,
+      color-mix(in srgb, var(--brand-900) 18%, transparent) 70%, transparent);
+  }
+  .crest img{display:block;margin-inline:auto;width:auto;height:auto;max-width:min(340px,72vw);max-height:240px;}
+  @media (prefers-reduced-motion: no-preference){
+    .hero .scene{animation:hero-settle 2.6s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 100%;}
+    .crest{animation:hero-rise 1.1s cubic-bezier(.16,1,.3,1) .1s both;}
+  }
+  @keyframes hero-settle{from{scale:1.05;}to{scale:1;}}
+  @keyframes hero-rise{from{opacity:0;translate:0 36px;}to{opacity:1;translate:0 0;}}
+  @media (max-width:860px){
+    .hero-words{height:auto;padding-block:24px calc(78cqw + 54px);}
   }
 
-  /* ---------- HOME INTRO (what the photo hero used to carry as an overlay) ---------- */
-  .hero{
-    position:relative;overflow:hidden;
-    background:linear-gradient(180deg, var(--brand-900), var(--brand-800) 55%, var(--brand-900));
-    padding:56px 0 60px;color:#F3EFE3;
-  }
-  .hero .girih-mark{z-index:1;}
-  .hero .container{position:relative;z-index:2;}
-  .hero-grid{display:block;}
-  .salam{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap;}
-  .salam .ar{font-size:1.5rem;color:var(--gold-bright);}
-  .salam .tr{font-size:.853rem;letter-spacing:.16em;text-transform:uppercase;color:#A78F9E;}
-  .hero h1{font-size:clamp(2.1rem,4.4vw,3.3rem);color:#F3EFE3;margin-bottom:20px;max-width:15ch;}
-  .hero h1 em{font-style:normal;color:var(--gold-bright);}
-  .hero p.lead{font-size:1.115rem;color:rgba(243,239,227,.78);max-width:46ch;line-height:1.75;margin-bottom:32px;}
-  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:36px;}
-  .hero-feat-card{
-    margin-top:30px;background:rgba(18,4,12,.6);border:1px solid rgba(198,162,76,.3);border-radius:var(--radius);
-    padding:22px 24px;max-width:380px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-  }
-  .hero-feat-card .fc-eyebrow{font-size:.84rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-bright);font-weight:700;}
-  .hero-feat-card p{font-size:.969rem;color:rgba(243,239,227,.8);line-height:1.6;margin-top:8px;}
-  .hero-feat-card ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px;}
-  .hero-feat-card li{display:flex;align-items:center;gap:9px;font-size:.969rem;color:rgba(243,239,227,.94);}
-  .hero-feat-card li svg{width:15px;height:15px;color:var(--gold-bright);flex-shrink:0;}
-  @media (min-width:900px){
-    .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;}
-    .hero-feat-card{margin-top:0;}
-  }
 
   /* ---------- FULL-BLEED NEW BUILD BANNER ---------- */
   .banner{
@@ -2508,25 +2526,19 @@ window.TAIYABAH_PUBLIC = {
     .store-row{gap:12px;}
   }
 
-  /* topnav takes over from the burger on desktop/tablet — these must come after the base
-     .burger/.topnav/.hero/.page-masthead/.subsection rules above so they actually win the cascade */
-  @media (min-width:1080px){
-    .topnav{display:block;}
-    .burger{display:none;}
-    /* the topnav row adds real height to the fixed header — every page's top clearance and the
-       #give scroll-anchor need to clear it, or content starts hidden underneath */
-    .hero-photo{padding-top:172px;}
-    .page-masthead{padding-top:172px;}
-    .svc-hero-banner{padding-top:172px;}
-    .newbuild-page-hero{padding-top:172px;}
-    .app-page-body{padding-top:172px;}
-    .rm-hero{padding-top:172px;}
-    .subsection{scroll-margin-top:150px;}
-  }
+  /* The header used to grow a second row (the old .topnav bar) at
+     min-width:1080px, which pushed every page's top clearance from 120/150px
+     to 172px and nudged #subsection anchors from 110px to 150px. The nav
+     links now live inline in the single bar row at any width instead (see
+     .topnav-list above), so the header stays one row tall everywhere and
+     none of those bumped values are needed any more — each page's own base
+     padding-top and .subsection's base scroll-margin-top already clear a
+     one-row header correctly at every width. */
 </style>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
+
 
 <header id="siteHeader">
   <div class="bar">
@@ -2536,63 +2548,30 @@ window.TAIYABAH_PUBLIC = {
       <span class="txt"><strong>Taiyabah Masjid</strong><span>Bolton &middot; Est. 1967</span></span>
     </a>
 
-    <div class="header-utility" aria-live="polite">
-      <div class="hu-live">
-        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
-        <span class="tx"><b id="huChipName">Next Jamā&#703;ah</b> <span id="huChipDetail">loading…</span></span>
-      </div>
-      <div class="hu-upcoming" id="huUpcoming"></div>
+    <ul class="topnav-list">
+      <li><a href="#" data-nav="home" class="active">Home</a></li>
+      <li><a href="#" data-nav="newbuild">New Build</a></li>
+      <li><a href="#" data-nav="prayer">Prayer Times</a></li>
+      <li><a href="#" data-nav="ramadan">Ramadan</a></li>
+      <li><a href="#" data-nav="madrasah">Madrasah</a></li>
+      <li><a href="#" data-nav="shop">Shop</a></li>
+      <li><a href="#" data-nav="articles">Articles</a></li>
+      <li><a href="#" data-nav="services">Services</a></li>
+      <li><a href="#" data-nav="media">Media</a></li>
+      <li><a href="#" data-nav="contact">Contact</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a class="btn-listen" href="https://taiyabahmbolton.radioca.st/;" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7M5.5 5.5a9 9 0 000 13M18.5 5.5a9 9 0 010 13"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+        <span>Listen live</span>
+      </a>
+      <a class="btn-donate-pill" data-nav="donate">Donate</a>
     </div>
-
-    <a class="acct-hello" href="account/" id="hdrHello" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-3.9 3.4-6.5 7.5-6.5s7.5 2.6 7.5 6.5"/></svg>
-      <span class="ah-t"><span class="ah-k">Welcome</span><span class="ah-v" id="hdrHelloName">&nbsp;</span></span>
-    </a>
-
-    <div class="acct-icons">
-      <a class="acct-btn" href="account/" id="hdrAccount">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c0-3.9 3.4-6.5 7.5-6.5s7.5 2.6 7.5 6.5"/></svg>
-        <span>Account</span>
-      </a>
-      <button type="button" class="acct-btn" data-coming-soon="Basket">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16l-1.5 10.5a2 2 0 01-2 1.5H7.5a2 2 0 01-2-1.5L4 9z"/><path d="M8 9V7a4 4 0 018 0v2"/></svg>
-        <span>Basket</span>
-      </button>
-      <a class="acct-btn" href="account/" id="hdrLogin">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
-        <span>Login</span>
-      </a>
-      <a class="acct-btn" href="account/" id="hdrRegister">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M18 8v4M20 10h-4"/></svg>
-        <span>Register</span>
-      </a>
-    </div>
-
-    <a class="hu-donate" data-nav="donate">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 21s-7-4.35-10-9.3C.5 8.1 2.1 4.5 5.6 4c2-.3 3.7.6 4.9 2.3.4.5 1.1 2.1 1.5 2.1s1.1-1.6 1.5-2.1C14.7 4.6 16.4 3.7 18.4 4c3.5.5 5.1 4.1 3.6 7.7C19 16.65 12 21 12 21z"/></svg>
-      Donate
-    </a>
 
     <button class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navPanel"><span></span><span></span><span></span></button>
    </div>
   </div>
-
-  <nav class="topnav" aria-label="Primary">
-    <div class="container">
-      <ul class="topnav-list">
-        <li><a href="#" data-nav="home" class="active">Home</a></li>
-        <li><a href="#" data-nav="newbuild">New Build</a></li>
-        <li><a href="#" data-nav="prayer">Prayer Times</a></li>
-        <li><a href="#" data-nav="ramadan">Ramadan</a></li>
-        <li><a href="#" data-nav="madrasah">Madrasah</a></li>
-        <li><a href="#" data-nav="shop">Shop</a></li>
-        <li><a href="#" data-nav="articles">Articles</a></li>
-        <li><a href="#" data-nav="services">Services</a></li>
-        <li><a href="#" data-nav="media">Media</a></li>
-        <li><a href="#" data-nav="contact">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
 </header>
 
 <div id="comingSoonToast" class="coming-soon-toast" role="status" aria-live="polite"></div>
@@ -2659,41 +2638,12 @@ window.TAIYABAH_PUBLIC = {
 
 
 <div class="page page-active" data-page="home">
-  <section class="hero-photo">
-    <img class="hero-photo-bg" src="img/home-building.webp" srcset="img/home-building-800.webp 800w, img/home-building.webp 1200w" sizes="100vw" alt="An architect's visualisation of the new Taiyabah Masjid, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
-    <div class="hero-photo-scrim"></div>
-    <div class="hero-photo-mark">
-      
-      <img src="img/logo-hero.webp" alt="Taiyabah Masjid" width="320" height="226" decoding="async">
-      <span class="hero-photo-sub">Bolton &middot; Est. 1967</span>
-    </div>
-  </section>
-
+  
   <section class="hero">
-    <svg class="girih-mark tr" viewBox="0 0 100 100" aria-hidden="true"><polygon fill="currentColor" points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4"/></svg>
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <div class="salam"><span class="ar arabic" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</span></div>
-          <div class="eyebrow">Bolton Central Islamic Society &middot; Charity 1041569</div>
-          <h1>A home for <em>faith</em>, learning &amp; community since 1967.</h1>
-          <div class="hero-cta">
-            <a class="btn btn-gold" data-nav="prayer">Prayer times</a>
-            <a class="btn btn-ghost-dark btn-live" href="https://taiyabahmbolton.radioca.st/;" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span> Listen Live</a>
-          </div>
-        </div>
-        <div class="hero-feat-card">
-          <div class="fc-eyebrow">At Taiyabah Masjid</div>
-          <p>A welcoming space to worship, learn and grow together as a community.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Five daily congregational prayers</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Madrasah &amp; Islamic education</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Community &amp; family services</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>A new home taking shape</li>
-          </ul>
-        </div>
-      </div>
-
+    <img class="scene" src="img/home-building.webp" srcset="img/home-building-800.webp 800w, img/home-building.webp 1200w" sizes="100vw" width="1200" height="728" alt="An architect's visualisation of the new Taiyabah Masjid at dusk, golden domes and a brick minaret lit against the sunset, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
+    <div class="hero-words">
+      
+      <h1 class="crest"><img src="img/logo-hero.webp" alt="Taiyabah Masjid, Bolton — a home for faith, learning and community since 1967" width="640" height="452"></h1>
     </div>
   </section>
 
@@ -10746,6 +10696,20 @@ window.TAIYABAH_PUBLIC = {
 
       return true;
     }
+  })();
+
+  // Header brand mark: hidden while the hero's own crest is on screen,
+  // fades in once it scrolls away, so there are never two Taiyabah marks
+  // visible at once. .hide-brand is only ever ADDED here, and only once an
+  // IntersectionObserver has actually confirmed the crest is on screen —
+  // the mark's CSS default is visible, so a page with no crest, a browser
+  // without IntersectionObserver, or any error here just leaves it showing.
+  (function(){
+    var crest = document.querySelector('.hero .crest');
+    if(!crest || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function(entries){
+      document.documentElement.classList.toggle('hide-brand', entries[0].isIntersecting);
+    }, { rootMargin: '-72px 0px 0px 0px' }).observe(crest);
   })();
 </script>
 </body>
