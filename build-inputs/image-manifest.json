@@ -162,13 +162,13 @@
     "w": 1400
   },
   "HOME_BUILDING_B64": {
-    "bytes": 74898,
+    "bytes": 42264,
     "file": "img/home-building.webp",
-    "h": 993,
+    "h": 779,
     "narrow": {
-      "bytes": 42648,
+      "bytes": 22918,
       "file": "img/home-building-800.webp",
-      "h": 662,
+      "h": 519,
       "w": 800
     },
     "w": 1200

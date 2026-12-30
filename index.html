@@ -476,14 +476,28 @@ window.TAIYABAH_PUBLIC = {
   .page.page-active{display:block;animation:pagein .5s ease forwards;}
   @keyframes pagein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
-  /* ---------- HOME HERO ---------- */
-  .hero{
-    min-height:92svh;display:flex;align-items:center;position:relative;overflow:hidden;
-    background:linear-gradient(180deg, var(--brand-900), var(--brand-800) 55%, var(--brand-900));
-    padding-top:120px;padding-bottom:60px;color:#F3EFE3;
+  /* ---------- HOME PHOTO HERO ----------
+     Full-bleed new-build render with the mark centred over it, no text on
+     top of the photo — the content that used to overlay it (salam, headline,
+     CTAs, the feature card) moved to .hero below, on a plain dark ground,
+     and kept every one of its existing rules unchanged. */
+  .hero-photo{position:relative;width:100%;min-height:58svh;max-height:680px;overflow:hidden;background:var(--brand-900);padding-top:120px;}
+  .hero-photo-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;}
+  .hero-photo-scrim{position:absolute;inset:0;background:linear-gradient(180deg, rgba(20,4,12,.55) 0%, rgba(20,4,12,.05) 26%, rgba(20,4,12,.05) 68%, rgba(20,4,12,.62) 100%);}
+  .hero-photo-mark{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 16px;text-align:center;}
+  .hero-photo-mark img{width:170px;height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));}
+  .hero-photo-sub{font-size:.76rem;letter-spacing:.24em;text-transform:uppercase;color:#F3EFE3;text-shadow:0 2px 12px rgba(0,0,0,.65);}
+  @media (min-width:640px){
+    .hero-photo{min-height:68svh;}
+    .hero-photo-mark img{width:240px;}
   }
-  .hero .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:0;opacity:.2;}
-  .hero .hero-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg, rgba(38,10,26,.4) 0%, rgba(38,10,26,.72) 60%, rgba(28,7,19,.94) 100%);}
+
+  /* ---------- HOME INTRO (what the photo hero used to carry as an overlay) ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:linear-gradient(180deg, var(--brand-900), var(--brand-800) 55%, var(--brand-900));
+    padding:56px 0 60px;color:#F3EFE3;
+  }
   .hero .girih-mark{z-index:1;}
   .hero .container{position:relative;z-index:2;}
   .hero-grid{display:block;}
@@ -504,12 +518,6 @@ window.TAIYABAH_PUBLIC = {
   .hero-feat-card li{display:flex;align-items:center;gap:9px;font-size:.969rem;color:rgba(243,239,227,.94);}
   .hero-feat-card li svg{width:15px;height:15px;color:var(--gold-bright);flex-shrink:0;}
   @media (min-width:900px){
-    .hero .hero-bg{
-      opacity:1;object-position:center 40%;
-      -webkit-mask-image:linear-gradient(to right, transparent 0%, transparent 32%, rgba(0,0,0,.5) 50%, #000 66%);
-      mask-image:linear-gradient(to right, transparent 0%, transparent 32%, rgba(0,0,0,.5) 50%, #000 66%);
-    }
-    .hero .hero-scrim{background:linear-gradient(90deg, var(--brand-900) 0%, rgba(38,10,26,.9) 28%, rgba(38,10,26,.28) 54%, transparent 72%);}
     .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;}
     .hero-feat-card{margin-top:0;}
   }
@@ -2507,7 +2515,7 @@ window.TAIYABAH_PUBLIC = {
     .burger{display:none;}
     /* the topnav row adds real height to the fixed header — every page's top clearance and the
        #give scroll-anchor need to clear it, or content starts hidden underneath */
-    .hero{padding-top:172px;}
+    .hero-photo{padding-top:172px;}
     .page-masthead{padding-top:172px;}
     .svc-hero-banner{padding-top:172px;}
     .newbuild-page-hero{padding-top:172px;}
@@ -2651,9 +2659,17 @@ window.TAIYABAH_PUBLIC = {
 
 
 <div class="page page-active" data-page="home">
+  <section class="hero-photo">
+    <img class="hero-photo-bg" src="img/home-building.webp" srcset="img/home-building-800.webp 800w, img/home-building.webp 1200w" sizes="100vw" alt="An architect's visualisation of the new Taiyabah Masjid, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
+    <div class="hero-photo-scrim"></div>
+    <div class="hero-photo-mark">
+      
+      <img src="img/logo-hero.webp" alt="Taiyabah Masjid" width="320" height="226" decoding="async">
+      <span class="hero-photo-sub">Bolton &middot; Est. 1967</span>
+    </div>
+  </section>
+
   <section class="hero">
-    <img class="hero-bg" src="img/home-building.webp" srcset="img/home-building-800.webp 800w, img/home-building.webp 1200w" sizes="100vw" alt="Taiyabah Masjid, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
-    <div class="hero-scrim"></div>
     <svg class="girih-mark tr" viewBox="0 0 100 100" aria-hidden="true"><polygon fill="currentColor" points="50,2 57.3,32.4 83.9,16.1 67.6,42.7 98,50 67.6,57.3 83.9,83.9 57.3,67.6 50,98 42.7,67.6 16.1,83.9 32.4,57.3 2,50 32.4,42.7 16.1,16.1 42.7,32.4"/></svg>
     <div class="container">
       <div class="hero-grid">
