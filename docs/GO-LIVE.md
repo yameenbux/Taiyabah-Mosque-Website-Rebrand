@@ -24,6 +24,13 @@ about the register sits behind.
 
 ### A1. The domain does not match what the site says about itself
 
+> **Done.** `CNAME` is `www.taiyabahmasjid.com` (commit 45bf281). Checked 30 December:
+> `https://taiyabahmasjid.com/madrasah-privacy/` redirects to the `www.` address
+> and loads (200), so the bare address printed on the notice works. The old
+> `taiyabahwebsite.ysbdesigns.uk` now returns 404 — GitHub Pages does not
+> redirect a previous custom domain — and nothing in the website, the app or
+> the screens links to it any more. The text below is kept as the record.
+
 | | |
 |---|---|
 | `CNAME` says | `taiyabahwebsite.ysbdesigns.uk` |
@@ -40,6 +47,9 @@ single letter goes out. Decide `www.` or bare and make all three agree —
 `sitemap.xml` currently says `www.`, the notice says bare.
 
 ### A2. Search engines are still blocked
+
+> **Done** in the same commit: `robots.txt` now allows everything and names
+> `https://www.taiyabahmasjid.com/sitemap.xml`; `robots.live.txt` is gone.
 
 `robots.txt` is the staging one and blocks everything. `robots.live.txt` is
 the real one, and its first line says: *rename this file to robots.txt once
