@@ -10330,16 +10330,20 @@ window.TAIYABAH_PUBLIC = {
       return tex;
     }
 
-    function uploadTexture(gl, source){
+    // flip defaults to true (a plain <img>/<canvas> source). Pass false for a
+    // source already corrected on decode (an ImageBitmap made with
+    // {imageOrientation:'flipY'}) — flipping twice undoes the flip.
+    function uploadTexture(gl, source, flip){
+      var doFlip = flip !== false;
       var tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      if(doFlip) gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      if(doFlip) gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       return tex;
     }
 
@@ -10586,13 +10590,45 @@ window.TAIYABAH_PUBLIC = {
 
       function kick(){ if(rafId === null) rafId = requestAnimationFrame(draw); }
 
-      Promise.all([imgBack.decode ? imgBack.decode() : Promise.resolve(), imgFront.decode ? imgFront.decode() : Promise.resolve()])
-        .catch(function(){})
-        .then(function(){
-          phones[0].screenTex = uploadTexture(gl, imgBack);
-          phones[1].screenTex = uploadTexture(gl, imgFront);
-          kick();
+      // <img> is decode()-ready the instant this resolves, but on a real
+      // network a WebGL upload of it can still fail right after with
+      // "texImage2D: invalid image" — a known browser race between JS-level
+      // decode and GPU-uploadable state, invisible on a local/instant-load
+      // test server. createImageBitmap() is the source built for this
+      // handoff and doesn't have the race; keep the old path as a fallback
+      // for a browser without it, and retry a genuine failure a few times
+      // rather than leave the phone showing an uninitialised (black) texture
+      // forever.
+      function loadTexSource(img){
+        if(window.createImageBitmap){
+          return createImageBitmap(img, { imageOrientation: 'flipY' }).then(function(bmp){
+            return { source: bmp, flip: false };
+          }).catch(function(){
+            return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+              return { source: img, flip: true };
+            });
+          });
+        }
+        return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+          return { source: img, flip: true };
         });
+      }
+
+      function uploadChecked(phoneIndex, result, attemptsLeft){
+        while(gl.getError() !== gl.NO_ERROR){}
+        var tex = uploadTexture(gl, result.source, result.flip);
+        if(gl.getError() !== gl.NO_ERROR && attemptsLeft > 0){
+          requestAnimationFrame(function(){ uploadChecked(phoneIndex, result, attemptsLeft - 1); });
+          return;
+        }
+        phones[phoneIndex].screenTex = tex;
+        kick();
+      }
+
+      Promise.all([loadTexSource(imgBack), loadTexSource(imgFront)]).then(function(results){
+        uploadChecked(0, results[0], 4);
+        uploadChecked(1, results[1], 4);
+      });
 
       if('IntersectionObserver' in window){
         new IntersectionObserver(function(entries){
