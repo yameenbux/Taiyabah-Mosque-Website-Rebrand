@@ -359,12 +359,19 @@ window.TAIYABAH_PUBLIC = {
   .brand .txt{line-height:1.22;}
   .brand .txt strong{display:block;font-family:"Fraunces","Fraunces fallback",serif;color:#F3EFE3;font-size:1.08rem;}
   @media (max-width:860px){ header .bar-inner{min-height:64px;} }
+  /* At 1240px and up the full topnav-list sits in the same row as .brand,
+     and bold ~1rem nav text plus "Taiyabah Masjid" plus Listen live/Donate/
+     the account icon no longer all fit under the header's 1280px container
+     cap — the wordmark text started bleeding into "Media"/"Contact". The
+     icon alone still works as the home link this always was; only the
+     "Taiyabah Masjid" text goes. */
+  @media (min-width:1240px){ .brand .txt{display:none;} }
 
   /* ---------- HEADER ACTIONS (Listen live + Donate — the only two buttons
      in the bar now; Account/Basket/Login/Register and the prayer countdown
      chip moved into the burger drawer, reached by the one always-visible
      burger icon below, rather than cluttering this row). ---------- */
-  .nav-actions{display:flex;align-items:center;gap:28px;flex-shrink:0;margin-left:auto;}
+  .nav-actions{display:flex;align-items:center;gap:18px;flex-shrink:0;margin-left:auto;}
   .btn-listen{
     display:inline-flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 20px;
     border:1.5px solid #F3EFE3;border-radius:999px;color:#F3EFE3;font-weight:600;font-size:1.0625rem;
@@ -430,11 +437,11 @@ window.TAIYABAH_PUBLIC = {
      that space). Now first in the bar, so it starts at the container edge
      regardless of whether .brand is visible on this page. ---------- */
   .topnav-list{
-    display:none;align-items:center;gap:clamp(6px,0.9vw,16px);list-style:none;flex:0 1 auto;min-width:0;margin:0 24px 0 0;
+    display:none;align-items:center;gap:16px;list-style:none;flex:0 1 auto;min-width:0;margin:0 14px 0 0;
   }
   .topnav-list a{
-    position:relative;display:inline-block;padding:8px 1px;font-size:.83rem;letter-spacing:0;text-transform:none;
-    font-weight:600;color:rgba(243,239,227,.78);cursor:pointer;white-space:nowrap;transition:color .2s ease;
+    position:relative;display:inline-block;padding:8px 1px;font-size:1rem;letter-spacing:0;text-transform:none;
+    font-weight:700;color:rgba(243,239,227,.94);cursor:pointer;white-space:nowrap;transition:color .2s ease;
   }
   .topnav-list a::after{
     content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:var(--gold-bright);
@@ -2675,7 +2682,10 @@ window.TAIYABAH_PUBLIC = {
   <div class="bar">
    <div class="container bar-inner">
     <ul class="topnav-list">
-      <li><a href="#" data-nav="home" class="active">Home</a></li>
+      <!-- No "Home" entry here (unlike nav-stack in the drawer, which keeps
+           one) — the brand mark already links data-nav="home" on every page
+           that shows it, and on the home page itself a link back to the
+           page you're already on added nothing. -->
       <li><a href="#" data-nav="newbuild">New Build</a></li>
       <li><a href="#" data-nav="prayer">Prayer Times</a></li>
       <li><a href="#" data-nav="ramadan">Ramadan</a></li>
