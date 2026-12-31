@@ -2928,10 +2928,28 @@ window.TAIYABAH_PUBLIC = {
           </a>
         </div>
       </div>
+      <!-- No loading="lazy" on the two screenshots below, unlike most
+           below-the-fold images on this site: the WebGL script that drives
+           these phones (search this file for startPhones3D) runs the
+           instant the page's own script block executes, not when this
+           section scrolls into view, and immediately reads these <img>s'
+           pixel data via createImageBitmap()/decode() to build the phone
+           textures. A lazy image that far down the page has not started
+           fetching at that point, so createImageBitmap() was resolving
+           with an empty bitmap rather than rejecting — the existing
+           retry loop in uploadChecked() re-uploads that SAME bitmap up to
+           4 times, which can never succeed, since nothing about retrying
+           fixes a bitmap taken from an image with no data. That is the
+           actual cause of the phones rendering solid black / torn on a
+           real device with the warnings this throws (texImage2D: invalid
+           image) — not the genuine decode/GPU-upload race the retry loop
+           was built for and still correctly handles. These two images are
+           small (9.5 KB + 17.5 KB) and this is the one place on the page
+           that cannot tolerate their load being deferred. -->
       <div class="app-promo-phones" id="appPromoPhones">
         <canvas id="appPromoCanvas" aria-hidden="true"></canvas>
-        <div class="phone-shot pf-back"><img id="appShotBack" src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
-        <div class="phone-shot pf-front"><img id="appShotFront" src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
+        <div class="phone-shot pf-back"><img id="appShotBack" src="{{APP_SHOT_LIVE_B64}}" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" decoding="async"></div>
+        <div class="phone-shot pf-front"><img id="appShotFront" src="{{APP_SHOT_TIMES_B64}}" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." decoding="async"></div>
       </div>
     </div>
   </section>
@@ -10650,6 +10668,24 @@ window.TAIYABAH_PUBLIC = {
 
       function kick(){ if(rafId === null) rafId = requestAnimationFrame(draw); }
 
+      // A second, earlier race, found after the one below: this whole IIFE
+      // runs the instant the page's own script block executes, not when
+      // #appPromoPhones scrolls into view, so without this wait
+      // createImageBitmap()/decode() below could run before the <img> had
+      // any pixel data at all (fetch not yet started/finished this far
+      // down the page) — not rejecting, just resolving with an empty
+      // bitmap, which uploadChecked()'s retry loop below then re-uploads
+      // unchanged up to 4 times. Retrying never helps there: nothing about
+      // retrying fixes a bitmap taken from an image with no data yet, only
+      // waiting for the image itself does.
+      function whenReady(img){
+        if(img.complete && img.naturalWidth) return Promise.resolve();
+        return new Promise(function(resolve){
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }
+
       // <img> is decode()-ready the instant this resolves, but on a real
       // network a WebGL upload of it can still fail right after with
       // "texImage2D: invalid image" — a known browser race between JS-level
@@ -10660,17 +10696,19 @@ window.TAIYABAH_PUBLIC = {
       // rather than leave the phone showing an uninitialised (black) texture
       // forever.
       function loadTexSource(img){
-        if(window.createImageBitmap){
-          return createImageBitmap(img, { imageOrientation: 'flipY' }).then(function(bmp){
-            return { source: bmp, flip: false };
-          }).catch(function(){
-            return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
-              return { source: img, flip: true };
+        return whenReady(img).then(function(){
+          if(window.createImageBitmap){
+            return createImageBitmap(img, { imageOrientation: 'flipY' }).then(function(bmp){
+              return { source: bmp, flip: false };
+            }).catch(function(){
+              return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+                return { source: img, flip: true };
+              });
             });
+          }
+          return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+            return { source: img, flip: true };
           });
-        }
-        return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
-          return { source: img, flip: true };
         });
       }
 

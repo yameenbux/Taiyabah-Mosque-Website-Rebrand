@@ -2809,10 +2809,11 @@ window.TAIYABAH_PUBLIC = {
           </a>
         </div>
       </div>
+      
       <div class="app-promo-phones" id="appPromoPhones">
         <canvas id="appPromoCanvas" aria-hidden="true"></canvas>
-        <div class="phone-shot pf-back"><img id="appShotBack" src="img/app-shot-live.webp" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" loading="lazy" decoding="async"></div>
-        <div class="phone-shot pf-front"><img id="appShotFront" src="img/app-shot-times.webp" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." loading="lazy" decoding="async"></div>
+        <div class="phone-shot pf-back"><img id="appShotBack" src="img/app-shot-live.webp" alt="Screenshot of the Taiyabah Masjid app playing the masjid's live audio stream" decoding="async"></div>
+        <div class="phone-shot pf-front"><img id="appShotFront" src="img/app-shot-times.webp" alt="Screenshot of the Taiyabah Masjid app showing today's prayer times and a live countdown to the next jamā&#703;ah." decoding="async"></div>
       </div>
     </div>
   </section>
@@ -10680,6 +10681,24 @@ window.TAIYABAH_PUBLIC = {
 
       function kick(){ if(rafId === null) rafId = requestAnimationFrame(draw); }
 
+      // A second, earlier race, found after the one below: this whole IIFE
+      // runs the instant the page's own script block executes, not when
+      // #appPromoPhones scrolls into view, so without this wait
+      // createImageBitmap()/decode() below could run before the <img> had
+      // any pixel data at all (fetch not yet started/finished this far
+      // down the page) — not rejecting, just resolving with an empty
+      // bitmap, which uploadChecked()'s retry loop below then re-uploads
+      // unchanged up to 4 times. Retrying never helps there: nothing about
+      // retrying fixes a bitmap taken from an image with no data yet, only
+      // waiting for the image itself does.
+      function whenReady(img){
+        if(img.complete && img.naturalWidth) return Promise.resolve();
+        return new Promise(function(resolve){
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }
+
       // <img> is decode()-ready the instant this resolves, but on a real
       // network a WebGL upload of it can still fail right after with
       // "texImage2D: invalid image" — a known browser race between JS-level
@@ -10690,17 +10709,19 @@ window.TAIYABAH_PUBLIC = {
       // rather than leave the phone showing an uninitialised (black) texture
       // forever.
       function loadTexSource(img){
-        if(window.createImageBitmap){
-          return createImageBitmap(img, { imageOrientation: 'flipY' }).then(function(bmp){
-            return { source: bmp, flip: false };
-          }).catch(function(){
-            return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
-              return { source: img, flip: true };
+        return whenReady(img).then(function(){
+          if(window.createImageBitmap){
+            return createImageBitmap(img, { imageOrientation: 'flipY' }).then(function(bmp){
+              return { source: bmp, flip: false };
+            }).catch(function(){
+              return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+                return { source: img, flip: true };
+              });
             });
+          }
+          return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
+            return { source: img, flip: true };
           });
-        }
-        return (img.decode ? img.decode() : Promise.resolve()).catch(function(){}).then(function(){
-          return { source: img, flip: true };
         });
       }
 
