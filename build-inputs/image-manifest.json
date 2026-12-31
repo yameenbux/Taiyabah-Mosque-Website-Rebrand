@@ -173,6 +173,12 @@
     },
     "w": 1200
   },
+  "HOME_BUILDING_MOBILE_B64": {
+    "bytes": 314666,
+    "file": "img/home-building-mobile.webp",
+    "h": 2490,
+    "w": 3830
+  },
   "MADRASAH_HERO_B64": {
     "bytes": 56556,
     "file": "img/madrasah-hero.webp",

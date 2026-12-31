@@ -337,6 +337,29 @@ subs = {
     '{{SHOP_BOOKS_B64}}': image('shop-books'),
     '{{SHOP_HAJJ_B64}}': image('shop-hajj'),
     '{{HOME_BUILDING_B64}}': image('home-building'),
+    #  A dedicated crop (home_building_mobile_b64.txt — the whole building,
+    #  not just part of it) for the <picture> source below max-width:860px,
+    #  from a Higgsfield 4K upscale of the HOME_BUILDING_B64 master (2000px
+    #  -> 4096px wide) rather than that master directly.
+    #
+    #  The reason isn't width — a phone hero this tall is covered by
+    #  object-fit:cover, which for a landscape photo in a portrait box always
+    #  scales by HEIGHT (box_h / img_h), whatever the crop's width is; a
+    #  narrower crop of the same master at the same height is no sharper.
+    #  It's that the ORIGINAL master's height (1213px) isn't enough real
+    #  pixels for a hero tall enough to fill most of a 3x-DPI phone screen —
+    #  exactly the mobile blur fixed earlier this project, re-derived here:
+    #  cover's scale factor times the device pixel ratio times this image's
+    #  OWN height is what was coming out too low, not anything about width.
+    #  More native height (via the upscale) fixes that directly, which also
+    #  means the crop no longer has to sacrifice width to stay sharp — the
+    #  whole building fits, not only the minaret and dome as the first,
+    #  narrower version of this crop did.
+    #
+    #  "photo_tall" role, not "photo": see that role's own comment in
+    #  optimise-images.py — a cap by longest edge is wrong for an asset
+    #  whose SHORT edge is the one that has to stay high-resolution.
+    '{{HOME_BUILDING_MOBILE_B64}}': image('home-building-mobile'),
     '{{SHOP_OILS_B64}}': image('shop-oils'),
     '{{SHOP_PERFUME_B64}}': image('shop-perfume'),
     '{{MADRASAH_HERO_B64}}': image('madrasah-hero'),

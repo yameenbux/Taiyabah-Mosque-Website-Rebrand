@@ -73,6 +73,17 @@ ROLES = {
     "card":   (800,  74),   # shop tiles, article thumbnails, course tiles
     "shot":   (700,  78),   # phone screenshots — flat colour, needs to stay crisp
     "photo":  (1200, 72),   # everything else
+    # A landscape photo displayed as a TALL mobile crop via object-fit:cover,
+    # where HEIGHT, not width, is the dimension cover actually stretches to
+    # fill a portrait box — thumbnail()'s cap is by longest edge, which for
+    # a landscape source is the width, so the "photo" role's 1200 cap would
+    # starve the one dimension that matters here (1200 wide at this image's
+    # 1.54:1 ratio is only 780 tall — well short of a phone hero's own
+    # height at 3x DPI). 3840 is this specific asset's own native width
+    # (home_building_mobile_b64.txt, a Higgsfield-upscaled 4K crop), so this
+    # cap does not actually shrink it at all — see HOME_BUILDING_MOBILE_B64
+    # in build.py for the full reasoning.
+    "photo_tall": (3840, 74),
 }
 DEFAULT = "photo"
 
@@ -155,6 +166,7 @@ EXTERNAL = {
     "APP_SHOT_DONATE_B64": ("app-shot-donate", "shot"),
 
     "HOME_BUILDING_B64":    ("home-building",    "photo"),
+    "HOME_BUILDING_MOBILE_B64": ("home-building-mobile", "photo_tall"),
     "CONTACT_BUILDING_B64": ("contact-building", "photo"),
 }
 
