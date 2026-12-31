@@ -336,11 +336,18 @@ subs = {
     '{{SHOP_PRAYER_B64}}': image('shop-prayer'),
     '{{SHOP_BOOKS_B64}}': image('shop-books'),
     '{{SHOP_HAJJ_B64}}': image('shop-hajj'),
+    #  HOME_BUILDING_B64 is a Higgsfield 4K upscale (originally 2000px wide
+    #  -> 4096px, capped to 3840 by the "photo_hero" role) of the render used
+    #  for the home hero's desktop/default frame — see that role's comment in
+    #  optimise-images.py. The old 2000px master, run through the shared
+    #  1200-cap "photo" role, was soft on a scrim-free, nearly-viewport-wide
+    #  hero on a wide or 2x-DPR screen: the browser had no choice but to
+    #  upscale a 1200px file.
     '{{HOME_BUILDING_B64}}': image('home-building'),
     #  A dedicated crop (home_building_mobile_b64.txt — the whole building,
     #  not just part of it) for the <picture> source below max-width:860px,
-    #  from a Higgsfield 4K upscale of the HOME_BUILDING_B64 master (2000px
-    #  -> 4096px wide) rather than that master directly.
+    #  from the SAME Higgsfield 4K upscale as HOME_BUILDING_B64 above, rather
+    #  than a narrower slice of it.
     #
     #  The reason isn't width — a phone hero this tall is covered by
     #  object-fit:cover, which for a landscape photo in a portrait box always
@@ -356,7 +363,7 @@ subs = {
     #  whole building fits, not only the minaret and dome as the first,
     #  narrower version of this crop did.
     #
-    #  "photo_tall" role, not "photo": see that role's own comment in
+    #  "photo_tall" role, not "photo_hero": see that role's own comment in
     #  optimise-images.py — a cap by longest edge is wrong for an asset
     #  whose SHORT edge is the one that has to stay high-resolution.
     '{{HOME_BUILDING_MOBILE_B64}}': image('home-building-mobile'),

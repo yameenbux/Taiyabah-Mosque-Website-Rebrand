@@ -84,6 +84,14 @@ ROLES = {
     # cap does not actually shrink it at all — see HOME_BUILDING_MOBILE_B64
     # in build.py for the full reasoning.
     "photo_tall": (3840, 74),
+    # The home page's full-bleed building photo, shown at up to the whole
+    # viewport width with no scrim over it — unlike "hero", which sits behind
+    # a scrim and never has to be perfectly sharp. On a wide or 2x-DPR desktop
+    # screen the old 1200 cap was upscaled by the browser and read as blurry.
+    # home_building_b64.txt is now the same Higgsfield 4K upscale used for
+    # HOME_BUILDING_MOBILE_B64 (not a crop of it — the full frame), so 3840
+    # (standard 4K UHD width) is real detail, not enlargement.
+    "photo_hero": (3840, 74),
 }
 DEFAULT = "photo"
 
@@ -165,7 +173,7 @@ EXTERNAL = {
     "APP_SHOT_LIVE_B64":   ("app-shot-live",   "shot"),
     "APP_SHOT_DONATE_B64": ("app-shot-donate", "shot"),
 
-    "HOME_BUILDING_B64":    ("home-building",    "photo"),
+    "HOME_BUILDING_B64":    ("home-building",    "photo_hero"),
     "HOME_BUILDING_MOBILE_B64": ("home-building-mobile", "photo_tall"),
     "CONTACT_BUILDING_B64": ("contact-building", "photo"),
 }

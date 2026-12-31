@@ -2732,22 +2732,25 @@ window.TAIYABAH_PUBLIC = {
 
 <!-- ================= HOME ================= -->
 <div class="page page-active" data-page="home">
-  <!-- A genuinely different mobile crop (<picture>/<source>), not just a
-       narrower copy of the same landscape frame: the mobile hero is now
-       tall enough to fill most of the screen (see .hero-words below), and
-       a landscape photo (~1.65:1) covering a box that shape (~0.5:1) needs
-       a cover scale factor several times larger than the same photo
-       covering a wide, short desktop hero — which is real resolution no
-       photo file here has to give, and exactly what made the mobile hero
-       blurry before. HOME_BUILDING_MOBILE_B64 is the same photo, cropped
-       to the minaret/dome/entrance at the master's full 1213px native
-       height, so the cover scale factor a phone box actually needs stays
-       small. Below 860px the browser picks it; above, the original
-       landscape frame, unchanged. -->
+  <!-- Both HOME_BUILDING_B64 (desktop/default) and HOME_BUILDING_MOBILE_B64
+       (<picture>/<source>, below 860px) now come from the same Higgsfield 4K
+       upscale of the original 2000x1213 render — see optimise-images.py's
+       "photo_hero" and "photo_tall" roles. The desktop master is the full,
+       unaltered landscape frame at its native 3840px width: a scrim-free,
+       nearly-viewport-wide hero photo needs real resolution behind it or a
+       wide/retina screen just upscales whatever file it's given, which is
+       what made it read as blurry. The mobile source is a genuinely
+       different crop, not a narrower copy of the same frame: a landscape
+       photo (~1.65:1) covering a tall mobile box (~0.5:1, see .hero-words
+       below) needs a cover scale factor several times larger than the same
+       photo covering a wide, short desktop hero, so it is cropped to a
+       near-full-width, dome-centred slice at the master's full native
+       height instead, keeping the cover scale factor a phone box actually
+       needs small. -->
   <section class="hero">
     <picture>
       <source media="(max-width:860px)" srcset="{{HOME_BUILDING_MOBILE_B64}}">
-      <img class="scene" src="{{HOME_BUILDING_B64}}"{{HOME_BUILDING_SRCSET}} width="1200" height="728" alt="An architect's visualisation of the new Taiyabah Masjid at dusk, golden domes and a brick minaret lit against the sunset, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
+      <img class="scene" src="{{HOME_BUILDING_B64}}"{{HOME_BUILDING_SRCSET}} width="3840" height="2334" alt="An architect's visualisation of the new Taiyabah Masjid at dusk, golden domes and a brick minaret lit against the sunset, Blackburn Road, Bolton" fetchpriority="high" decoding="async">
     </picture>
     <div class="hero-words">
       <!-- img/logo-hero.svg, not a raster file: a 1024px raster version of
